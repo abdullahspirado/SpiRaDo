@@ -1,0 +1,496 @@
+<resources>
+    <string name="app_name">هدى</string>
+    <string name="app_brand_full">هدى | Hoda</string>
+    <string name="app_tagline">رفيقك اليومي للعبادة والسكينة دون إنترنت</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_prayer">الصلاة والقبلة</string>
+    <string name="nav_quran">المصحف</string>
+    <string name="nav_adhkar">الأذكار والورد</string>
+    <string name="nav_more">المزيد</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">مرحبًا بك في هدى | Hoda</string>
+    <string name="onboarding_welcome_subtitle">اضبط مدينتك وطريقة حساب مواقيت الصلاة للبدء، ويمكنك تعديلها في أي وقت من الإعدادات.</string>
+    <string name="onboarding_city_section">اختر مدينتك</string>
+    <string name="onboarding_search_city_hint">ابحث عن مدينة أو دولة…</string>
+    <string name="onboarding_method_section">طريقة حساب مواقيت الصلاة</string>
+    <string name="onboarding_madhab_section">مذهب حساب وقت العصر</string>
+    <string name="onboarding_madhab_shafi">الجمهور (الشافعي، المالكي، الحنبلي)</string>
+    <string name="onboarding_madhab_hanafi">المذهب الحنفي</string>
+    <string name="onboarding_start_button">حفظ الإعدادات والبدء</string>
+    <string name="onboarding_empty_city_results">لم يتم العثور على مدينة مطابقة لبحثك.</string>
+
+    <!-- Home & Foundation -->
+    <string name="home_greeting_subtitle">البيانات محفوظة محليًا على جهازك</string>
+    <string name="home_current_location_label">المدينة المعتمدة</string>
+    <string name="home_calc_method_label">طريقة الحساب</string>
+    <string name="home_meeting_mode_title">وضع الاجتماعات (يدوي)</string>
+    <string name="home_meeting_mode_active">مفعّل — التنبيهات صامتة أو مخفضة</string>
+    <string name="home_meeting_mode_inactive">غير مفعّل — التنبيهات بالوضع المعتاد</string>
+    <string name="home_wird_summary_title">الأذكار والورد اليومي</string>
+    <string name="home_wird_summary_desc">أذكار الصباح والمساء ووردك اليومي متاحة كاملة دون إنترنت</string>
+
+    <!-- Settings & Appearance -->
+    <string name="settings_title">الإعدادات السريعة</string>
+    <string name="settings_theme_title">مظهر التطبيق</string>
+    <string name="settings_theme_system">تلقائي حسب النظام</string>
+    <string name="settings_theme_light">الوضع النهاري</string>
+    <string name="settings_theme_dark">الوضع الليلي</string>
+    <string name="settings_location_change">تغيير المدينة وطريقة الحساب</string>
+    <string name="settings_privacy_note">الخصوصية أولًا: جميع بياناتك وإعداداتك تُحفظ محليًا على جهازك ولا تُرسل لأي خادم خارجي.</string>
+
+    <!-- Module Titles -->
+    <string name="module_adhkar_title">الأذكار والورد اليومي</string>
+    <string name="module_more_title">المزيد والإعدادات</string>
+
+    <!-- Prayer Times & Calculation -->
+    <string name="prayer_next_label">الصلاة القادمة</string>
+    <string name="prayer_remaining_label">المتبقي على الأذان</string>
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_sunrise">الشروق</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
+    <string name="prayer_use_gps_button">تحديد موقعي</string>
+    <string name="prayer_change_city_button">اختيار مدينة</string>
+    <string name="prayer_locating_status">جارٍ تحديد الموقع الجغرافي وحساب المواقيت…</string>
+    <string name="prayer_location_permission_denied">لم يتم منح إذن الموقع. يُستخدم الموقع فقط لحساب مواقيت الصلاة والقبلة، ويمكنك اختيار مدينتك يدويًا بسهولة.</string>
+    <string name="prayer_location_unavailable">تعذر التقاط إشارة GPS حاليًا. تأكد من وجودك في مكان مكشوف أو اختر مدينتك يدويًا.</string>
+    <string name="prayer_location_gps_badge">موقع GPS</string>
+    <string name="prayer_location_city_badge">مدينة يدوية</string>
+    <string name="location_detect_my_location_button">تحديد موقعي</string>
+    <string name="location_detect_card_title">تحديد الموقع تلقائيًا عبر GPS</string>
+    <string name="location_detect_privacy_hint">يُستخدم موقعك الجغرافي لحساب مواقيت الصلاة واتجاه القبلة فقط، ويعمل عبر GPS حتى دون إنترنت.</string>
+    <string name="location_permission_rationale_title">إذن الوصول إلى الموقع</string>
+    <string name="location_permission_rationale_body">يحتاج تطبيق «هدى» إلى موقعك الجغرافي فقط لحساب مواقيت الصلاة بدقة وتحديد اتجاه القبلة. يتم حفظ الإحداثيات محليًا على جهازك ويعمل GPS حتى بدون إنترنت.</string>
+    <string name="location_permission_rationale_confirm">السماح بالتحديد</string>
+    <string name="location_permission_rationale_manual">اختيار المدينة يدويًا</string>
+    <string name="location_open_gps_settings_button">فتح إعدادات الموقع</string>
+    <string name="location_open_app_settings_button">إعدادات التطبيق</string>
+    <string name="location_detecting_progress">جارٍ تحديد موقعك عبر GPS…</string>
+    <string name="prayer_offline_cache_note">المواقيت محسوبة فلكيًا ومحفوظة محليًا في قاعدة البيانات للعمل دون إنترنت.</string>
+    <string name="prayer_calc_details_title">تفاصيل الحساب الفلكي</string>
+    <string name="prayer_schedule_title">مواقيت الصلاة اليوم</string>
+    <string name="prayer_open_full_schedule">عرض جدول الصلاة الكامل</string>
+    <string name="prayer_today_offline_badge">محفوظة محليًا</string>
+    <string name="prayer_today_passed_label">مضى وقتها</string>
+    <string name="prayer_today_upcoming_label">القادمة</string>
+    <string name="prayer_today_loading_label">جارٍ تجهيز مواقيت اليوم من قاعدة البيانات…</string>
+    <string name="prayer_today_recalculate_button">حساب مواقيت اليوم الآن</string>
+
+    <!-- Tasbih Counter -->
+    <string name="tasbeeh_title">المسبحة الإلكترونية</string>
+    <string name="tasbeeh_today_total_label">تسبيحات اليوم</string>
+    <string name="tasbeeh_all_time_label">الإجمالي الكلي</string>
+    <string name="tasbeeh_tap_hint">اضغط للتسبيح</string>
+    <string name="tasbeeh_target_reached">أتممت الهدف — تقبل الله!</string>
+    <string name="tasbeeh_reset_button">تصفير العداد</string>
+    <string name="tasbeeh_reset_dialog_title">تصفير عداد الدورة؟</string>
+    <string name="tasbeeh_reset_dialog_body">سيتم إعادة عداد هذه الدورة إلى الصفر مع الاحتفاظ بالإجمالي وسجل اليوم.</string>
+    <string name="tasbeeh_confirm_reset">تصفير</string>
+    <string name="tasbeeh_cancel">إلغاء</string>
+    <string name="tasbeeh_add_custom">إضافة ذكر</string>
+    <string name="tasbeeh_custom_target">مخصص</string>
+    <string name="tasbeeh_custom_dialog_title">إضافة ذكر جديد للمسبحة</string>
+    <string name="tasbeeh_phrase_hint">نص الذكر (مثل: لا إله إلا الله)</string>
+    <string name="tasbeeh_target_hint">الهدف (مثل: 100)</string>
+    <string name="tasbeeh_save">حفظ</string>
+    <string name="tasbeeh_haptic_on">الاهتزاز مفعّل</string>
+    <string name="tasbeeh_haptic_off">الاهتزاز متوقف</string>
+    <string name="tasbeeh_recent_logs_title">سجل تسبيحاتك الأخيرة</string>
+    <string name="tasbeeh_open_button">فتح المسبحة الإلكترونية</string>
+
+    <!-- Smart Tasbeeh (المسبحة الذكية) -->
+    <string name="smart_tasbeeh_title">المسبحة الذكية</string>
+    <string name="smart_tasbeeh_subtitle">عد بلمس أي مكان في الشاشة أو بأزرار الصوت أو بهز الهاتف</string>
+    <string name="smart_tasbeeh_open_button">فتح المسبحة الذكية</string>
+    <string name="smart_tasbeeh_tap_anywhere">اضغط في أي مكان بالشاشة للعد</string>
+    <string name="smart_tasbeeh_choose_goal_hint">اختر الهدف واضغط في أي مكان للبدء</string>
+    <string name="smart_tasbeeh_goal_33">33</string>
+    <string name="smart_tasbeeh_goal_100">100</string>
+    <string name="smart_tasbeeh_goal_open">مفتوح</string>
+    <string name="smart_tasbeeh_goal_open_short">مفتوح</string>
+    <string name="smart_tasbeeh_goal_open_desc">مفتوح بدون هدف</string>
+    <string name="smart_tasbeeh_goal_reached">أتممت الهدف بحمد الله</string>
+    <string name="smart_tasbeeh_auto_advanced_notice">تم الانتقال تلقائيًا للذكر التالي</string>
+    <string name="smart_tasbeeh_reset">تصفير</string>
+    <string name="smart_tasbeeh_settings">إعدادات المسبحة الذكية</string>
+    <string name="smart_tasbeeh_volume_title">العد بأزرار الصوت</string>
+    <string name="smart_tasbeeh_volume_desc">الضغط على زر رفع أو خفض الصوت يعد مرة واحدة دون تغيير مستوى الصوت (تجاهل التكرار خلال 250 مللي ثانية)</string>
+    <string name="smart_tasbeeh_shake_title">العد بهز الهاتف</string>
+    <string name="smart_tasbeeh_shake_desc">استخدام حساس التسارع للعد مع كل هزة (تجاهل التكرار خلال 300 مللي ثانية)</string>
+    <string name="smart_tasbeeh_sensitivity_title">حساسية الهزة</string>
+    <string name="smart_tasbeeh_sensitivity_light">خفيفة</string>
+    <string name="smart_tasbeeh_sensitivity_medium">متوسطة</string>
+    <string name="smart_tasbeeh_sensitivity_strong">قوية</string>
+    <string name="smart_tasbeeh_sensitivity_light_hint">هزة بسيطة تكفي للعد</string>
+    <string name="smart_tasbeeh_sensitivity_medium_hint">هزة متوازنة مناسبة لمعظم الهواتف</string>
+    <string name="smart_tasbeeh_sensitivity_strong_hint">تتطلب هزة واضحة وقوية لتفادي العد الخاطئ</string>
+    <string name="smart_tasbeeh_test_shake_button">جرب الهزة</string>
+    <string name="smart_tasbeeh_test_shake_title">اختبار حساسية الهزة</string>
+    <string name="smart_tasbeeh_test_shake_desc">هزّ هاتفك الآن لمعرفة استجابة الحساس فورًا بالدرجة الحالية دون تعديل عداد التسبيح.</string>
+    <string name="smart_tasbeeh_test_shake_detected">تم التقاط هزة!</string>
+    <string name="smart_tasbeeh_test_shake_waiting">حرّك أو هزّ الهاتف للتجربة…</string>
+    <string name="smart_tasbeeh_test_shake_count_label">عدد الهزات الملتقطة</string>
+    <string name="smart_tasbeeh_test_shake_force_label">قوة الحركة الحالية</string>
+    <string name="smart_tasbeeh_test_shake_close">إغلاق</string>
+    <string name="smart_tasbeeh_vibration_title">الاهتزاز والتنبيه</string>
+    <string name="smart_tasbeeh_vibration_desc">اهتزاز خفيف جدًا مع كل عد، واهتزاز أطول ومميز عند الوصول للهدف (33 أو 100)</string>
+    <string name="smart_tasbeeh_auto_advance_title">الانتقال التلقائي للذكر التالي</string>
+    <string name="smart_tasbeeh_auto_advance_desc">بعد الوصول للهدف ينتقل تلقائيًا للذكر التالي ويبدأ العد من جديد</string>
+    <string name="smart_tasbeeh_background_title">وضع الخلفية (اختياري)</string>
+    <string name="smart_tasbeeh_background_desc">يسمح بالعد بأزرار الصوت والهزة والشاشة مغلقة مع إشعار دائم يعرض العدد الحالي.</string>
+    <string name="smart_tasbeeh_battery_warning">تنبيه: تفعيل وضع الخلفية يزيد استهلاك البطارية بسبب استمرار تشغيل الحساسات في الخلفية.</string>
+    <string name="smart_tasbeeh_notif_permission_denied">يتطلب وضع الخلفية منح إذن الإشعارات لعرض العداد الدائم في شريط الإشعارات.</string>
+    <string name="smart_tasbeeh_background_active_badge">وضع الخلفية نشط</string>
+    <string name="smart_tasbeeh_channel_name">المسبحة الذكية في الخلفية</string>
+    <string name="smart_tasbeeh_channel_desc">إشعار دائم يعرض عدد التسبيح الحالي أثناء تفعيل وضع الخلفية</string>
+    <string name="smart_tasbeeh_stop_background">إيقاف</string>
+    <string name="cd_smart_tasbeeh_back">العودة من المسبحة الذكية</string>
+    <string name="cd_smart_tasbeeh_settings">فتح إعدادات المسبحة الذكية</string>
+    <string name="cd_smart_tasbeeh_prev">الذكر السابق</string>
+    <string name="cd_smart_tasbeeh_next">الذكر التالي</string>
+
+    <!-- Quran Reader & Bookmarks -->
+    <string name="quran_title">المصحف الشريف</string>
+    <string name="quran_search_hint">ابحث باسم السورة أو رقمها…</string>
+    <string name="quran_filter_all">الكل (114)</string>
+    <string name="quran_filter_offline">متاحة دون إنترنت</string>
+    <string name="quran_filter_bookmarks">العلامات والورد</string>
+    <string name="quran_offline_ready_badge">دون إنترنت</string>
+    <string name="quran_online_badge">تحميل عند الفتح</string>
+    <string name="quran_select_verse_hint">اضغط على أي آية لتحديدها وحفظها أو إضافتها إلى وردك اليومي</string>
+    <string name="quran_bookmark_verse">حفظ علامة</string>
+    <string name="quran_remove_bookmark">إزالة العلامة</string>
+    <string name="quran_add_to_wird">إضافة للورد اليومي</string>
+    <string name="quran_added_to_wird_msg">تم حفظ الآية في العلامات المرجعية وإضافتها إلى الورد اليومي.</string>
+    <string name="quran_bookmarked_msg">تم حفظ العلامة المرجعية في قاعدة البيانات المحلية.</string>
+    <string name="quran_unbookmarked_msg">تمت إزالة العلامة المرجعية.</string>
+    <string name="quran_empty_bookmarks">لا توجد آيات محفوظة بعد. اختر أي سورة واضغط على آية لحفظها أو إضافتها للورد.</string>
+    <string name="quran_offline_unavailable_msg">هذه السورة غير مخزنة محليًا بعد. اتصل بالإنترنت لمرة واحدة لتحميل نصها العثماني الموثق وحفظه للعمل دون إنترنت.</string>
+    <string name="quran_loading_surah">جارٍ تحميل السورة وحفظها محليًا…</string>
+    <string name="quran_retry">إعادة المحاولة</string>
+
+    <!-- 604-Page Mushaf Reader -->
+    <string name="mushaf_loading">جارٍ فتح المصحف الشريف…</string>
+    <string name="mushaf_index_button">الفهرس</string>
+    <string name="mushaf_index_title">فهرس المصحف الشريف</string>
+    <string name="mushaf_tab_surahs">السور</string>
+    <string name="mushaf_tab_juz">الأجزاء</string>
+    <string name="mushaf_tab_page">صفحة</string>
+    <string name="mushaf_tab_bookmarks">العلامات</string>
+    <string name="mushaf_jump_page_desc">انتقل مباشرةً إلى أي صفحة من صفحات المصحف الشريف (١ إلى ٦٠٤):</string>
+    <string name="mushaf_page_input_label">رقم الصفحة (١ - ٦٠٤)</string>
+    <string name="mushaf_jump_button">انتقال إلى الصفحة</string>
+    <string name="mushaf_quick_pages_label">انتقال سريع</string>
+    <string name="mushaf_empty_bookmarks">لا توجد علامات محفوظة بعد. اضغط مطولًا على أي آية في صفحة المصحف لحفظ علامة أو إضافتها إلى وردي اليومي.</string>
+    <string name="mushaf_add_to_my_wird">إضافة إلى وردي اليومي</string>
+    <string name="mushaf_long_press_hint">اضغط مطولًا على أي آية للحفظ أو الإضافة لوردي اليومي</string>
+
+    <!-- About Screen & Tanzil Attribution -->
+    <string name="about_title">حول التطبيق</string>
+    <string name="about_quran_source_title">مصدر نص القرآن الكريم</string>
+    <string name="about_quran_source_body">نص القرآن الكريم الكامل (٦٠٤ صفحات • ٦٢٣٦ آية) مأخوذ من مشروع تنزيل (Tanzil Project) بدون أي تعديل على النص أو الحروف، ويعمل بالكامل دون الحاجة إلى اتصال بالإنترنت.</string>
+    <string name="about_license_label">الترخيص: CC BY 3.0 (Creative Commons Attribution 3.0)</string>
+    <string name="about_tanzil_url">https://tanzil.net</string>
+    <string name="about_hisn_source_title">مصدر الأذكار</string>
+    <string name="about_hisn_source_name">كتاب حصن المسلم لسعيد القحطاني</string>
+    <string name="about_hisn_source_body">جميع الأذكار والأدعية في التطبيق مأخوذة حصريًا من كتاب «حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني، بنصها الكامل دون أي تعديل، ومتاحة بالكامل دون الحاجة إلى اتصال بالإنترنت.</string>
+    <string name="about_offline_title">يعمل بالكامل دون إنترنت</string>
+    <string name="about_offline_body">جميع صفحات المصحف وأذكار حصن المسلم والعلامات المرجعية ووردك اليومي محفوظة محليًا على جهازك مع احترام تام لخصوصيتك.</string>
+    <string name="about_developer_title">المطور</string>
+    <string name="about_developer_name">عبد الله محمد</string>
+    <string name="about_developer_support_note">في حال وجود أي مشكلة أو اقتراح في التطبيق، يمكنك التواصل عبر واتساب:</string>
+    <string name="about_whatsapp_button_label">تواصل عبر واتساب</string>
+    <string name="about_whatsapp_number">01145489651</string>
+    <string name="about_whatsapp_url">https://wa.me/201145489651</string>
+    <string name="about_dedication_title">إهداء</string>
+    <string name="about_dedication_body">إلى والدي الغالي، أسأل الله له واسع الرحمة والمغفرة.\n\nوإلى والدتي العزيزة، أسأل الله لها دوام الصحة والعافية.\n\nوإلى زوجتي الحبيبة، ووالديها الكريمين، أسأل الله لهم جميعا الخير والبركة في الدنيا والآخرة.\n\nوإلى إخوتي وأخواتي، أسأل الله أن يديم بيننا المحبة وأن يجمعنا على خير.\n\nوإلى ولديّ حمزة ولين، أسأل الله أن يحفظهما ويجعلهما قرة عين لنا.</string>
+
+    <!-- Huda Steps (خطوة هُدى) -->
+    <string name="huda_steps_title">خطوة هُدى</string>
+    <string name="huda_steps_subtitle">خطوات عملية صغيرة ومتدرجة لتحسين يومك بلطف دون ضغط</string>
+    <string name="huda_steps_home_desc">خطوات يومية عملية في الإيمان والأخلاق وصلة الرحم والخير والعادات</string>
+    <string name="huda_steps_open_button">فتح خطوة هُدى</string>
+    <string name="huda_progress_title">ملخص التقدم الهادئ</string>
+    <string name="huda_stat_total_label">إجمالي المنجز</string>
+    <string name="huda_stat_weekly_label">إنجاز الأسبوع</string>
+    <string name="huda_stat_monthly_label">إنجاز الشهر</string>
+    <string name="huda_commitment_title">مستوى الالتزام اليومي</string>
+    <string name="huda_tab_today">خطوات اليوم</string>
+    <string name="huda_tab_history">السجل والتقدم</string>
+    <string name="huda_content_type_behavioral">اقتراح سلوكي عملي</string>
+    <string name="huda_mark_completed">تم التنفيذ</string>
+    <string name="huda_completed_badge">تم التنفيذ بفضل الله</string>
+    <string name="huda_undo_completed">إلغاء التسجيل</string>
+    <string name="huda_swap_step">استبدال</string>
+    <string name="huda_postpone_step">تأجيل للغد</string>
+    <string name="huda_skip_step">تجاوز بهدوء</string>
+    <string name="huda_restore_step">استعادة لليوم</string>
+    <string name="huda_postponed_note">مؤجلة للغد — لا بأس، اختر ما يناسب يومك دون ضغط.</string>
+    <string name="huda_skipped_note">متجاوزة بهدوء — يمكنك استعادتها متى رغبت.</string>
+    <string name="huda_empty_today">جارٍ تجهيز خطواتك اليومية المتنوعة…</string>
+    <string name="huda_empty_history">سيظهر هنا سجل خطواتك اليومية مع تقدمك المستمر.</string>
+
+    <!-- Self-Reflection (وقفة مع النفس) -->
+    <string name="reflection_title">وقفة مع النفس</string>
+    <string name="reflection_subtitle">مساحة خاصة وهادئة لمراجعة يومك دون أحكام</string>
+    <string name="reflection_open_button">فتح وقفة مع النفس</string>
+    <string name="reflection_home_status_saved">تم حفظ وقفة اليوم محليًا على جهازك بخصوصية تامة</string>
+    <string name="reflection_home_status_idle">مساحتك الخاصة لمراجعة يومك بهدوء — محفوظة على جهازك فقط</string>
+    <string name="reflection_privacy_note">خصوصية تامة: ملاحظاتك محفوظة محليًا على جهازك فقط، ولا تُرسل لأي خادم ولا تظهر في أي شاشة عامة.</string>
+    <string name="reflection_content_type_label">سؤال تأملي</string>
+    <string name="reflection_change_question">تغيير السؤال</string>
+    <string name="reflection_note_label">ملاحظتك الخاصة لليوم</string>
+    <string name="reflection_note_hint">اكتب خواطرك بهدوء وصدق مع نفسك…</string>
+    <string name="reflection_focus_area_label">الجانب الذي تود التركيز على تحسينه (اختياري)</string>
+    <string name="reflection_next_week_goal_label">هدف لطيف للأسبوع القادم (اختياري)</string>
+    <string name="reflection_next_week_goal_hint">مثال: الحفاظ على الهدوء عند الضيق أو صلة قريب</string>
+    <string name="reflection_save_button">حفظ الوقفة محليًا</string>
+    <string name="reflection_update_button">تحديث وقفة اليوم</string>
+    <string name="reflection_weekly_summary_title">الملخص الأسبوعي (اختياري)</string>
+    <string name="reflection_weekly_summary_optional_hint">إظهار أو إخفاء ملخص استخدامك وجوانب التركيز والأهداف</string>
+    <string name="reflection_weekly_days_label">أيام استخدام وقفة مع النفس هذا الأسبوع</string>
+    <string name="reflection_weekly_focus_title">أكثر الجوانب التي ركزت عليها:</string>
+    <string name="reflection_weekly_goals_title">أهدافك المكتوبة للأسبوع القادم:</string>
+    <string name="reflection_weekly_disclaimer">هذا الملخص يعرض فقط الأرقام والعبارات التي كتبتها أنت دون أي تشخيص أو استنتاج شخصي.</string>
+    <string name="reflection_history_title">سجل المراجعات اليومية</string>
+    <string name="reflection_empty_history">لا توجد مراجعات محفوظة بعد. اكتب أول وقفة لك اليوم وستُحفظ بأمان على جهازك فقط.</string>
+    <string name="reflection_edit_button">تعديل</string>
+    <string name="reflection_delete_button">حذف</string>
+    <string name="reflection_edit_dialog_title">تعديل المراجعة</string>
+    <string name="reflection_delete_dialog_title">حذف هذه الملاحظة؟</string>
+    <string name="reflection_delete_dialog_body">سيتم حذف هذه المراجعة نهائيًا من جهازك.</string>
+    <string name="reflection_today_date_format">اليوم • %1$s</string>
+    <string name="reflection_next_goal_prefix">الهدف القادم: %1$s</string>
+
+    <!-- Hijri Calendar & Fasting Reminders -->
+    <string name="hijri_banner_title">التاريخ الهجري (أم القرى)</string>
+    <string name="hijri_banner_gregorian_label">الميلادي</string>
+    <string name="hijri_settings_title">التقويم الهجري والتذكير بالصيام</string>
+    <string name="hijri_correction_title">تصحيح التاريخ الهجري (حسب رؤية الهلال)</string>
+    <string name="hijri_correction_desc">حساب أم القرى مع إمكانية التصحيح اليدوي بزيادة أو نقصان يوم أو يومين.</string>
+    <string name="hijri_preview_label">التاريخ الهجري الحالي بعد التصحيح</string>
+    <string name="fasting_reminder_title">التذكير بالصيام</string>
+    <string name="fasting_reminder_desc">تذكير لطيف في المساء السابق ليوم الصيام فقط (مساء الأحد لصيام الاثنين، مساء الأربعاء لصيام الخميس، ومساء ١٢ هجري للأيام البيض).</string>
+    <string name="fasting_reminder_time_label">موعد التذكير المسائي</string>
+    <string name="fasting_reminder_time_dialog_title">اختيار وقت التذكير بالصيام</string>
+    <string name="fasting_reminder_permission_denied">يتطلب التذكير بالصيام منح إذن الإشعارات ليصلك التنبيه في المساء.</string>
+    <string name="fasting_reminder_schedule_note">يصل التذكير دائمًا في مساء اليوم السابق للصيام، وليس في يوم الصيام نفسه.</string>
+    <string name="fasting_reminder_save_time">حفظ الوقت</string>
+
+    <!-- Zakat Calculator (حاسبة الزكاة) -->
+    <string name="zakat_title">حاسبة الزكاة</string>
+    <string name="zakat_subtitle">حساب دقيق للنصاب (٨٥ جرام ذهب عيار ٢٤) والزكاة الواجبة ٢٫٥٪ دون إنترنت</string>
+    <string name="zakat_open_button">فتح حاسبة الزكاة</string>
+    <string name="zakat_privacy_badge">تعمل بالكامل دون إنترنت — لا يتم حفظ أو جمع أي بيانات مالية إطلاقًا.</string>
+    <string name="zakat_gold_section_title">١- سعر الذهب والنصاب</string>
+    <string name="zakat_gold_price_label">سعر جرام الذهب عيار ٢٤ الحالي</string>
+    <string name="zakat_gold_price_hint">أدخل سعر الجرام بعملتك المحلية (مثلاً: 4000)</string>
+    <string name="zakat_nisab_formula">النصاب = ٨٥ جرام ذهب عيار ٢٤ × سعر الجرام</string>
+    <string name="zakat_wealth_section_title">٢- الأموال والمدخرات والديون</string>
+    <string name="zakat_cash_label">المال النقدي والمدخرات</string>
+    <string name="zakat_gold_grams_label">الذهب المدخر بالجرامات (اختياري)</string>
+    <string name="zakat_silver_label">قيمة الفضة المدخرة (اختياري)</string>
+    <string name="zakat_debts_label">الديون المستحقة خلال العام (تُخصم من الإجمالي)</string>
+    <string name="zakat_hawl_section_title">٣- شرط الحول</string>
+    <string name="zakat_hawl_question">هل مرّ عام هجري كامل على هذا المال؟</string>
+    <string name="zakat_yes">نعم</string>
+    <string name="zakat_no">لا</string>
+    <string name="zakat_clear_button">مسح الحقول</string>
+    <string name="zakat_result_title">نتيجة حساب الزكاة</string>
+    <string name="zakat_enter_gold_price_prompt">أدخل سعر جرام الذهب عيار ٢٤ لحساب النصاب بدقة.</string>
+    <string name="zakat_hawl_not_met">لا زكاة واجبة حاليًا؛ يُشترط مرور عام هجري كامل (الحول) على بلوغ المال للنصاب.</string>
+    <string name="zakat_below_nisab">لا زكاة عليك، مالك أقل من النصاب</string>
+    <string name="zakat_due_badge">الزكاة الواجبة (٢٫٥٪ — ربع العشر)</string>
+    <string name="zakat_step_cash">المال النقدي والمدخرات</string>
+    <string name="zakat_step_gold">قيمة الذهب المدخر</string>
+    <string name="zakat_step_silver">قيمة الفضة</string>
+    <string name="zakat_step_total">إجمالي المال</string>
+    <string name="zakat_step_debts">ناقص الديون المستحقة</string>
+    <string name="zakat_step_net">صافي المال الخاضع للزكاة</string>
+    <string name="zakat_step_nisab">النصاب (٨٥ جرام ذهب عيار ٢٤)</string>
+    <string name="zakat_step_final">الزكاة المستحقة (٢٫٥٪)</string>
+    <string name="zakat_disclaimer">هذه الحاسبة للمساعدة فقط، راجع أهل العلم في الحالات الخاصة</string>
+
+    <!-- Accessibility -->
+    <string name="cd_app_logo">شعار تطبيق هدى</string>
+    <string name="cd_hero_background">خلفية هندسية إسلامية هادئة</string>
+    <string name="cd_toggle_theme">تبديل مظهر التطبيق</string>
+    <string name="cd_search_clear">مسح البحث</string>
+    <string name="cd_use_gps">استخدام الموقع الجغرافي الحالي لحساب مواقيت الصلاة</string>
+    <string name="cd_back_to_surahs">العودة إلى قائمة السور</string>
+    <string name="cd_toggle_haptic">تفعيل أو إيقاف الاهتزاز اللمسي</string>
+    <string name="cd_increase_font">تكبير خط المصحف</string>
+    <string name="cd_decrease_font">تصغير خط المصحف</string>
+    <string name="cd_mushaf_night_mode">تبديل الوضع الليلي والنهاري للمصحف</string>
+    <string name="cd_about_back">العودة من شاشة حول التطبيق</string>
+    <string name="cd_huda_back">العودة من شاشة خطوة هُدى</string>
+    <string name="cd_reflection_back">العودة من شاشة وقفة مع النفس</string>
+    <string name="cd_zakat_back">العودة من حاسبة الزكاة</string>
+
+    <!-- Adhan Sound Selection & Custom Recording -->
+    <string name="adhan_section_title">صوت الأذان</string>
+    <string name="adhan_section_subtitle">اختر صوت المؤذن لجميع الصلوات أو خصّص صوتًا مستقلًا لكل صلاة دون إنترنت</string>
+    <string name="adhan_global_tab">اختيار عام لجميع الصلوات</string>
+    <string name="adhan_use_global_option">استخدام الاختيار العام</string>
+    <string name="adhan_fajr_variant_note">صلاة الفجر تستخدم تلقائيًا نسخة أذان الفجر الخاصة (الصلاة خير من النوم)</string>
+    <string name="adhan_custom_recording_title">تسجيل مخصص</string>
+    <string name="adhan_custom_recording_desc">ارفع ملفًا صوتيًا من جهازك أو سجّل صوتك بالميكروفون ليُحفظ محليًا ويعمل دون إنترنت</string>
+    <string name="adhan_upload_file_button">رفع ملف صوتي</string>
+    <string name="adhan_record_mic_button">التسجيل بالميكروفون</string>
+    <string name="adhan_mic_permission_denied">يتطلب التسجيل الصوتي منح إذن الميكروفون؛ يمكنك منحه من إعدادات التطبيق.</string>
+    <string name="adhan_custom_name_title">تسمية التسجيل المخصص</string>
+    <string name="adhan_custom_name_label">اسم الصوت (مثال: أذان المسجد القريب)</string>
+    <string name="adhan_custom_name_default">تسجيل أذان مخصص</string>
+    <string name="adhan_save_button">حفظ الصوت</string>
+    <string name="adhan_delete_confirm_title">حذف التسجيل المخصص؟</string>
+    <string name="adhan_delete_confirm_body">سيتم حذف هذا الملف الصوتي نهائيًا من ذاكرة التطبيق والرجوع للاختيار العام عند اللزوم.</string>
+    <string name="adhan_stop_alarm_button">إيقاف الأذان</string>
+
+    <!-- Quran Search (البحث في القرآن الكريم) -->
+    <string name="quran_search_button">بحث</string>
+    <string name="quran_search_screen_title">البحث في القرآن الكريم</string>
+    <string name="quran_search_input_placeholder">ابحث عن كلمة أو جزء من آية…</string>
+    <string name="quran_search_initial_hint">اكتب كلمة أو جزءًا من آية للبحث في المصحف الشريف كاملًا دون إنترنت، مع تجاهل التشكيل وتوحيد الحروف تلقائيًا.</string>
+    <string name="quran_search_quick_suggestions">أمثلة سريعة للبحث</string>
+    <string name="quran_search_empty_results">لم يتم العثور على آيات مطابقة لبحثك. جرّب كلمة أخرى أو جزءًا أقصر من الآية.</string>
+    <string name="cd_quran_search_back">العودة إلى صفحة المصحف</string>
+    <string name="cd_quran_search_button">فتح البحث في القرآن الكريم</string>
+
+    <!-- Salawat on the Prophet Reminder (ذكر الصلاة على النبي) -->
+    <string name="salawat_title">ذكر الصلاة على النبي</string>
+    <string name="salawat_subtitle">تذكير صوتي متكرر بالصلاة على النبي ﷺ دون إنترنت خلال ساعات التشغيل المحددة</string>
+    <string name="salawat_open_button">إعدادات ذكر الصلاة على النبي</string>
+    <string name="salawat_enable_title">تفعيل التذكير بالصلاة على النبي</string>
+    <string name="salawat_enabled_desc">يعمل التذكير تلقائيًا حتى عند إغلاق التطبيق</string>
+    <string name="salawat_disabled_desc">التذكير متوقف حاليًا</string>
+    <string name="salawat_sound_section_title">اختيار صوت الذكر</string>
+    <string name="salawat_sound_section_desc">اختر الصيغة الصوتية المفضلة واضغط على زر المعاينة للاستماع</string>
+    <string name="salawat_interval_section_title">الفترة الزمنية بين كل ذكر</string>
+    <string name="salawat_custom_interval_title">إدخال فترة مخصصة يدويًا</string>
+    <string name="salawat_custom_interval_hint">أدخل القيمة</string>
+    <string name="salawat_custom_interval_apply">تطبيق الفترة</string>
+    <string name="salawat_battery_warning_title">تنبيه استهلاك البطارية</string>
+    <string name="salawat_battery_warning_body">اختيار فترة أقل من دقيقة يعتمد على تشغيل خدمة أمامية دائمة بإشعار مستمر، مما قد يستهلك قدرًا أكبر من البطارية.</string>
+    <string name="salawat_hours_section_title">ساعات التشغيل اليومية</string>
+    <string name="salawat_hours_section_desc">يتم تشغيل الذكر داخل الفترة المحددة فقط، مع دعم الفترات التي تمتد عبر منتصف الليل</string>
+    <string name="salawat_start_time_label">وقت البداية</string>
+    <string name="salawat_end_time_label">وقت النهاية</string>
+    <string name="salawat_until_fajr_option">حتى أذان الفجر</string>
+    <string name="salawat_until_fajr_desc">يُحسب وقت النهاية تلقائيًا من موعد أذان الفجر في التطبيق</string>
+    <string name="salawat_midnight_crossing_badge">فترة تمتد عبر منتصف الليل</string>
+    <string name="salawat_adhan_guard_note">تنبيه ذكي: يتأجل الذكر أو يتخطى المرة الحالية تلقائيًا إذا كان الأذان يعمل منعًا لأي تداخل صوتي.</string>
+    <string name="salawat_service_stop_action">إيقاف الذكر</string>
+    <string name="salawat_foreground_mode_label">وضع الخدمة الأمامية (إشعار دائم لأقل من دقيقة)</string>
+    <string name="salawat_alarm_mode_label">وضع الجدولة الموفرة للبطارية (منبه النظام)</string>
+    <string name="cd_salawat_back">العودة من إعدادات ذكر الصلاة على النبي</string>
+
+    <!-- Adhan Reliability, Permissions & 1-Minute Test -->
+    <string name="adhan_readiness_title">جاهزية الأذان التلقائي</string>
+    <string name="adhan_readiness_subtitle">تأكد من تفعيل الأذونات التالية ليصدح الأذان في موعده حتى عند إغلاق التطبيق أو قفل الشاشة</string>
+    <string name="adhan_readiness_all_ready">جميع أذونات الأذان التلقائي مفعّلة وجاهزة</string>
+    <string name="adhan_notif_permission_title">إذن الإشعارات غير مفعّل</string>
+    <string name="adhan_notif_permission_warning">لن يظهر إشعار الأذان ولن يعمل تنبيه الصلاة من دون منح إذن الإشعارات.</string>
+    <string name="adhan_notif_grant_button">السماح بالإشعارات</string>
+    <string name="adhan_notif_settings_button">فتح إعدادات الإشعارات</string>
+    <string name="adhan_exact_alarm_title">إذن المنبهات الدقيقة</string>
+    <string name="adhan_exact_alarm_warning">إذن المنبهات الدقيقة غير مفعّل؛ قد يتأخر الأذان عن وقته الفعلي أثناء سكون الهاتف.</string>
+    <string name="adhan_exact_alarm_button">تفعيل المنبهات الدقيقة للأذان</string>
+    <string name="adhan_battery_title">العمل في الخلفية (استثناء البطارية)</string>
+    <string name="adhan_battery_explanation">استثناء التطبيق من تحسين البطارية ضروري حتى يشتغل الأذان في وقته ولا يوقفه النظام في الخلفية.</string>
+    <string name="adhan_battery_button">السماح بالعمل في الخلفية</string>
+    <string name="adhan_battery_enabled_badge">مسموح بالعمل في الخلفية بدون قيود</string>
+    <string name="adhan_test_one_minute_button">تجربة الأذان بعد دقيقة</string>
+    <string name="adhan_test_one_minute_hint">يحجز منبهًا تجريبيًا بعد ٦٠ ثانية لتتمكن من إغلاق التطبيق أو قفل الشاشة والتأكد من عمل الأذان تلقائيًا.</string>
+    <string name="adhan_test_scheduled_feedback">تم حجز تجربة الأذان بعد ٦٠ ثانية. يمكنك إغلاق التطبيق الآن والانتظار للتأكد من انطلاق الأذان تلقائيًا.</string>
+    <string name="adhan_alert_now_title">حان الآن موعد الصلاة</string>
+    <string name="adhan_alert_open_app_button">فتح تطبيق هدى</string>
+    <string name="adhan_notif_status_enabled">الإشعارات مفعلة</string>
+    <string name="adhan_notif_status_disabled">الإشعارات غير مفعلة</string>
+    <string name="adhan_notif_permanently_denied_message">تم رفض إذن الإشعارات نهائيًا؛ يحتاج الأذان إلى تفعيل الإشعارات من إعدادات التطبيق في النظام ليظهر في شريط الإشعارات.</string>
+    <string name="adhan_open_app_settings_button">فتح إعدادات التطبيق</string>
+    <string name="next_prayer_notif_title">الصلاة الجاية</string>
+    <string name="next_prayer_notif_toggle_title">إشعار الصلاة الجاية الدائم</string>
+    <string name="next_prayer_notif_toggle_desc">يعرض اسم الصلاة القادمة والوقت المتبقي لها في شريط الإشعارات ويتحدث كل دقيقة، والضغط عليه يفتح شاشة المواقيت.</string>
+    <string name="next_prayer_channel_name">الوقت المتبقي للصلاة القادمة</string>
+    <string name="next_prayer_channel_desc">إشعار هادئ ثابت بدون صوت يعرض الصلاة القادمة والوقت المتبقي لها</string>
+
+    <!-- App Health, Recovery & Error Logs (فحص عمل التطبيق) -->
+    <string name="app_health_title">فحص عمل التطبيق</string>
+    <string name="app_health_open_button">فحص عمل التطبيق</string>
+    <string name="app_health_subtitle">تأكد من تفعيل الصلاحيات وإعدادات الجهاز لضمان بقاء شريط الصلاة القادمة والأذان التلقائي يعملان بثبات.</string>
+    <string name="cd_app_health_back">العودة من شاشة فحص عمل التطبيق</string>
+    <string name="app_health_status_granted">ممنوح</string>
+    <string name="app_health_status_allowed">مسموح</string>
+    <string name="app_health_status_missing">غير ممنوح</string>
+    <string name="app_health_notif_title">إذن الإشعارات</string>
+    <string name="app_health_notif_desc">ضروري لإظهار شريط الصلاة القادمة وإشعارات الأذان.</string>
+    <string name="app_health_notif_closed_warning">الإشعارات مقفولة حاليًا، لذلك لن يعمل شريط الصلاة القادمة أو إشعار الأذان حتى يتم تفعيلها.</string>
+    <string name="app_health_notif_granted_feedback">تم تفعيل إذن الإشعارات بنجاح.</string>
+    <string name="app_health_notif_denied_feedback">لم يتم منح إذن الإشعارات. يمكنك تفعيله من إعدادات النظام.</string>
+    <string name="app_health_fix_now">تفعيل الآن</string>
+    <string name="app_health_open_settings">فتح إعدادات الإشعارات</string>
+    <string name="app_health_battery_title">الاستثناء من تحسين البطارية</string>
+    <string name="app_health_battery_desc">يمنع النظام من إيقاف التطبيق في الخلفية وإغلاق شريط الصلاة الدائم.</string>
+    <string name="app_health_allow_battery">السماح بتجاهل تحسين البطارية</string>
+    <string name="app_health_open_battery_list">فتح إعدادات البطارية</string>
+    <string name="app_health_exact_alarm_title">المنبهات الدقيقة</string>
+    <string name="app_health_exact_alarm_desc">يضمن انطلاق الأذان في موعده الدقيق حتى أثناء سكون الهاتف.</string>
+    <string name="app_health_open_exact_alarm_settings">فتح شاشة السماح بالمنبهات الدقيقة</string>
+    <string name="app_health_service_title">خدمة شريط الصلاة القادمة</string>
+    <string name="app_health_service_running">شغالة الآن</string>
+    <string name="app_health_service_stopped">متوقفة حاليًا</string>
+    <string name="app_health_service_desc">تعمل في الخلفية لتحديث العداد كل دقيقة وتبقى قيد التشغيل مع حارس تلقائي كل ١٥ دقيقة.</string>
+    <string name="app_health_restart_service_button">إعادة تشغيل الخدمة</string>
+    <string name="app_health_service_restart_success">تمت إعادة تشغيل الخدمة وتحديث الحارس التلقائي بنجاح.</string>
+    <string name="app_health_service_restart_failed">تعذر تشغيل الخدمة. تأكد من تفعيل إذن الإشعارات أولًا.</string>
+    <string name="app_health_open_error_logs">سجل آخر ٥ أخطاء</string>
+    <string name="app_health_oem_section_title">إعدادات الشركة المصنعة</string>
+    <string name="app_health_oem_section_subtitle">خطوات بسيطة حسب نوع هاتفك لمنع النظام من إيقاف التطبيق في الخلفية:</string>
+    <string name="app_health_current_device_badge">جهازك الحالي</string>
+    <string name="app_health_oem_autostart_label">التشغيل التلقائي (Autostart):</string>
+    <string name="app_health_oem_battery_label">إلغاء قيود البطارية:</string>
+    <string name="app_health_oem_lock_label">قفل التطبيق في التطبيقات الأخيرة:</string>
+    <string name="error_logs_title">سجل آخر ٥ أخطاء</string>
+    <string name="cd_error_logs_back">العودة من سجل الأخطاء</string>
+    <string name="error_logs_clear_button">مسح</string>
+    <string name="error_logs_empty_title">لا توجد أخطاء مسجلة</string>
+    <string name="error_logs_empty_desc">يعمل التطبيق بشكل مستقر ولم يتم تسجيل أي خطأ غير متوقع محليًا.</string>
+    <string name="crash_recovery_notice_title">استكمل التطبيق عمله بأمان</string>
+    <string name="crash_recovery_notice_body">حدث خطأ بسيط وتم تسجيله محليًا لتشخيصه. سيكمل التطبيق عمله بشكل طبيعي، ويمكنك مراجعة التفاصيل من شاشة فحص عمل التطبيق.</string>
+    <string name="crash_recovery_notice_ok">حسنًا</string>
+    <string name="more_location_zakat_section_title">الموقع وحاسبة الزكاة</string>
+
+    <!-- Ruqyah Shar'iyyah (الرقية الشرعية) -->
+    <string name="ruqyah_title">الرقية الشرعية</string>
+    <string name="ruqyah_home_subtitle">مقروءة بالآيات والأدعية • مسموعة بـ ٣ قُرّاء دون إنترنت</string>
+    <string name="ruqyah_tab_read">مقروء</string>
+    <string name="ruqyah_tab_audio">مسموع</string>
+    <string name="ruqyah_font_size_label">حجم الخط</string>
+    <string name="ruqyah_count_tap">تسجيل قراءة</string>
+    <string name="ruqyah_select_reciter">اختر القارئ</string>
+    <string name="ruqyah_repeat_audio_label">تكرار المقطع الصوتي</string>
+    <string name="ruqyah_audio_missing">ملفات الرقية الصوتية غير مرفوعة بعد. يمكنك الاستفادة من قسم «مقروء» الآن.</string>
+    <string name="back_button">رجوع</string>
+
+    <!-- Floating Tasbeeh (المسبحة العائمة) -->
+    <string name="floating_tasbeeh_title">المسبحة العائمة</string>
+    <string name="floating_tasbeeh_desc">تظهر كسبحة بحبات فوق التطبيقات الأخرى؛ ضغطة للعد، ضغط مطوّل للخيارات، وسحب للالتصاق بالحافة.</string>
+    <string name="floating_tasbeeh_perm_title">صلاحية الظهور فوق التطبيقات</string>
+    <string name="floating_tasbeeh_perm_body">لتشغيل المسبحة العائمة فوق التطبيقات الأخرى، يرجى السماح لتطبيق هدى بخاصية «الظهور فوق التطبيقات» من إعدادات النظام.</string>
+    <string name="floating_tasbeeh_perm_open">فتح الإعدادات</string>
+    <string name="floating_tasbeeh_perm_cancel">إلغاء</string>
+    <string name="app_health_floating_title">المسبحة العائمة وصلاحية الظهور</string>
+    <string name="app_health_floating_running">شغالة الآن</string>
+    <string name="app_health_floating_stopped">متوقفة</string>
+    <string name="app_health_floating_desc">تحتاج إلى صلاحية الظهور فوق التطبيقات لتعمل المسبحة العائمة بحباتها بعد الخروج من التطبيق.</string>
+    <string name="app_health_floating_open_perm">فتح شاشة السماح بالظهور</string>
+    <string name="app_health_floating_perm_granted">صلاحية الظهور ممنوحة</string>
+    <string name="app_health_floating_perm_missing">صلاحية الظهور غير ممنوحة</string>
+    <string name="more_shortcuts_section_title">الأدوات والاختصارات</string>
+    <string name="home_prayer_combined_subtitle">مواقيت اليوم كاملة والصلاة القادمة</string>
+</resources>

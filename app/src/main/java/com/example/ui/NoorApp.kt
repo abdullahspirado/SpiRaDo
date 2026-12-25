@@ -1,0 +1,933 @@
+package com.example.ui
+
+import android.Manifest
+import android.content.Context
+import android.content.ContextWrapper
+import android.os.Build
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.notifications.AdhanSystemStatusHelper
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import com.example.R
+import com.example.notifications.PrayerAlertScheduler
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.data.preferences.FloatingTasbeehPersistedState
+import com.example.di.LocalAppContainer
+import com.example.domain.model.AppThemeMode
+import com.example.domain.model.LocationMode
+import com.example.domain.ruqyah.RuqyahCatalogState
+import com.example.domain.ruqyah.RuqyahReadItem
+import com.example.smarttasbeeh.FloatingTasbeehService
+import com.example.ui.components.AdhanSoundSettingsSheet
+import com.example.ui.components.PrayerSettingsSheet
+import com.example.ui.navigation.NoorRoutes
+import com.example.ui.navigation.NoorTab
+import com.example.diagnostics.AppCrashLogger
+import com.example.ui.screens.AboutScreen
+import com.example.ui.screens.AdhkarAndWirdScreen
+import com.example.ui.screens.AppErrorLogsScreen
+import com.example.ui.screens.AppHealthScreen
+import com.example.ui.screens.HomeFoundationScreen
+import com.example.ui.screens.HudaStepsScreen
+import com.example.ui.screens.MoreShellScreen
+import com.example.ui.screens.OnboardingScreen
+import com.example.ui.screens.PrayerTimesScreen
+import com.example.ui.screens.QuranScreen
+import com.example.ui.screens.RuqyahScreen
+import com.example.ui.screens.SalawatSettingsScreen
+import com.example.ui.screens.SelfReflectionScreen
+import com.example.ui.screens.SmartTasbeehRoute
+import com.example.ui.screens.TasbeehScreen
+import com.example.ui.screens.ZakatCalculatorScreen
+import com.example.ui.theme.NoorGold
+import com.example.ui.theme.NoorTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+@Composable
+fun NoorApp(
+    viewModel: NoorViewModel,
+    openSmartTasbeehTrigger: Boolean = false,
+    onConsumeOpenSmartTasbeehTrigger: () -> Unit = {},
+    openSalawatTrigger: Boolean = false,
+    onConsumeOpenSalawatTrigger: () -> Unit = {},
+    openPrayerTabTrigger: Boolean = false,
+    onConsumeOpenPrayerTabTrigger: () -> Unit = {},
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val activeTheme = when (val state = uiState) {
+        is NoorUiState.Ready -> state.preferences.themeMode
+        NoorUiState.Loading -> AppThemeMode.DARK
+    }
+
+    val isDark = when (activeTheme) {
+        AppThemeMode.DARK -> true
+        AppThemeMode.LIGHT -> false
+        AppThemeMode.SYSTEM -> isSystemInDarkTheme()
+    }
+
+    val context = LocalContext.current
+    SideEffect {
+        val activity = context.findComponentActivity()
+        if (activity != null) {
+            val barStyle = if (isDark) {
+                SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+            } else {
+                SystemBarStyle.light(
+                    android.graphics.Color.TRANSPARENT,
+                    android.graphics.Color.TRANSPARENT,
+                )
+            }
+            activity.enableEdgeToEdge(
+                statusBarStyle = barStyle,
+                navigationBarStyle = barStyle,
+            )
+        }
+    }
+
+    NoorTheme(themeMode = activeTheme) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            when (val state = uiState) {
+                NoorUiState.Loading -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("noor_loading_state"),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator(color = NoorGold)
+                    }
+                }
+
+                is NoorUiState.Ready -> {
+                    var editingLocationSetup by rememberSaveable { mutableStateOf(false) }
+
+                    if (!state.preferences.onboardingCompleted || editingLocationSetup) {
+                        OnboardingScreen(
+                            initialCityId = state.preferences.cityId,
+                            initialMethod = state.preferences.calculationMethod,
+                            initialMadhab = state.preferences.asrMadhab,
+                            isEditMode = state.preferences.onboardingCompleted,
+                            onDismissEdit = { editingLocationSetup = false },
+                            onConfirmSetup = { city, method, madhab ->
+                                if (state.preferences.onboardingCompleted) {
+                                    viewModel.updateCityAndMethod(city, method, madhab)
+                                    editingLocationSetup = false
+                                } else {
+                                    viewModel.completeOnboarding(city, method, madhab)
+                                }
+                            },
+                            isAutoGps = state.preferences.locationMode == LocationMode.AUTO_GPS,
+                            currentCityNameAr = state.preferences.cityNameAr,
+                            currentLat = state.preferences.latitude,
+                            currentLon = state.preferences.longitude,
+                            locationSyncState = state.locationSyncState,
+                            onRequestGpsUpdate = viewModel::refreshPrayerTimesFromGps,
+                            onLocationPermissionDenied = viewModel::onLocationPermissionDenied,
+                            onConfirmGpsSetup = { method, madhab ->
+                                if (state.preferences.onboardingCompleted) {
+                                    viewModel.updateCalculationPreferencesKeepingGps(method, madhab)
+                                    editingLocationSetup = false
+                                } else {
+                                    viewModel.completeOnboardingKeepingGps(method, madhab)
+                                }
+                            },
+                        )
+                    } else {
+                        NoorMainShell(
+                            state = state,
+                            viewModel = viewModel,
+                            onOpenCitySetup = { editingLocationSetup = true },
+                            openSmartTasbeehTrigger = openSmartTasbeehTrigger,
+                            onConsumeOpenSmartTasbeehTrigger = onConsumeOpenSmartTasbeehTrigger,
+                            openSalawatTrigger = openSalawatTrigger,
+                            onConsumeOpenSalawatTrigger = onConsumeOpenSalawatTrigger,
+                            openPrayerTabTrigger = openPrayerTabTrigger,
+                            onConsumeOpenPrayerTabTrigger = onConsumeOpenPrayerTabTrigger,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private tailrec fun Context.findComponentActivity(): ComponentActivity? = when (this) {
+    is ComponentActivity -> this
+    is ContextWrapper -> baseContext.findComponentActivity()
+    else -> null
+}
+
+@Composable
+private fun NoorMainShell(
+    state: NoorUiState.Ready,
+    viewModel: NoorViewModel,
+    onOpenCitySetup: () -> Unit,
+    openSmartTasbeehTrigger: Boolean = false,
+    onConsumeOpenSmartTasbeehTrigger: () -> Unit = {},
+    openSalawatTrigger: Boolean = false,
+    onConsumeOpenSalawatTrigger: () -> Unit = {},
+    openPrayerTabTrigger: Boolean = false,
+    onConsumeOpenPrayerTabTrigger: () -> Unit = {},
+) {
+    val shellContext = LocalContext.current
+    val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route ?: NoorRoutes.HOME
+    var showPrayerSettingsSheet by rememberSaveable { mutableStateOf(false) }
+    var showAdhanSoundSheet by rememberSaveable { mutableStateOf(false) }
+    var hasRequestedNotificationPermission by rememberSaveable { mutableStateOf(false) }
+    var showPermanentlyDeniedDialog by rememberSaveable { mutableStateOf(false) }
+    var showCrashRecoveryDialog by rememberSaveable { mutableStateOf(false) }
+
+    val startupNotificationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            showPermanentlyDeniedDialog = false
+            viewModel.onNotificationPermissionGranted()
+        } else if (
+            AdhanSystemStatusHelper.isNotificationPermissionPermanentlyDenied(
+                context = shellContext,
+                activity = shellContext.findComponentActivity(),
+            )
+        ) {
+            showPermanentlyDeniedDialog = true
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (runCatching { AppCrashLogger.consumeRecoveryNoticePending(shellContext) }.getOrDefault(false)) {
+            showCrashRecoveryDialog = true
+        }
+        PrayerAlertScheduler(shellContext).ensureNotificationChannels()
+        if (!AdhanSystemStatusHelper.hasNotificationPermission(shellContext)) {
+            val activity = shellContext.findComponentActivity()
+            if (AdhanSystemStatusHelper.isNotificationPermissionPermanentlyDenied(shellContext, activity)) {
+                showPermanentlyDeniedDialog = true
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !hasRequestedNotificationPermission
+            ) {
+                hasRequestedNotificationPermission = true
+                AdhanSystemStatusHelper.markNotificationPermissionRequested(shellContext)
+                startupNotificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var hasPausedOnce by remember { mutableStateOf(false) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> hasPausedOnce = true
+                Lifecycle.Event.ON_RESUME -> {
+                    if (hasPausedOnce) {
+                        hasPausedOnce = false
+                        viewModel.rescheduleUpcomingPrayerAlarms()
+                    }
+                }
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    LaunchedEffect(openSmartTasbeehTrigger) {
+        if (openSmartTasbeehTrigger) {
+            navController.navigate(NoorRoutes.SMART_TASBEEH) {
+                launchSingleTop = true
+            }
+            onConsumeOpenSmartTasbeehTrigger()
+        }
+    }
+
+    LaunchedEffect(openSalawatTrigger) {
+        if (openSalawatTrigger) {
+            navController.navigate(NoorRoutes.SALAWAT_SETTINGS) {
+                launchSingleTop = true
+            }
+            onConsumeOpenSalawatTrigger()
+        }
+    }
+
+    fun isTabSelected(tab: NoorTab): Boolean = when (tab) {
+        NoorTab.HOME -> currentRoute == NoorRoutes.HOME ||
+            currentRoute == NoorRoutes.HUDA_STEPS ||
+            currentRoute == NoorRoutes.SELF_REFLECTION ||
+            currentRoute == NoorRoutes.RUQYAH
+        NoorTab.ADHKAR -> currentRoute == NoorRoutes.ADHKAR ||
+            currentRoute == NoorRoutes.TASBEEH ||
+            currentRoute == NoorRoutes.SMART_TASBEEH
+        NoorTab.MORE -> currentRoute == NoorRoutes.MORE ||
+            currentRoute == NoorRoutes.ABOUT ||
+            currentRoute == NoorRoutes.ZAKAT_CALCULATOR ||
+            currentRoute == NoorRoutes.SALAWAT_SETTINGS ||
+            currentRoute == NoorRoutes.APP_HEALTH ||
+            currentRoute == NoorRoutes.APP_ERROR_LOGS
+        else -> currentRoute == tab.route
+    }
+
+    fun navigateToTab(route: String) {
+        if (currentRoute == route) return
+        val poppedToRoot = navController.popBackStack(route, inclusive = false)
+        if (!poppedToRoot) {
+            navController.navigate(route) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+
+    LaunchedEffect(openPrayerTabTrigger) {
+        if (openPrayerTabTrigger) {
+            navigateToTab(NoorRoutes.PRAYER)
+            onConsumeOpenPrayerTabTrigger()
+        }
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useNavRail = maxWidth >= 600.dp
+
+        if (useNavRail) {
+            Scaffold(
+                contentWindowInsets = WindowInsets.safeDrawing,
+            ) { innerPadding ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                ) {
+                    NavigationRail(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ) {
+                        NoorTab.entries.forEach { tab ->
+                            val selected = isTabSelected(tab)
+                            NavigationRailItem(
+                                selected = selected,
+                                onClick = { navigateToTab(tab.route) },
+                                modifier = Modifier.testTag(tab.testTag),
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                        contentDescription = stringResource(tab.labelRes),
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = stringResource(tab.labelRes),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
+                            )
+                        }
+                    }
+
+                    NoorNavHost(
+                        navController = navController,
+                        state = state,
+                        viewModel = viewModel,
+                        onOpenCitySetup = onOpenCitySetup,
+                        onOpenPrayerSettings = { showPrayerSettingsSheet = true },
+                        onNavigateToTab = ::navigateToTab,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        } else {
+            Scaffold(
+                contentWindowInsets = WindowInsets.safeDrawing,
+                bottomBar = {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ) {
+                        NoorTab.entries.forEach { tab ->
+                            val selected = isTabSelected(tab)
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { navigateToTab(tab.route) },
+                                modifier = Modifier.testTag(tab.testTag),
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                        contentDescription = stringResource(tab.labelRes),
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = stringResource(tab.labelRes),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
+                            )
+                        }
+                    }
+                },
+            ) { innerPadding ->
+                NoorNavHost(
+                    navController = navController,
+                    state = state,
+                    viewModel = viewModel,
+                    onOpenCitySetup = onOpenCitySetup,
+                    onOpenPrayerSettings = { showPrayerSettingsSheet = true },
+                    onNavigateToTab = ::navigateToTab,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                )
+            }
+        }
+    }
+
+    if (showPrayerSettingsSheet) {
+        PrayerSettingsSheet(
+            preferences = state.preferences,
+            alertConfigs = state.prayerAlertConfigs,
+            onDismiss = { showPrayerSettingsSheet = false },
+            onTogglePrayerAlert = viewModel::setPrayerAlertEnabled,
+            onUpdateMeetingBehavior = viewModel::setMeetingModeBehavior,
+            onUpdateAdjustments = viewModel::setPrayerMinuteAdjustments,
+            onUpdateHijriOffset = viewModel::setHijriOffsetDays,
+            onToggleElevationDip = viewModel::setApplyElevationDip,
+            onOpenAdhanSoundSettings = {
+                showPrayerSettingsSheet = false
+                showAdhanSoundSheet = true
+            },
+            onScheduleTestAdhan = {
+                viewModel.scheduleTestAdhanInOneMinute()
+            },
+            onToggleNextPrayerNotification = viewModel::setNextPrayerNotificationEnabled,
+            onNotificationPermissionGranted = viewModel::onNotificationPermissionGranted,
+        )
+    }
+
+    if (showAdhanSoundSheet) {
+        AdhanSoundSettingsSheet(
+            adhanPreferences = state.preferences.adhanSoundPreferences,
+            previewState = state.adhanPreviewState,
+            recordingState = state.adhanRecordingState,
+            feedbackMessage = state.adhanFeedback,
+            onDismiss = { showAdhanSoundSheet = false },
+            onSetGlobalSound = viewModel::setGlobalAdhanSound,
+            onSetPrayerSound = viewModel::setPrayerAdhanSound,
+            onTogglePreview = viewModel::toggleAdhanPreview,
+            onStopPreview = viewModel::stopAdhanPreview,
+            onStartVoiceRecording = viewModel::startAdhanVoiceRecording,
+            onStopVoiceRecording = viewModel::stopAdhanVoiceRecording,
+            onDiscardVoiceRecording = viewModel::discardAdhanVoiceRecording,
+            onToggleDraftRecordingPreview = viewModel::toggleDraftRecordingPreview,
+            onSaveRecordedAdhan = viewModel::saveRecordedAdhan,
+            onImportCustomFile = viewModel::importCustomAdhanFile,
+            onDeleteCustomRecording = viewModel::deleteCustomAdhanRecording,
+            onReportMessage = viewModel::reportAdhanMessage,
+            onClearFeedback = viewModel::clearAdhanFeedback,
+            onScheduleTestAdhan = viewModel::scheduleTestAdhanInOneMinute,
+            nextPrayerNotificationEnabled = state.preferences.nextPrayerNotificationEnabled,
+            onToggleNextPrayerNotification = viewModel::setNextPrayerNotificationEnabled,
+            onNotificationPermissionGranted = viewModel::onNotificationPermissionGranted,
+        )
+    }
+
+    if (showPermanentlyDeniedDialog) {
+        AlertDialog(
+            onDismissRequest = { showPermanentlyDeniedDialog = false },
+            modifier = Modifier.testTag("startup_notif_permanently_denied_dialog"),
+            title = {
+                Text(stringResource(R.string.adhan_notif_permission_title))
+            },
+            text = {
+                Text(stringResource(R.string.adhan_notif_permanently_denied_message))
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showPermanentlyDeniedDialog = false
+                        AdhanSystemStatusHelper.openAppDetailsSettings(shellContext)
+                    },
+                    modifier = Modifier.testTag("startup_notif_open_settings_button"),
+                ) {
+                    Text(stringResource(R.string.adhan_open_app_settings_button))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPermanentlyDeniedDialog = false }) {
+                    Text("لاحقًا")
+                }
+            },
+        )
+    }
+
+    if (showCrashRecoveryDialog) {
+        AlertDialog(
+            onDismissRequest = { showCrashRecoveryDialog = false },
+            modifier = Modifier.testTag("crash_recovery_notice_dialog"),
+            title = {
+                Text(stringResource(R.string.crash_recovery_notice_title))
+            },
+            text = {
+                Text(stringResource(R.string.crash_recovery_notice_body))
+            },
+            confirmButton = {
+                Button(onClick = { showCrashRecoveryDialog = false }) {
+                    Text(stringResource(R.string.crash_recovery_notice_ok))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun NoorNavHost(
+    navController: androidx.navigation.NavHostController,
+    state: NoorUiState.Ready,
+    viewModel: NoorViewModel,
+    onOpenCitySetup: () -> Unit,
+    onOpenPrayerSettings: () -> Unit,
+    onNavigateToTab: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    NavHost(
+        navController = navController,
+        startDestination = NoorRoutes.HOME,
+        modifier = modifier,
+    ) {
+        composable(NoorRoutes.HOME) {
+            HomeFoundationScreen(
+                preferences = state.preferences,
+                wirdCount = state.wirdItems.size,
+                adhkarCount = state.hisnDocument?.totalDhikrCount ?: 0,
+                prayerAlertCount = state.prayerAlertConfigs.size,
+                tasbeehTodayTotal = state.tasbeehTodayTotal,
+                todayPrayerTime = state.todayPrayerTime,
+                tomorrowPrayerTime = state.tomorrowPrayerTime,
+                hudaProgressSummary = state.hudaProgressSummary,
+                hasSavedTodayReflection = state.todayReflection != null,
+                onToggleMeetingMode = viewModel::setMeetingModeEnabled,
+                onThemeModeChange = viewModel::setThemeMode,
+                onOpenCitySetup = onOpenCitySetup,
+                onRecalculatePrayerTimes = viewModel::recalculateTodayPrayerTimes,
+                onNavigateToPrayer = { onNavigateToTab(NoorRoutes.PRAYER) },
+                onNavigateToAdhkar = { onNavigateToTab(NoorRoutes.ADHKAR) },
+                onNavigateToTasbeeh = {
+                    navController.navigate(NoorRoutes.TASBEEH) {
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToSmartTasbeeh = {
+                    navController.navigate(NoorRoutes.SMART_TASBEEH) {
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToHudaSteps = {
+                    navController.navigate(NoorRoutes.HUDA_STEPS) {
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToSelfReflection = {
+                    navController.navigate(NoorRoutes.SELF_REFLECTION) {
+                        launchSingleTop = true
+                    }
+                },
+                todayDateIso = state.todayDateIso,
+                onOpenHijriSettings = { onNavigateToTab(NoorRoutes.MORE) },
+                onNavigateToZakat = {
+                    navController.navigate(NoorRoutes.ZAKAT_CALCULATOR) {
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToSalawat = {
+                    navController.navigate(NoorRoutes.SALAWAT_SETTINGS) {
+                        launchSingleTop = true
+                    }
+                },
+                onNavigateToRuqyah = {
+                    navController.navigate(NoorRoutes.RUQYAH) {
+                        launchSingleTop = true
+                    }
+                },
+                isRecalculatingPrayerTimes = state.isRecalculatingPrayerTimes,
+            )
+        }
+        composable(NoorRoutes.PRAYER) {
+            PrayerTimesScreen(
+                preferences = state.preferences,
+                todayPrayerTime = state.todayPrayerTime,
+                tomorrowPrayerTime = state.tomorrowPrayerTime,
+                locationSyncState = state.locationSyncState,
+                onRequestGpsUpdate = viewModel::refreshPrayerTimesFromGps,
+                onLocationPermissionDenied = viewModel::onLocationPermissionDenied,
+                onOpenCitySetup = onOpenCitySetup,
+                onOpenPrayerSettings = onOpenPrayerSettings,
+            )
+        }
+        composable(NoorRoutes.QURAN) {
+            QuranScreen(
+                mushaf = state.mushafDocument,
+                lastQuranPage = state.preferences.lastQuranPage,
+                bookmarks = state.quranBookmarks,
+                fontSizeSp = state.preferences.quranFontSizeSp,
+                themeMode = state.preferences.themeMode,
+                actionFeedback = state.quranActionFeedback,
+                onClearFeedback = viewModel::clearQuranFeedback,
+                onLastPageChanged = viewModel::setLastQuranPage,
+                onFontSizeChange = viewModel::setQuranFontSizeSp,
+                onToggleNightMode = viewModel::toggleNightMode,
+                onToggleAyahBookmark = viewModel::toggleAyahBookmark,
+                onAddAyahToDailyWird = viewModel::addAyahToDailyWird,
+                onRemoveBookmark = viewModel::removeQuranBookmark,
+                onOpenAbout = {
+                    navController.navigate(NoorRoutes.ABOUT) {
+                        launchSingleTop = true
+                    }
+                },
+                mushafNightModeOverride = state.preferences.mushafNightMode,
+                loadError = state.mushafLoadError,
+                onRetryLoad = viewModel::retryLoadMushaf,
+                precomputedSearchIndex = state.quranSearchIndex,
+            )
+        }
+        composable(NoorRoutes.ADHKAR) {
+            AdhkarAndWirdScreen(
+                hisnDocument = state.hisnDocument,
+                hisnLoadError = state.hisnLoadError,
+                todayAthkarProgress = state.todayAthkarProgress,
+                hisnFavoriteIds = state.hisnFavoriteIds,
+                morningEveningWirdSummary = state.dailyMorningEveningWird,
+                todayDateIso = state.todayDateIso,
+                dailyWirdItems = state.wirdItems,
+                todayWirdLogs = state.todayWirdLogs,
+                wirdStreakCount = state.wirdStreakCount,
+                todayWirdCompletionPercent = state.todayWirdCompletionPercent,
+                tasbeehItems = state.tasbeehItems,
+                todayTasbeehTotal = state.tasbeehTodayTotal,
+                tasbeehRecentLogs = state.tasbeehRecentLogs,
+                hapticEnabled = state.preferences.hapticEnabled,
+                onToggleHaptic = viewModel::setHapticEnabled,
+                onSaveHisnDhikrProgress = viewModel::saveHisnDhikrProgress,
+                onToggleHisnFavorite = viewModel::toggleHisnDhikrFavorite,
+                onResetHisnCategory = viewModel::resetHisnCategory,
+                onRetryLoadHisn = viewModel::retryLoadHisnAlMuslim,
+                onUpdateWirdProgress = viewModel::updateWirdProgress,
+                onAddDailyWird = viewModel::addDailyWird,
+                onDeleteDailyWird = viewModel::deleteDailyWird,
+                onIncrementTasbeeh = viewModel::incrementTasbeehWithResult,
+                onResetTasbeeh = viewModel::resetTasbeeh,
+                onUpdateTasbeehTarget = viewModel::updateTasbeehTarget,
+                onAddCustomTasbeeh = viewModel::addCustomTasbeeh,
+                onDeleteCustomTasbeeh = viewModel::deleteCustomTasbeeh,
+                lastAddedTasbeehId = state.lastAddedTasbeehId,
+                onClearLastAddedTasbeehId = viewModel::clearLastAddedTasbeehId,
+                onOpenSmartTasbeeh = {
+                    navController.navigate(NoorRoutes.SMART_TASBEEH) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable(NoorRoutes.TASBEEH) {
+            val container = LocalAppContainer.current
+            val tasbeehContext = LocalContext.current
+            val scope = rememberCoroutineScope()
+            val floatingState by container.smartTasbeehStore.floatingStateFlow
+                .collectAsStateWithLifecycle(initialValue = FloatingTasbeehPersistedState())
+            TasbeehScreen(
+                items = state.tasbeehItems,
+                todayTotalCount = state.tasbeehTodayTotal,
+                recentLogs = state.tasbeehRecentLogs,
+                hapticEnabled = state.preferences.hapticEnabled,
+                onToggleHaptic = viewModel::setHapticEnabled,
+                onIncrement = viewModel::incrementTasbeeh,
+                onReset = viewModel::resetTasbeeh,
+                onUpdateTarget = viewModel::updateTasbeehTarget,
+                onAddCustomPhrase = viewModel::addCustomTasbeeh,
+                onDeleteCustomPhrase = viewModel::deleteCustomTasbeeh,
+                lastAddedItemId = state.lastAddedTasbeehId,
+                onClearLastAddedItem = viewModel::clearLastAddedTasbeehId,
+                onIncrementWithResult = viewModel::incrementTasbeehWithResult,
+                onOpenSmartTasbeeh = {
+                    navController.navigate(NoorRoutes.SMART_TASBEEH) {
+                        launchSingleTop = true
+                    }
+                },
+                floatingTasbeehEnabled = floatingState.enabled || FloatingTasbeehService.isServiceRunning(),
+                onToggleFloatingTasbeeh = { enable ->
+                    scope.launch(Dispatchers.IO) {
+                        container.smartTasbeehStore.saveFloatingState(enabled = enable)
+                    }
+                    if (enable) {
+                        FloatingTasbeehService.start(tasbeehContext)
+                    } else {
+                        FloatingTasbeehService.stop(tasbeehContext)
+                    }
+                },
+            )
+        }
+        composable(NoorRoutes.SMART_TASBEEH) {
+            val container = LocalAppContainer.current
+            SmartTasbeehRoute(
+                controller = container.smartTasbeehController,
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(NoorRoutes.MORE) {
+            MoreShellScreen(
+                preferences = state.preferences,
+                onThemeModeChange = viewModel::setThemeMode,
+                onToggleMeetingMode = viewModel::setMeetingModeEnabled,
+                onOpenCitySetup = onOpenCitySetup,
+                onOpenPrayerSettings = onOpenPrayerSettings,
+                onOpenTasbeeh = {
+                    navController.navigate(NoorRoutes.TASBEEH) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenSmartTasbeeh = {
+                    navController.navigate(NoorRoutes.SMART_TASBEEH) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenHudaSteps = {
+                    navController.navigate(NoorRoutes.HUDA_STEPS) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenSelfReflection = {
+                    navController.navigate(NoorRoutes.SELF_REFLECTION) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenAbout = {
+                    navController.navigate(NoorRoutes.ABOUT) {
+                        launchSingleTop = true
+                    }
+                },
+                todayDateIso = state.todayDateIso,
+                onUpdateHijriOffset = viewModel::setHijriOffsetDays,
+                onToggleFastingReminder = viewModel::setFastingReminderEnabled,
+                onUpdateFastingReminderTime = viewModel::setFastingReminderTime,
+                onOpenZakatCalculator = {
+                    navController.navigate(NoorRoutes.ZAKAT_CALCULATOR) {
+                        launchSingleTop = true
+                    }
+                },
+                locationSyncState = state.locationSyncState,
+                onRequestGpsUpdate = viewModel::refreshPrayerTimesFromGps,
+                onLocationPermissionDenied = viewModel::onLocationPermissionDenied,
+                adhanPreviewState = state.adhanPreviewState,
+                adhanRecordingState = state.adhanRecordingState,
+                adhanFeedback = state.adhanFeedback,
+                onSetGlobalAdhanSound = viewModel::setGlobalAdhanSound,
+                onSetPrayerAdhanSound = viewModel::setPrayerAdhanSound,
+                onToggleAdhanPreview = viewModel::toggleAdhanPreview,
+                onStopAdhanPreview = viewModel::stopAdhanPreview,
+                onStartAdhanVoiceRecording = viewModel::startAdhanVoiceRecording,
+                onStopAdhanVoiceRecording = viewModel::stopAdhanVoiceRecording,
+                onDiscardAdhanVoiceRecording = viewModel::discardAdhanVoiceRecording,
+                onToggleDraftAdhanPreview = viewModel::toggleDraftRecordingPreview,
+                onSaveRecordedAdhan = viewModel::saveRecordedAdhan,
+                onImportCustomAdhanFile = viewModel::importCustomAdhanFile,
+                onDeleteCustomAdhanRecording = viewModel::deleteCustomAdhanRecording,
+                onReportAdhanMessage = viewModel::reportAdhanMessage,
+                onClearAdhanFeedback = viewModel::clearAdhanFeedback,
+                onOpenSalawatSettings = {
+                    navController.navigate(NoorRoutes.SALAWAT_SETTINGS) {
+                        launchSingleTop = true
+                    }
+                },
+                onScheduleTestAdhan = viewModel::scheduleTestAdhanInOneMinute,
+                onToggleNextPrayerNotification = viewModel::setNextPrayerNotificationEnabled,
+                onNotificationPermissionGranted = viewModel::onNotificationPermissionGranted,
+                onOpenAppHealth = {
+                    navController.navigate(NoorRoutes.APP_HEALTH) {
+                        launchSingleTop = true
+                    }
+                },
+                wirdCount = state.wirdItems.size,
+                adhkarCount = state.hisnDocument?.totalDhikrCount ?: 0,
+                onOpenAdhkar = { onNavigateToTab(NoorRoutes.ADHKAR) },
+                onOpenRuqyah = {
+                    navController.navigate(NoorRoutes.RUQYAH) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable(NoorRoutes.HUDA_STEPS) {
+            HudaStepsScreen(
+                todayDateIso = state.todayDateIso,
+                commitmentLevel = state.preferences.hudaCommitmentLevel,
+                todaySteps = state.hudaTodaySteps,
+                historySteps = state.hudaHistorySteps,
+                progressSummary = state.hudaProgressSummary,
+                feedbackMessage = state.hudaFeedback,
+                onBack = { navController.popBackStack() },
+                onChangeCommitmentLevel = viewModel::setHudaCommitmentLevel,
+                onToggleComplete = viewModel::toggleHudaStepCompleted,
+                onSwapStep = viewModel::swapHudaStep,
+                onPostponeStep = viewModel::postponeHudaStep,
+                onSkipStep = viewModel::skipHudaStep,
+                onRestoreStep = viewModel::restoreHudaStep,
+                onClearFeedback = viewModel::clearHudaFeedback,
+            )
+        }
+        composable(NoorRoutes.SELF_REFLECTION) {
+            SelfReflectionScreen(
+                todayDateIso = state.todayDateIso,
+                todayReflection = state.todayReflection,
+                allReflections = state.allReflections,
+                weeklySummary = state.weeklyReflectionSummary,
+                showWeeklySummary = state.preferences.showWeeklyReflectionSummary,
+                feedbackMessage = state.reflectionFeedback,
+                onBack = { navController.popBackStack() },
+                onToggleWeeklySummary = viewModel::setShowWeeklyReflectionSummary,
+                onSaveTodayReflection = { question, noteText, focusArea, nextWeekGoal ->
+                    viewModel.saveTodayReflection(
+                        question = question,
+                        noteText = noteText,
+                        focusArea = focusArea,
+                        nextWeekGoal = nextWeekGoal,
+                        dateIso = state.todayDateIso,
+                    )
+                },
+                onUpdateHistoricalReflection = viewModel::updateHistoricalReflection,
+                onDeleteReflection = viewModel::deleteReflection,
+                onClearFeedback = viewModel::clearReflectionFeedback,
+            )
+        }
+        composable(NoorRoutes.ABOUT) {
+            AboutScreen(
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(NoorRoutes.ZAKAT_CALCULATOR) {
+            ZakatCalculatorScreen(
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(NoorRoutes.APP_HEALTH) {
+            AppHealthScreen(
+                onBack = { navController.popBackStack() },
+                onOpenErrorLogs = {
+                    navController.navigate(NoorRoutes.APP_ERROR_LOGS) {
+                        launchSingleTop = true
+                    }
+                },
+                onNotificationPermissionGranted = viewModel::onNotificationPermissionGranted,
+            )
+        }
+        composable(NoorRoutes.APP_ERROR_LOGS) {
+            AppErrorLogsScreen(
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(NoorRoutes.SALAWAT_SETTINGS) {
+            SalawatSettingsScreen(
+                preferences = state.preferences,
+                todayPrayerTime = state.todayPrayerTime,
+                tomorrowPrayerTime = state.tomorrowPrayerTime,
+                previewState = state.salawatPreviewState,
+                feedbackMessage = state.salawatFeedback,
+                onBack = { navController.popBackStack() },
+                onToggleEnabled = viewModel::setSalawatEnabled,
+                onSelectSound = viewModel::setSalawatSoundId,
+                onTogglePreview = viewModel::toggleSalawatPreview,
+                onStopPreview = viewModel::stopSalawatPreview,
+                onSelectIntervalSeconds = viewModel::setSalawatIntervalSeconds,
+                onUpdateStartMinute = viewModel::setSalawatStartMinuteOfDay,
+                onUpdateEndMinute = viewModel::setSalawatEndMinuteOfDay,
+                onToggleEndAtFajr = viewModel::setSalawatEndAtFajr,
+                onClearFeedback = viewModel::clearSalawatFeedback,
+            )
+        }
+        composable(NoorRoutes.RUQYAH) {
+            val container = LocalAppContainer.current
+            val scope = rememberCoroutineScope()
+            var readItems by remember { mutableStateOf<List<RuqyahReadItem>>(emptyList()) }
+            var isReadLoading by remember { mutableStateOf(true) }
+            var audioCatalog by remember { mutableStateOf(RuqyahCatalogState(isLoading = true)) }
+            val fontSizeSp by container.smartTasbeehStore.ruqyahFontSizeSpFlow
+                .collectAsStateWithLifecycle(initialValue = 22)
+
+            LaunchedEffect(container) {
+                isReadLoading = true
+                readItems = container.ruqyahRepository.loadReadRuqyahItems()
+                isReadLoading = false
+                audioCatalog = container.ruqyahRepository.loadAudioCatalog()
+            }
+
+            RuqyahScreen(
+                readItems = readItems,
+                isReadLoading = isReadLoading,
+                audioCatalog = audioCatalog,
+                fontSizeSp = fontSizeSp,
+                onChangeFontSizeSp = { newSize ->
+                    scope.launch(Dispatchers.IO) {
+                        container.smartTasbeehStore.saveRuqyahFontSizeSp(newSize)
+                    }
+                },
+                onBack = { navController.popBackStack() },
+            )
+        }
+    }
+}

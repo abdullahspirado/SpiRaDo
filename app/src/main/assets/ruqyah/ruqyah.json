@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "reciters": [
+    {
+      "id": "afasy",
+      "nameAr": "مشاري العفاسي",
+      "tracks": [
+        {
+          "id": "afasy_full",
+          "titleAr": "الرقية الشرعية الكاملة — مشاري العفاسي",
+          "fileName": "ruqyah_afasy.mp3"
+        }
+      ]
+    },
+    {
+      "id": "ghamdi",
+      "nameAr": "سعد الغامدي",
+      "tracks": [
+        {
+          "id": "ghamdi_full",
+          "titleAr": "الرقية الشرعية الكاملة — سعد الغامدي",
+          "fileName": "ruqyah_ghamdi.mp3"
+        }
+      ]
+    },
+    {
+      "id": "qatami",
+      "nameAr": "ناصر القطامي",
+      "tracks": [
+        {
+          "id": "qatami_full",
+          "titleAr": "الرقية الشرعية الكاملة — ناصر القطامي",
+          "fileName": "ruqyah_qatami.mp3"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="noor_navy_deep">#FF0B162C</color>
+    <color name="noor_navy_surface">#FF132342</color>
+    <color name="noor_gold_primary">#FFC9A24B</color>
+    <color name="noor_ivory_bg">#FFF8F6F1</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

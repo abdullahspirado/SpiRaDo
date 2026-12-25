@@ -1,0 +1,793 @@
+package com.example.ui.screens
+
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.WbTwilight
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.data.local.entities.PrayerTime
+import com.example.domain.model.LocationMode
+import com.example.domain.model.UserPreferences
+import com.example.domain.prayer.HijriDate
+import com.example.domain.prayer.PrayerTimeCalculator
+import com.example.domain.prayer.PrayerType
+import com.example.ui.LocationSyncState
+import com.example.ui.components.LocationFeedbackBanner
+import com.example.ui.components.LocationPermissionRationaleDialog
+import com.example.ui.components.QiblaCompassSection
+import com.example.ui.components.hasAnyLocationPermission
+import android.os.Build
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.notifications.AdhanSystemStatusHelper
+import com.example.notifications.PrayerAlertScheduler
+import com.example.ui.theme.NoorGold
+import com.example.ui.theme.NoorGoldLight
+import com.example.ui.theme.NoorNavyDeep
+import com.example.ui.theme.NoorNavySurface
+import java.util.Locale
+import kotlinx.coroutines.delay
+
+@Composable
+fun PrayerTimesScreen(
+    preferences: UserPreferences,
+    todayPrayerTime: PrayerTime?,
+    tomorrowPrayerTime: PrayerTime?,
+    locationSyncState: LocationSyncState,
+    onRequestGpsUpdate: () -> Unit,
+    onLocationPermissionDenied: () -> Unit,
+    onOpenCitySetup: () -> Unit,
+    onOpenPrayerSettings: () -> Unit = {},
+) {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var selectedMode by rememberSaveable { mutableIntStateOf(0) }
+    var showLocationRationale by rememberSaveable { mutableStateOf(false) }
+    var nowEpochMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var readinessStatus by remember {
+        mutableStateOf(AdhanSystemStatusHelper.snapshot(context))
+    }
+
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                readinessStatus = AdhanSystemStatusHelper.snapshot(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val prayerNotifPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) {
+        readinessStatus = AdhanSystemStatusHelper.snapshot(context)
+    }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1_000L)
+            nowEpochMs = System.currentTimeMillis()
+        }
+    }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        val granted = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) {
+            onRequestGpsUpdate()
+        } else {
+            onLocationPermissionDenied()
+        }
+    }
+
+    if (showLocationRationale) {
+        LocationPermissionRationaleDialog(
+            onConfirmRequest = {
+                showLocationRationale = false
+                locationPermissionLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                    ),
+                )
+            },
+            onDismissToManual = {
+                showLocationRationale = false
+            },
+        )
+    }
+
+    val nextPrayer = remember(todayPrayerTime, tomorrowPrayerTime, nowEpochMs) {
+        PrayerTimeCalculator.resolveNextPrayer(
+            today = todayPrayerTime,
+            tomorrow = tomorrowPrayerTime,
+            nowEpochMs = nowEpochMs,
+            includeSunrise = false,
+        )
+    }
+
+    val scheduleRows = remember(todayPrayerTime) {
+        if (todayPrayerTime == null) {
+            emptyList()
+        } else {
+            listOf(
+                PrayerScheduleRow(PrayerType.FAJR, todayPrayerTime.fajrEpochMs, Icons.Filled.WbTwilight),
+                PrayerScheduleRow(PrayerType.SUNRISE, todayPrayerTime.sunriseEpochMs, Icons.Filled.WbSunny),
+                PrayerScheduleRow(PrayerType.DHUHR, todayPrayerTime.dhuhrEpochMs, Icons.Filled.WbSunny),
+                PrayerScheduleRow(PrayerType.ASR, todayPrayerTime.asrEpochMs, Icons.Filled.AccessTime),
+                PrayerScheduleRow(PrayerType.MAGHRIB, todayPrayerTime.maghribEpochMs, Icons.Filled.WbTwilight),
+                PrayerScheduleRow(PrayerType.ISHA, todayPrayerTime.ishaEpochMs, Icons.Filled.NightsStay),
+            )
+        }
+    }
+
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 680.dp)
+                .testTag("prayer_times_screen"),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            item {
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("prayer_qibla_segmented_row"),
+                ) {
+                    SegmentedButton(
+                        selected = selectedMode == 0,
+                        onClick = { selectedMode = 0 },
+                        shape = SegmentedButtonDefaults.itemShape(0, 2),
+                        modifier = Modifier.testTag("prayer_tab_schedule"),
+                        icon = {
+                            Icon(Icons.Filled.AccessTime, contentDescription = null, modifier = Modifier.size(16.dp))
+                        },
+                    ) {
+                        Text("مواقيت الصلاة")
+                    }
+                    SegmentedButton(
+                        selected = selectedMode == 1,
+                        onClick = { selectedMode = 1 },
+                        shape = SegmentedButtonDefaults.itemShape(1, 2),
+                        modifier = Modifier.testTag("prayer_tab_qibla"),
+                        icon = {
+                            Icon(Icons.Filled.Explore, contentDescription = null, modifier = Modifier.size(16.dp))
+                        },
+                    ) {
+                        Text("بوصلة القبلة")
+                    }
+                }
+            }
+
+            if (selectedMode == 1) {
+                item {
+                    QiblaCompassSection(
+                        latitude = preferences.latitude,
+                        longitude = preferences.longitude,
+                        altitudeMeters = preferences.altitudeMeters,
+                        cityNameAr = "${preferences.cityNameAr}، ${preferences.countryNameAr}",
+                    )
+                }
+            } else {
+                item {
+                    NextPrayerHeroCard(
+                        preferences = preferences,
+                        todayPrayerTime = todayPrayerTime,
+                        nextPrayer = nextPrayer,
+                    )
+                }
+
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Button(
+                            onClick = {
+                                if (hasAnyLocationPermission(context)) {
+                                    onRequestGpsUpdate()
+                                } else {
+                                    showLocationRationale = true
+                                }
+                            },
+                            enabled = locationSyncState !is LocationSyncState.Locating,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(50.dp)
+                                .testTag("prayer_use_gps_button"),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = NoorNavySurface,
+                                contentColor = NoorGoldLight,
+                            ),
+                        ) {
+                            if (locationSyncState is LocationSyncState.Locating) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = NoorGold,
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Filled.MyLocation,
+                                    contentDescription = stringResource(R.string.cd_use_gps),
+                                    tint = NoorGold,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                            Spacer(modifier = Modifier.size(6.dp))
+                            Text(
+                                text = stringResource(R.string.prayer_use_gps_button),
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = onOpenCitySetup,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(50.dp)
+                                .testTag("prayer_change_city_button"),
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.7f)),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.LocationOn,
+                                contentDescription = null,
+                                tint = NoorGold,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.size(6.dp))
+                            Text(
+                                text = stringResource(R.string.prayer_change_city_button),
+                                style = MaterialTheme.typography.labelLarge,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+
+                item {
+                    OutlinedButton(
+                        onClick = onOpenPrayerSettings,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("prayer_open_settings_button"),
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Tune,
+                            contentDescription = null,
+                            tint = NoorGold,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text(
+                            text = "التنبيهات، التعديل اليدوي للدقائق، والتاريخ الهجري",
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+
+                if (!readinessStatus.hasNotificationPermission ||
+                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !readinessStatus.canScheduleExactAlarms)
+                ) {
+                    item {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.72f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("prayer_adhan_permission_banner"),
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = when {
+                                        !readinessStatus.hasNotificationPermission &&
+                                            readinessStatus.isNotificationPermanentlyDenied ->
+                                            stringResource(R.string.adhan_notif_permanently_denied_message)
+                                        !readinessStatus.hasNotificationPermission ->
+                                            stringResource(R.string.adhan_notif_permission_warning)
+                                        else ->
+                                            stringResource(R.string.adhan_exact_alarm_warning)
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    if (!readinessStatus.hasNotificationPermission) {
+                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                            !readinessStatus.isNotificationPermanentlyDenied
+                                        ) {
+                                            OutlinedButton(
+                                                onClick = {
+                                                    AdhanSystemStatusHelper.markNotificationPermissionRequested(context)
+                                                    prayerNotifPermissionLauncher.launch(
+                                                        Manifest.permission.POST_NOTIFICATIONS,
+                                                    )
+                                                },
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .testTag("prayer_banner_grant_notif_button"),
+                                            ) {
+                                                Text(stringResource(R.string.adhan_notif_grant_button))
+                                            }
+                                            OutlinedButton(
+                                                onClick = {
+                                                    runCatching {
+                                                        context.startActivity(
+                                                            AdhanSystemStatusHelper.buildAppNotificationSettingsIntent(context),
+                                                        )
+                                                    }
+                                                },
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .testTag("prayer_banner_open_notif_settings_button"),
+                                            ) {
+                                                Text(stringResource(R.string.adhan_notif_settings_button))
+                                            }
+                                        } else {
+                                            OutlinedButton(
+                                                onClick = {
+                                                    AdhanSystemStatusHelper.openAppDetailsSettings(context)
+                                                },
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .testTag("prayer_banner_open_app_settings_button"),
+                                            ) {
+                                                Text(stringResource(R.string.adhan_open_app_settings_button))
+                                            }
+                                        }
+                                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !readinessStatus.canScheduleExactAlarms) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                runCatching {
+                                                    context.startActivity(
+                                                        PrayerAlertScheduler.buildExactAlarmSettingsIntent(context),
+                                                    )
+                                                }
+                                            },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .testTag("prayer_banner_exact_alarm_button"),
+                                        ) {
+                                            Text(stringResource(R.string.adhan_exact_alarm_button))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (locationSyncState !is LocationSyncState.Idle) {
+                    item {
+                        LocationFeedbackBanner(
+                            locationSyncState = locationSyncState,
+                            testTagName = "prayer_location_feedback",
+                        )
+                    }
+                }
+
+                item {
+                    Text(
+                        text = stringResource(R.string.prayer_schedule_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
+
+            if (scheduleRows.isEmpty()) {
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(24.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CircularProgressIndicator(color = NoorGold)
+                        }
+                    }
+                }
+            } else {
+                items(scheduleRows, key = { it.type.key }) { row ->
+                    val isNext = nextPrayer != null &&
+                        !nextPrayer.isTomorrow &&
+                        nextPrayer.prayerType == row.type
+                    val formattedTime = PrayerTimeCalculator.formatTimeArabic12h(
+                        epochMs = row.epochMs,
+                        timeZoneId = todayPrayerTime?.timeZoneId ?: preferences.timeZoneId,
+                    )
+
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("prayer_row_${row.type.key.lowercase(Locale.US)}"),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isNext) {
+                                NoorNavySurface
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            },
+                        ),
+                        border = BorderStroke(
+                            width = if (isNext) 1.5.dp else 1.dp,
+                            color = if (isNext) NoorGold else MaterialTheme.colorScheme.outlineVariant,
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 18.dp, vertical = 15.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(
+                                            if (isNext) {
+                                                NoorGold.copy(alpha = 0.2f)
+                                            } else {
+                                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                                            },
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = row.icon,
+                                        contentDescription = null,
+                                        tint = if (isNext) NoorGold else MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = row.type.displayNameAr,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = if (isNext) FontWeight.Bold else FontWeight.SemiBold,
+                                        color = if (isNext) Color.White else MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    if (isNext) {
+                                        Text(
+                                            text = stringResource(R.string.prayer_next_label),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = NoorGoldLight,
+                                        )
+                                    }
+                                }
+                            }
+
+                            Text(
+                                text = formattedTime,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isNext) NoorGoldLight else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.testTag("prayer_time_value_${row.type.key.lowercase(Locale.US)}"),
+                            )
+                        }
+                    }
+                }
+            }
+
+                item {
+                    CalculationDetailsCard(
+                        preferences = preferences,
+                        todayPrayerTime = todayPrayerTime,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private data class PrayerScheduleRow(
+    val type: PrayerType,
+    val epochMs: Long,
+    val icon: ImageVector,
+)
+
+@Composable
+private fun NextPrayerHeroCard(
+    preferences: UserPreferences,
+    todayPrayerTime: PrayerTime?,
+    nextPrayer: com.example.domain.prayer.NextPrayerInfo?,
+) {
+    val hijriLabel = remember(todayPrayerTime) {
+        if (todayPrayerTime != null && todayPrayerTime.hijriYear > 0) {
+            HijriDate(
+                year = todayPrayerTime.hijriYear,
+                month = todayPrayerTime.hijriMonth,
+                day = todayPrayerTime.hijriDay,
+            ).formatArabic()
+        } else {
+            ""
+        }
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("prayer_next_hero_card"),
+        shape = RoundedCornerShape(24.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(NoorNavyDeep, NoorNavySurface),
+                    ),
+                )
+                .padding(20.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = "${preferences.cityNameAr}، ${preferences.countryNameAr}",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color.White,
+                        )
+                        if (hijriLabel.isNotEmpty() && todayPrayerTime != null) {
+                            Text(
+                                text = "$hijriLabel • ${todayPrayerTime.dateIso}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = NoorGoldLight.copy(alpha = 0.85f),
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = NoorGold.copy(alpha = 0.18f),
+                        border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.55f)),
+                    ) {
+                        Text(
+                            text = stringResource(
+                                if (preferences.locationMode == LocationMode.AUTO_GPS) {
+                                    R.string.prayer_location_gps_badge
+                                } else {
+                                    R.string.prayer_location_city_badge
+                                },
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = NoorGoldLight,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        )
+                    }
+                }
+
+                if (nextPrayer != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                text = stringResource(R.string.prayer_next_label),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White.copy(alpha = 0.72f),
+                            )
+                            Text(
+                                text = nextPrayer.prayerType.displayNameAr + if (nextPrayer.isTomorrow) " (غدًا)" else "",
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = NoorGoldLight,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.testTag("prayer_next_name"),
+                            )
+                            Text(
+                                text = PrayerTimeCalculator.formatTimeArabic12h(
+                                    epochMs = nextPrayer.epochMs,
+                                    timeZoneId = todayPrayerTime?.timeZoneId ?: preferences.timeZoneId,
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Color.White,
+                            )
+                        }
+
+                        Column(
+                            horizontalAlignment = Alignment.End,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.prayer_remaining_label),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.72f),
+                            )
+                            Text(
+                                text = PrayerTimeCalculator.formatCountdown(nextPrayer.remainingMs),
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.testTag("prayer_next_countdown"),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CalculationDetailsCard(
+    preferences: UserPreferences,
+    todayPrayerTime: PrayerTime?,
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("prayer_calc_details_card"),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Public,
+                    contentDescription = null,
+                    tint = NoorGold,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    text = stringResource(R.string.prayer_calc_details_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+
+            val coordsFormatted = String.format(
+                Locale.US,
+                "%.4f°, %.4f° (ارتفاع %.0f م)",
+                preferences.latitude,
+                preferences.longitude,
+                preferences.altitudeMeters,
+            )
+            val ishaSummary = preferences.calculationMethod.ishaMinutesAfterMaghrib?.let {
+                "$it د بعد المغرب"
+            } ?: "${preferences.calculationMethod.ishaAngle}°"
+
+            Text(
+                text = "الطريقة: ${preferences.calculationMethod.displayNameAr} (الفجر ${preferences.calculationMethod.fajrAngle}° • العشاء $ishaSummary)",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = "المذهب: ${preferences.asrMadhab.displayNameAr} • المنطقة الزمنية: ${preferences.timeZoneId}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = "الإحداثيات: $coordsFormatted",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (todayPrayerTime != null) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.tertiary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.prayer_offline_cache_note),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
+                }
+            }
+        }
+    }
+}
