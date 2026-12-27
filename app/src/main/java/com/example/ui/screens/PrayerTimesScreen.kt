@@ -100,6 +100,8 @@ fun PrayerTimesScreen(
     onLocationPermissionDenied: () -> Unit,
     onOpenCitySetup: () -> Unit,
     onOpenPrayerSettings: () -> Unit = {},
+    openQiblaTrigger: Boolean = false,
+    onConsumeOpenQiblaTrigger: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -108,6 +110,13 @@ fun PrayerTimesScreen(
     var nowEpochMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var readinessStatus by remember {
         mutableStateOf(AdhanSystemStatusHelper.snapshot(context))
+    }
+
+    LaunchedEffect(openQiblaTrigger) {
+        if (openQiblaTrigger) {
+            selectedMode = 1
+            onConsumeOpenQiblaTrigger()
+        }
     }
 
     DisposableEffect(lifecycleOwner, context) {
@@ -586,16 +595,14 @@ private fun NextPrayerHeroCard(
     todayPrayerTime: PrayerTime?,
     nextPrayer: com.example.domain.prayer.NextPrayerInfo?,
 ) {
-    val hijriLabel = remember(todayPrayerTime) {
-        if (todayPrayerTime != null && todayPrayerTime.hijriYear > 0) {
-            HijriDate(
-                year = todayPrayerTime.hijriYear,
-                month = todayPrayerTime.hijriMonth,
-                day = todayPrayerTime.hijriDay,
-            ).formatArabic()
-        } else {
-            ""
-        }
+    val hijriLabel = remember(todayPrayerTime, preferences.hijriOffsetDays, preferences.timeZoneId) {
+        val date = todayPrayerTime?.dateIso?.let { com.example.domain.prayer.CalendarDate.tryParseIso(it) }
+            ?: com.example.domain.prayer.CalendarDate.todayIn(preferences.timeZoneId)
+        com.example.domain.hijri.UmmAlQuraCalendar.formatFullHijriArabic(
+            date = date,
+            offsetDays = preferences.hijriOffsetDays,
+            includeDayOfWeek = false,
+        )
     }
 
     Card(

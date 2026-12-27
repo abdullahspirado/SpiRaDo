@@ -103,6 +103,7 @@ fun AdhanSoundSectionCard(
     onClearFeedback: () -> Unit,
     onScheduleTestAdhan: () -> Unit = {},
     overrideReadinessStatus: com.example.notifications.AdhanReadinessStatus? = null,
+    showReadinessSection: Boolean = true,
     nextPrayerNotificationEnabled: Boolean = true,
     onToggleNextPrayerNotification: (Boolean) -> Unit = {},
     onNotificationPermissionGranted: () -> Unit = {},
@@ -221,13 +222,16 @@ fun AdhanSoundSectionCard(
                 }
             }
 
-            AdhanReadinessAndTestCard(
-                onScheduleTestAdhan = onScheduleTestAdhan,
-                overrideReadinessStatus = overrideReadinessStatus,
-                nextPrayerNotificationEnabled = nextPrayerNotificationEnabled,
-                onToggleNextPrayerNotification = onToggleNextPrayerNotification,
-                onNotificationPermissionGranted = onNotificationPermissionGranted,
-            )
+            if (showReadinessSection) {
+                AdhanReadinessAndTestCard(
+                    onScheduleTestAdhan = onScheduleTestAdhan,
+                    overrideReadinessStatus = overrideReadinessStatus,
+                    showNextPrayerToggle = false,
+                    nextPrayerNotificationEnabled = nextPrayerNotificationEnabled,
+                    onToggleNextPrayerNotification = onToggleNextPrayerNotification,
+                    onNotificationPermissionGranted = onNotificationPermissionGranted,
+                )
+            }
 
             // Quick overview of all 5 prayers + Global default
             Surface(
@@ -996,6 +1000,7 @@ fun AdhanSoundSettingsSheet(
                 onClearFeedback = onClearFeedback,
                 onScheduleTestAdhan = onScheduleTestAdhan,
                 overrideReadinessStatus = overrideReadinessStatus,
+                showReadinessSection = false,
                 nextPrayerNotificationEnabled = nextPrayerNotificationEnabled,
                 onToggleNextPrayerNotification = onToggleNextPrayerNotification,
                 onNotificationPermissionGranted = onNotificationPermissionGranted,

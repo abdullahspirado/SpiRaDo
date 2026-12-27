@@ -277,91 +277,72 @@ class AppHealthAndKeepAliveTest {
             NoorTheme {
                 HomeFoundationScreen(
                     preferences = prefs,
-                    wirdCount = 1,
-                    adhkarCount = 10,
-                    prayerAlertCount = 5,
                     todayPrayerTime = today,
                     tomorrowPrayerTime = null,
-                    onToggleMeetingMode = {},
-                    onThemeModeChange = {},
+                    todayDateIso = "2026-12-25",
                     onOpenCitySetup = {},
                     onNavigateToPrayer = {},
                     onNavigateToAdhkar = {},
-                    todayDateIso = "2026-12-25",
                 )
             }
         }
         composeTestRule.waitForIdle()
-        // Removed cards must not appear on Home
+        // Removed legacy cards must not appear on Home
         assertEquals(0, composeTestRule.onAllNodesWithTag("home_hero_card").fetchSemanticsNodes().size)
         assertEquals(0, composeTestRule.onAllNodesWithTag("home_zakat_card").fetchSemanticsNodes().size)
         assertEquals(0, composeTestRule.onAllNodesWithTag("home_huda_steps_card").fetchSemanticsNodes().size)
-        assertEquals(0, composeTestRule.onAllNodesWithTag("home_self_reflection_card").fetchSemanticsNodes().size)
         assertEquals(0, composeTestRule.onAllNodesWithTag("meeting_mode_card").fetchSemanticsNodes().size)
 
-        // Merged prayer card contains next prayer + horizontal city line
-        composeTestRule.onNodeWithTag("today_prayer_times_card").assertIsDisplayed()
+        // Hero prayer card + horizontal city line + 5-prayer row
+        composeTestRule.onNodeWithTag("home_top_bar").assertIsDisplayed()
         composeTestRule.onNodeWithTag("home_next_prayer_card").assertIsDisplayed()
         composeTestRule.onNode(
             hasText("القاهرة", substring = true) and hasAnyAncestor(hasTestTag("home_next_prayer_city_line")),
             useUnmergedTree = true,
         ).assertIsDisplayed()
-        assertEquals(
-            1,
-            composeTestRule.onAllNodesWithTag("home_next_prayer_city_line", useUnmergedTree = true)
-                .fetchSemanticsNodes().size,
-        )
+        composeTestRule.onNodeWithTag("today_prayer_times_card").assertIsDisplayed()
 
         composeTestRule.onNode(hasScrollAction())
-            .performScrollToNode(hasTestTag("home_salawat_card"))
-        composeTestRule.onNodeWithTag("home_salawat_card").assertIsDisplayed()
+            .performScrollToNode(hasTestTag("home_shortcuts_grid"))
+        composeTestRule.onNodeWithTag("home_shortcuts_grid").assertIsDisplayed()
 
         composeTestRule.onNode(hasScrollAction())
-            .performScrollToNode(hasTestTag("home_ruqyah_card"))
-        composeTestRule.onNodeWithTag("home_ruqyah_card").assertIsDisplayed()
+            .performScrollToNode(hasTestTag("home_self_reflection_card"))
+        composeTestRule.onNodeWithTag("home_self_reflection_card").assertIsDisplayed()
     }
 
     @Test
-    fun moreScreen_displaysAppHealthButtonAndMovedLocationZakatAndShortcuts() {
-        val prefs = UserPreferences(cityNameAr = "القاهرة")
+    fun moreScreen_displaysSettingsEntryAndCleanToolsWithoutDuplicationOrHudaSteps() {
         composeTestRule.setContent {
             NoorTheme {
                 MoreShellScreen(
-                    preferences = prefs,
-                    onThemeModeChange = {},
-                    onToggleMeetingMode = {},
-                    onOpenCitySetup = {},
-                    todayDateIso = "2026-12-25",
                     wirdCount = 3,
                     adhkarCount = 15,
                 )
             }
         }
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("more_shell_screen")
-            .performScrollToNode(hasTestTag("more_open_app_health_button"))
-        composeTestRule.onNodeWithTag("more_open_app_health_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("more_open_settings_button").assertIsDisplayed()
 
-        composeTestRule.onNodeWithTag("more_shell_screen")
-            .performScrollToNode(hasTestTag("more_location_zakat_section"))
-        composeTestRule.onNodeWithTag("more_location_zakat_section").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("more_shell_screen")
-            .performScrollToNode(hasTestTag("home_change_city_chip"))
-        composeTestRule.onNodeWithTag("home_change_city_chip").assertIsDisplayed()
         composeTestRule.onNodeWithTag("more_shell_screen")
             .performScrollToNode(hasTestTag("more_open_zakat_button"))
         composeTestRule.onNodeWithTag("more_open_zakat_button").assertIsDisplayed()
+
         composeTestRule.onNodeWithTag("more_shell_screen")
             .performScrollToNode(hasTestTag("more_wird_preview_card"))
         composeTestRule.onNodeWithTag("more_wird_preview_card").assertIsDisplayed()
+
         composeTestRule.onNodeWithTag("more_shell_screen")
             .performScrollToNode(hasTestTag("more_open_ruqyah_button"))
         composeTestRule.onNodeWithTag("more_open_ruqyah_button").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("more_shell_screen")
-            .performScrollToNode(hasTestTag("more_open_huda_steps_button"))
-        composeTestRule.onNodeWithTag("more_open_huda_steps_button").assertIsDisplayed()
+
         composeTestRule.onNodeWithTag("more_shell_screen")
             .performScrollToNode(hasTestTag("more_open_reflection_button"))
         composeTestRule.onNodeWithTag("more_open_reflection_button").assertIsDisplayed()
+
+        // Removed HudaSteps and settings consolidated inside Settings screen must not be duplicated in More
+        assertEquals(0, composeTestRule.onAllNodesWithTag("more_open_huda_steps_button").fetchSemanticsNodes().size)
+        assertEquals(0, composeTestRule.onAllNodesWithTag("more_location_zakat_section").fetchSemanticsNodes().size)
+        assertEquals(0, composeTestRule.onAllNodesWithTag("more_open_app_health_button").fetchSemanticsNodes().size)
     }
 }

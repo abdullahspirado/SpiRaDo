@@ -8,7 +8,7 @@ import com.example.domain.prayer.PrayerTimeCalculator
 
 /**
  * Pure deterministic formatter & timing calculator for the ongoing silent "الصلاة الجاية"
- * notification body, e.g. `"العصر، متبقي ساعة و٢٣ دقيقة"`.
+ * notification body, e.g. `"متبقي على صلاة العصر: ساعة و٢٣ دقيقة"`.
  * Uses pure Arabic words and Arabic-Indic digits with zero Latin characters.
  */
 object NextPrayerNotificationFormatter {
@@ -45,16 +45,23 @@ object NextPrayerNotificationFormatter {
 
     fun format(nextPrayer: NextPrayerInfo): String {
         val prayerName = nextPrayer.prayerType.displayNameAr
-        val remainingText = formatRemainingArabic(nextPrayer.remainingMs)
-        return "$prayerName، $remainingText"
+        if (nextPrayer.remainingMs <= 0L) {
+            return "حان وقت صلاة $prayerName الآن"
+        }
+        val durationPart = formatDurationArabic(nextPrayer.remainingMs)
+        return "متبقي على صلاة $prayerName: $durationPart"
     }
 
     fun formatRemainingArabic(remainingMs: Long): String {
         if (remainingMs <= 0L) {
             return "حان وقتها الآن"
         }
+        return "متبقي ${formatDurationArabic(remainingMs)}"
+    }
+
+    fun formatDurationArabic(remainingMs: Long): String {
         if (remainingMs < 60_000L) {
-            return "متبقي أقل من دقيقة"
+            return "أقل من دقيقة"
         }
 
         val totalMinutes = remainingMs / 60_000L
@@ -77,13 +84,12 @@ object NextPrayerNotificationFormatter {
             else -> "${toArabicIndic(minutes)} دقيقة"
         }
 
-        val durationPart = when {
+        return when {
             hoursText != null && minutesText != null -> "$hoursText و$minutesText"
             hoursText != null -> hoursText
             minutesText != null -> minutesText
             else -> "أقل من دقيقة"
         }
-        return "متبقي $durationPart"
     }
 
     fun millisUntilNextMinuteTick(nowEpochMs: Long = System.currentTimeMillis()): Long {

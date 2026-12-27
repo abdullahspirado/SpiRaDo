@@ -210,31 +210,6 @@
     <string name="about_dedication_title">إهداء</string>
     <string name="about_dedication_body">إلى والدي الغالي، أسأل الله له واسع الرحمة والمغفرة.\n\nوإلى والدتي العزيزة، أسأل الله لها دوام الصحة والعافية.\n\nوإلى زوجتي الحبيبة، ووالديها الكريمين، أسأل الله لهم جميعا الخير والبركة في الدنيا والآخرة.\n\nوإلى إخوتي وأخواتي، أسأل الله أن يديم بيننا المحبة وأن يجمعنا على خير.\n\nوإلى ولديّ حمزة ولين، أسأل الله أن يحفظهما ويجعلهما قرة عين لنا.</string>
 
-    <!-- Huda Steps (خطوة هُدى) -->
-    <string name="huda_steps_title">خطوة هُدى</string>
-    <string name="huda_steps_subtitle">خطوات عملية صغيرة ومتدرجة لتحسين يومك بلطف دون ضغط</string>
-    <string name="huda_steps_home_desc">خطوات يومية عملية في الإيمان والأخلاق وصلة الرحم والخير والعادات</string>
-    <string name="huda_steps_open_button">فتح خطوة هُدى</string>
-    <string name="huda_progress_title">ملخص التقدم الهادئ</string>
-    <string name="huda_stat_total_label">إجمالي المنجز</string>
-    <string name="huda_stat_weekly_label">إنجاز الأسبوع</string>
-    <string name="huda_stat_monthly_label">إنجاز الشهر</string>
-    <string name="huda_commitment_title">مستوى الالتزام اليومي</string>
-    <string name="huda_tab_today">خطوات اليوم</string>
-    <string name="huda_tab_history">السجل والتقدم</string>
-    <string name="huda_content_type_behavioral">اقتراح سلوكي عملي</string>
-    <string name="huda_mark_completed">تم التنفيذ</string>
-    <string name="huda_completed_badge">تم التنفيذ بفضل الله</string>
-    <string name="huda_undo_completed">إلغاء التسجيل</string>
-    <string name="huda_swap_step">استبدال</string>
-    <string name="huda_postpone_step">تأجيل للغد</string>
-    <string name="huda_skip_step">تجاوز بهدوء</string>
-    <string name="huda_restore_step">استعادة لليوم</string>
-    <string name="huda_postponed_note">مؤجلة للغد — لا بأس، اختر ما يناسب يومك دون ضغط.</string>
-    <string name="huda_skipped_note">متجاوزة بهدوء — يمكنك استعادتها متى رغبت.</string>
-    <string name="huda_empty_today">جارٍ تجهيز خطواتك اليومية المتنوعة…</string>
-    <string name="huda_empty_history">سيظهر هنا سجل خطواتك اليومية مع تقدمك المستمر.</string>
-
     <!-- Self-Reflection (وقفة مع النفس) -->
     <string name="reflection_title">وقفة مع النفس</string>
     <string name="reflection_subtitle">مساحة خاصة وهادئة لمراجعة يومك دون أحكام</string>
@@ -328,7 +303,6 @@
     <string name="cd_decrease_font">تصغير خط المصحف</string>
     <string name="cd_mushaf_night_mode">تبديل الوضع الليلي والنهاري للمصحف</string>
     <string name="cd_about_back">العودة من شاشة حول التطبيق</string>
-    <string name="cd_huda_back">العودة من شاشة خطوة هُدى</string>
     <string name="cd_reflection_back">العودة من شاشة وقفة مع النفس</string>
     <string name="cd_zakat_back">العودة من حاسبة الزكاة</string>
 
@@ -493,4 +467,82 @@
     <string name="app_health_floating_perm_missing">صلاحية الظهور غير ممنوحة</string>
     <string name="more_shortcuts_section_title">الأدوات والاختصارات</string>
     <string name="home_prayer_combined_subtitle">مواقيت اليوم كاملة والصلاة القادمة</string>
+
+    <!-- Hoda Unified Design System — Home Screen -->
+    <string name="home_shortcut_qibla">القبلة</string>
+    <string name="home_shortcut_adhkar">الأذكار</string>
+    <string name="home_shortcut_tasbeeh">المسبحة</string>
+    <string name="home_shortcut_quran">المصحف</string>
+    <string name="home_shortcut_dua">الدعاء</string>
+    <string name="home_shortcut_goals">الأهداف</string>
+    <string name="home_shortcut_ruqyah">الرقية</string>
+    <string name="home_shortcut_prayer_times">أوقات الصلاة</string>
+    <string name="home_continue_quran_title">أكمل قراءة القرآن</string>
+    <string name="home_continue_quran_subtitle_page">صفحة %1$d</string>
+    <string name="home_continue_quran_subtitle_surah_page">سورة %1$s • صفحة %2$d</string>
+    <string name="home_open_settings_cd">فتح الإعدادات</string>
+    <string name="home_city_location_cd">تغيير المدينة والموقع</string>
+    <string name="home_prayer_passed_cd">مضى وقتها</string>
+    <string name="home_reflection_card_subtitle_idle">هدفان من أعمال الخير كل يوم في خطة شهرية ثابتة</string>
+    <string name="home_reflection_card_subtitle_saved">أنجزت أهدافك اليوم — بارك الله في خطواتك</string>
+    <string name="ruqyah_section_verses">آيات الرقية</string>
+    <string name="ruqyah_section_prophetic">رقية النبي صلى الله عليه وسلم</string>
+    <string name="ruqyah_section_healing">أدعية الشفاء</string>
+    <string name="ruqyah_font_decrease_cd">تصغير الخط</string>
+    <string name="ruqyah_font_increase_cd">تكبير الخط</string>
+    <string name="ruqyah_reset_cd">تصفير</string>
+    <string name="ruqyah_pause_cd">إيقاف مؤقت</string>
+    <string name="ruqyah_play_cd">تشغيل</string>
+    <string name="ruqyah_stop_cd">إيقاف</string>
+    <string name="ruqyah_now_playing_status">يعمل الآن في الخلفية — %1$s</string>
+    <string name="ruqyah_paused_status">متوقف مؤقتًا — %1$s</string>
+
+    <!-- Consolidated Settings Screen -->
+    <string name="settings_screen_title">الإعدادات</string>
+    <string name="settings_open_subtitle">المظهر، الأذان والأصوات، الإشعارات، الموقع، وعن التطبيق</string>
+    <string name="settings_section_appearance">المظهر</string>
+    <string name="settings_section_adhan_audio">الأذان والأصوات</string>
+    <string name="settings_section_notifications">الإشعارات</string>
+    <string name="settings_section_location">الموقع والمواقيت</string>
+    <string name="settings_section_about">عن التطبيق</string>
+    <string name="cd_settings_back">العودة من شاشة الإعدادات</string>
+    <string name="more_tools_title">الأدوات والخدمات</string>
+
+    <!-- Floating Tasbeeh Completion -->
+    <string name="floating_tasbeeh_group_done">خلصت أذكارك</string>
+    <string name="floating_tasbeeh_restart">ابدأ من جديد</string>
+
+    <!-- Good Deeds Monthly Goals ("وقفة مع النفس") -->
+    <string name="good_deeds_screen_subtitle">أهداف %1$s</string>
+    <string name="good_deeds_archive_button">الأرشيف</string>
+    <string name="good_deeds_archive_title">أرشيف الأعمال الصالحة</string>
+    <string name="good_deeds_month_progress_title">تقدم الشهر</string>
+    <string name="good_deeds_month_progress_value">%1$s من %2$s</string>
+    <string name="good_deeds_streak_label">أيام متتالية: %1$s</string>
+    <string name="good_deeds_streak_hint">الأيام التي أنجزت فيها هدفين</string>
+    <string name="good_deeds_today_section">هدفا اليوم</string>
+    <string name="good_deeds_done_button">تم</string>
+    <string name="good_deeds_undo_button">تراجع</string>
+    <string name="good_deeds_note_label">اكتب حصل إيه</string>
+    <string name="good_deeds_note_hint">اكتب سطرًا اختياريًا عما فعلته…</string>
+    <string name="good_deeds_note_saved_prefix">ما حدث: %1$s</string>
+    <string name="good_deeds_note_save_cd">حفظ الملاحظة</string>
+    <string name="good_deeds_postponed_badge">مؤجل من أيام سابقة: %1$s</string>
+    <string name="good_deeds_postponed_from_prefix">مؤجل من %1$s</string>
+    <string name="good_deeds_postponed_section_title">أهداف مؤجلة في انتظارك</string>
+    <string name="good_deeds_day_complete_title">أحسنت، أنجزت هدفي اليوم</string>
+    <string name="good_deeds_day_complete_body">تقبّل الله منك وبارك في جهدك، وغدًا هدفان جديدان بإذن الله.</string>
+    <string name="good_deeds_day_complete_with_postponed">تقبّل الله منك، ولديك أهداف مؤجلة يمكنك عرضها متى شئت.</string>
+    <string name="good_deeds_month_complete_title">بارك الله لك، أتممت أهداف الشهر</string>
+    <string name="good_deeds_archive_current_month">الشهر الحالي</string>
+    <string name="good_deeds_archive_previous_months">الشهور السابقة</string>
+    <string name="good_deeds_archive_empty">لم يكتمل شهر سابق بعد. ستُحفظ شهورك هنا تلقائيًا مع نسبة الإنجاز وتاريخ كل عمل.</string>
+    <string name="good_deeds_archive_no_completed_yet">لم تُسجَّل أعمال مكتملة في هذا الشهر بعد.</string>
+    <string name="good_deeds_archive_done_on">تم في: %1$s</string>
+    <string name="good_deeds_cd_goals_icon">أيقونة أهداف الأعمال الصالحة</string>
+    <string name="good_deeds_cd_archive_back">العودة من الأرشيف</string>
+    <string name="good_deeds_reminder_toggle_title">تذكير أهداف الأعمال الصالحة</string>
+    <string name="good_deeds_reminder_toggle_desc">تذكير هادئ واحد يوميًا بعد صلاة العشاء بهدفَي اليوم</string>
+    <string name="good_deeds_reminder_notif_title">وقفة مع النفس</string>
+    <string name="good_deeds_reminder_notif_body">فيه هدفين خير مستنيينك النهارده قبل ما اليوم يخلص.</string>
 </resources>

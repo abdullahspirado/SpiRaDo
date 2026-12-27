@@ -59,6 +59,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".notifications.GoodDeedsReminderReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".notifications.PrayerBootReceiver"
             android:exported="true">
             <intent-filter>

@@ -44,6 +44,9 @@ class SmartTasbeehStore(
         val FLOATING_ENABLED = booleanPreferencesKey("floating_tasbeeh_enabled")
         val FLOATING_COUNT = intPreferencesKey("floating_tasbeeh_count")
         val FLOATING_TARGET = intPreferencesKey("floating_tasbeeh_target")
+        val FLOATING_SIZE_DP = intPreferencesKey("floating_tasbeeh_size_dp")
+        val FLOATING_DHIKR_INDEX = intPreferencesKey("floating_tasbeeh_dhikr_index")
+        val FLOATING_GROUP_COMPLETED = booleanPreferencesKey("floating_tasbeeh_group_completed")
         val RUQYAH_FONT_SIZE_SP = intPreferencesKey("ruqyah_font_size_sp")
     }
 
@@ -98,6 +101,10 @@ class SmartTasbeehStore(
                 enabled = prefs[Keys.FLOATING_ENABLED] ?: false,
                 count = (prefs[Keys.FLOATING_COUNT] ?: 0).coerceAtLeast(0),
                 target = (prefs[Keys.FLOATING_TARGET] ?: 33).coerceIn(1, 10_000),
+                sizeDp = (prefs[Keys.FLOATING_SIZE_DP] ?: FloatingTasbeehPersistedState.DEFAULT_SIZE_DP)
+                    .coerceIn(FloatingTasbeehPersistedState.MIN_SIZE_DP, FloatingTasbeehPersistedState.MAX_SIZE_DP),
+                dhikrIndex = (prefs[Keys.FLOATING_DHIKR_INDEX] ?: 0).coerceAtLeast(0),
+                groupCompleted = prefs[Keys.FLOATING_GROUP_COMPLETED] ?: false,
             )
         }
 
@@ -117,11 +124,22 @@ class SmartTasbeehStore(
         enabled: Boolean? = null,
         count: Int? = null,
         target: Int? = null,
+        sizeDp: Int? = null,
+        dhikrIndex: Int? = null,
+        groupCompleted: Boolean? = null,
     ) {
         dataStore.edit { prefs ->
             if (enabled != null) prefs[Keys.FLOATING_ENABLED] = enabled
             if (count != null) prefs[Keys.FLOATING_COUNT] = count.coerceAtLeast(0)
             if (target != null) prefs[Keys.FLOATING_TARGET] = target.coerceIn(1, 10_000)
+            if (sizeDp != null) {
+                prefs[Keys.FLOATING_SIZE_DP] = sizeDp.coerceIn(
+                    FloatingTasbeehPersistedState.MIN_SIZE_DP,
+                    FloatingTasbeehPersistedState.MAX_SIZE_DP,
+                )
+            }
+            if (dhikrIndex != null) prefs[Keys.FLOATING_DHIKR_INDEX] = dhikrIndex.coerceAtLeast(0)
+            if (groupCompleted != null) prefs[Keys.FLOATING_GROUP_COMPLETED] = groupCompleted
         }
     }
 
@@ -141,4 +159,14 @@ data class FloatingTasbeehPersistedState(
     val enabled: Boolean = false,
     val count: Int = 0,
     val target: Int = 33,
-)
+    val sizeDp: Int = DEFAULT_SIZE_DP,
+    val dhikrIndex: Int = 0,
+    val groupCompleted: Boolean = false,
+) {
+    companion object {
+        const val MIN_SIZE_DP = 96
+        const val MAX_SIZE_DP = 220
+        const val DEFAULT_SIZE_DP = 132
+        const val SIZE_STEP_DP = 16
+    }
+}

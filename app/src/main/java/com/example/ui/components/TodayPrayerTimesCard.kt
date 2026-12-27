@@ -73,6 +73,7 @@ fun TodayPrayerTimesCard(
     isRecalculating: Boolean = false,
     cityNameAr: String? = null,
     showIntegratedNextPrayerHeader: Boolean = false,
+    hijriOffsetDays: Int = 0,
 ) {
     val rows = remember(todayPrayerTime) {
         if (todayPrayerTime == null) {
@@ -91,29 +92,32 @@ fun TodayPrayerTimesCard(
 
     val resolvedCityName = cityNameAr?.takeIf { it.isNotBlank() } ?: todayPrayerTime?.cityNameAr.orEmpty()
 
-    val dateSubtitle = remember(todayPrayerTime, showIntegratedNextPrayerHeader) {
+    val dateSubtitle = remember(todayPrayerTime, showIntegratedNextPrayerHeader, hijriOffsetDays) {
         if (todayPrayerTime == null) {
             ""
-        } else if (showIntegratedNextPrayerHeader) {
-            if (todayPrayerTime.hijriYear > 0) {
-                val hijri = HijriDate(
+        } else {
+            val parsedDate = com.example.domain.prayer.CalendarDate.tryParseIso(todayPrayerTime.dateIso)
+            val hijriText = if (parsedDate != null) {
+                com.example.domain.hijri.UmmAlQuraCalendar.formatFullHijriArabic(
+                    date = parsedDate,
+                    offsetDays = hijriOffsetDays,
+                    includeDayOfWeek = false,
+                )
+            } else if (todayPrayerTime.hijriYear > 0) {
+                HijriDate(
                     year = todayPrayerTime.hijriYear,
                     month = todayPrayerTime.hijriMonth,
                     day = todayPrayerTime.hijriDay,
                 ).formatArabic()
-                "$hijri • ${todayPrayerTime.dateIso}"
             } else {
-                todayPrayerTime.dateIso
+                ""
             }
-        } else if (todayPrayerTime.hijriYear > 0) {
-            val hijri = HijriDate(
-                year = todayPrayerTime.hijriYear,
-                month = todayPrayerTime.hijriMonth,
-                day = todayPrayerTime.hijriDay,
-            ).formatArabic()
-            "${todayPrayerTime.cityNameAr} • $hijri (${todayPrayerTime.dateIso})"
-        } else {
-            "${todayPrayerTime.cityNameAr} • ${todayPrayerTime.dateIso}"
+            when {
+                showIntegratedNextPrayerHeader && hijriText.isNotEmpty() -> "$hijriText • ${todayPrayerTime.dateIso}"
+                showIntegratedNextPrayerHeader -> todayPrayerTime.dateIso
+                hijriText.isNotEmpty() -> "${todayPrayerTime.cityNameAr} • $hijriText (${todayPrayerTime.dateIso})"
+                else -> "${todayPrayerTime.cityNameAr} • ${todayPrayerTime.dateIso}"
+            }
         }
     }
 
@@ -123,7 +127,7 @@ fun TodayPrayerTimesCard(
             .testTag("today_prayer_times_card"),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, if (showIntegratedNextPrayerHeader) NoorGold.copy(alpha = 0.7f) else MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier

@@ -24,19 +24,30 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.example.audio.AdhanCallResumePolicy
+import com.example.audio.AdhanPreviewState
+import com.example.audio.AdhanVoiceRecordingState
 import com.example.data.local.AppDatabase
+import com.example.data.preferences.FloatingTasbeehPersistedState
 import com.example.data.preferences.SmartTasbeehStore
 import com.example.data.repository.QuranRepository
 import com.example.data.repository.RuqyahRepository
+import com.example.domain.model.UserPreferences
 import com.example.domain.ruqyah.RuqyahAudioTrack
 import com.example.domain.ruqyah.RuqyahCatalogState
 import com.example.domain.ruqyah.RuqyahReadItem
 import com.example.domain.ruqyah.RuqyahReciter
 import com.example.notifications.RuqyahPlaybackService
 import com.example.smarttasbeeh.FloatingTasbeehBeadsView
+import com.example.smarttasbeeh.FloatingTasbeehPhrase
 import com.example.smarttasbeeh.FloatingTasbeehService
+import com.example.smarttasbeeh.FloatingTasbeehSession
+import com.example.ui.LocationSyncState
 import com.example.ui.screens.RuqyahScreen
+import com.example.ui.screens.SettingsScreen
 import com.example.ui.theme.NoorTheme
+import com.example.ui.theme.hoda.HodaTheme
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.performScrollToNode
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -219,7 +230,7 @@ class RuqyahFloatingAndCallsTest {
     }
 
     @Test
-    fun smartTasbeehStore_persistsFloatingStateAndRuqyahFontSize() = runTest {
+    fun smartTasbeehStore_persistsFloatingStateSizeDpClampingAndRuqyahFontSize() = runTest {
         val tempFile = File.createTempFile("smart_tasbeeh_test_", ".preferences_pb", context.cacheDir)
         try {
             val dataStore = PreferenceDataStoreFactory.create(
@@ -227,17 +238,142 @@ class RuqyahFloatingAndCallsTest {
                 produceFile = { tempFile },
             )
             val store = SmartTasbeehStore(dataStore)
-            store.saveFloatingState(enabled = true, count = 17, target = 99)
+            store.saveFloatingState(
+                enabled = true,
+                count = 17,
+                target = 99,
+                sizeDp = 164,
+                dhikrIndex = 2,
+                groupCompleted = false,
+            )
             store.saveRuqyahFontSizeSp(28)
 
             val floating = store.floatingStateFlow.first()
             assertTrue(floating.enabled)
             assertEquals(17, floating.count)
             assertEquals(99, floating.target)
+            assertEquals(164, floating.sizeDp)
+            assertEquals(2, floating.dhikrIndex)
+            assertFalse(floating.groupCompleted)
             assertEquals(28, store.ruqyahFontSizeSpFlow.first())
+
+            // Verify clamping bounds
+            store.saveFloatingState(sizeDp = 40)
+            assertEquals(FloatingTasbeehPersistedState.MIN_SIZE_DP, store.floatingStateFlow.first().sizeDp)
+            store.saveFloatingState(sizeDp = 400)
+            assertEquals(FloatingTasbeehPersistedState.MAX_SIZE_DP, store.floatingStateFlow.first().sizeDp)
         } finally {
             tempFile.delete()
         }
+    }
+
+    @Test
+    fun floatingTasbeehSession_autoAdvancesCompletesGroupAndRestartsCleanly() {
+        val session = FloatingTasbeehSession(
+            phrases = listOf(
+                FloatingTasbeehPhrase("سبحان الله", 2),
+                FloatingTasbeehPhrase("الحمد لله", 3),
+            ),
+        )
+        assertEquals(0, session.currentIndex)
+        assertEquals(0, session.currentCount)
+        assertEquals(2, session.currentTarget)
+
+        val tap1 = session.onTap()
+        assertFalse(tap1.goalReached)
+        assertEquals(1, session.currentCount)
+        assertEquals(0, session.currentIndex)
+
+        val tap2 = session.onTap()
+        assertTrue(tap2.goalReached)
+        assertTrue(tap2.advancedToNext)
+        assertFalse(tap2.groupCompleted)
+        assertEquals(1, session.currentIndex)
+        assertEquals("الحمد لله", session.currentPhrase.titleAr)
+        assertEquals(0, session.currentCount)
+        assertEquals(3, session.currentTarget)
+
+        assertFalse(session.onTap().groupCompleted)
+        assertFalse(session.onTap().groupCompleted)
+        val finalTap = session.onTap()
+        assertTrue(finalTap.goalReached)
+        assertFalse(finalTap.advancedToNext)
+        assertTrue(finalTap.groupCompleted)
+        assertTrue(session.isGroupCompleted)
+
+        // Extra taps while completed stay completed
+        val extraTap = session.onTap()
+        assertTrue(extraTap.groupCompleted)
+        assertFalse(extraTap.goalReached)
+
+        // Restart resets to first dhikr
+        session.restartGroup()
+        assertFalse(session.isGroupCompleted)
+        assertEquals(0, session.currentIndex)
+        assertEquals(0, session.currentCount)
+        assertEquals("سبحان الله", session.currentPhrase.titleAr)
+    }
+
+    @Test
+    fun settingsScreen_rendersFiveConsolidatedSectionsWithSingleNextPrayerSwitch() {
+        composeTestRule.setContent {
+            HodaTheme {
+                SettingsScreen(
+                    preferences = UserPreferences(cityNameAr = "القاهرة"),
+                    todayDateIso = "2026-12-27",
+                    locationSyncState = LocationSyncState.Idle,
+                    adhanPreviewState = AdhanPreviewState.Idle,
+                    adhanRecordingState = AdhanVoiceRecordingState.Idle,
+                    adhanFeedback = null,
+                    onBack = {},
+                    onThemeModeChange = {},
+                    onToggleMeetingMode = {},
+                    onOpenCitySetup = {},
+                    onOpenPrayerSettings = {},
+                    onRequestGpsUpdate = {},
+                    onLocationPermissionDenied = {},
+                    onSetGlobalAdhanSound = {},
+                    onSetPrayerAdhanSound = { _, _ -> },
+                    onToggleAdhanPreview = { _, _ -> },
+                    onStopAdhanPreview = {},
+                    onStartAdhanVoiceRecording = {},
+                    onStopAdhanVoiceRecording = {},
+                    onDiscardAdhanVoiceRecording = {},
+                    onToggleDraftAdhanPreview = {},
+                    onSaveRecordedAdhan = { _, _ -> },
+                    onImportCustomAdhanFile = { _, _, _ -> },
+                    onDeleteCustomAdhanRecording = {},
+                    onReportAdhanMessage = {},
+                    onClearAdhanFeedback = {},
+                    onScheduleTestAdhan = {},
+                    onToggleNextPrayerNotification = {},
+                    onNotificationPermissionGranted = {},
+                    onUpdateHijriOffset = {},
+                    onToggleFastingReminder = {},
+                    onUpdateFastingReminderTime = { _, _ -> },
+                    onOpenSalawatSettings = {},
+                    onOpenAppHealth = {},
+                    onOpenAbout = {},
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        listOf(
+            "settings_section_appearance",
+            "settings_section_adhan_audio",
+            "settings_section_notifications",
+            "settings_section_location",
+            "settings_section_about",
+        ).forEach { tag ->
+            composeTestRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag(tag))
+            composeTestRule.onNodeWithTag(tag).assertIsDisplayed()
+        }
+
+        // Scroll back to notifications and assert next_prayer_notif_switch exists exactly ONCE
+        composeTestRule.onNodeWithTag("settings_screen")
+            .performScrollToNode(hasTestTag("next_prayer_notif_switch"))
+        assertEquals(1, composeTestRule.onAllNodesWithTag("next_prayer_notif_switch").fetchSemanticsNodes().size)
     }
 
     @Test

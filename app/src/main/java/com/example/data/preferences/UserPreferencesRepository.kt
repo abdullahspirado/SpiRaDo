@@ -13,7 +13,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.domain.adhan.AdhanSoundPreferences
 import com.example.domain.adhan.CustomAdhanRecording
-import com.example.domain.huda.HudaCommitmentLevel
 import com.example.domain.model.AppThemeMode
 import com.example.domain.model.AsrMadhab
 import com.example.domain.model.CalculationMethod
@@ -71,7 +70,6 @@ class UserPreferencesRepository(
         val ADHAN_MAGHRIB_SOUND = stringPreferencesKey("adhan_maghrib_sound_id")
         val ADHAN_ISHA_SOUND = stringPreferencesKey("adhan_isha_sound_id")
         val ADHAN_CUSTOM_RECORDINGS = stringPreferencesKey("adhan_custom_recordings_json")
-        val HUDA_COMMITMENT_LEVEL = stringPreferencesKey("huda_commitment_level")
         val SHOW_WEEKLY_REFLECTION_SUMMARY = booleanPreferencesKey("show_weekly_reflection_summary")
         val APPLY_ELEVATION_DIP = booleanPreferencesKey("apply_elevation_dip")
         val MUSHAF_NIGHT_MODE = stringPreferencesKey("mushaf_night_mode")
@@ -85,6 +83,7 @@ class UserPreferencesRepository(
         val SALAWAT_END_MINUTE = intPreferencesKey("salawat_end_minute_of_day")
         val SALAWAT_END_AT_FAJR = booleanPreferencesKey("salawat_end_at_fajr")
         val NEXT_PRAYER_NOTIFICATION_ENABLED = booleanPreferencesKey("next_prayer_notification_enabled")
+        val GOOD_DEEDS_REMINDER_ENABLED = booleanPreferencesKey("good_deeds_reminder_enabled")
     }
 
     val preferencesFlow: Flow<UserPreferences> = dataStore.data
@@ -176,7 +175,6 @@ class UserPreferencesRepository(
                         customRecordings = customRecordings,
                     )
                 },
-                hudaCommitmentLevel = prefs[Keys.HUDA_COMMITMENT_LEVEL].toEnumOrDefault(HudaCommitmentLevel.MEDIUM),
                 showWeeklyReflectionSummary = prefs[Keys.SHOW_WEEKLY_REFLECTION_SUMMARY] ?: true,
                 applyElevationDip = prefs[Keys.APPLY_ELEVATION_DIP] ?: false,
                 mushafNightMode = when (prefs[Keys.MUSHAF_NIGHT_MODE]) {
@@ -205,6 +203,7 @@ class UserPreferencesRepository(
                     endAtFajr = prefs[Keys.SALAWAT_END_AT_FAJR] ?: false,
                 ),
                 nextPrayerNotificationEnabled = prefs[Keys.NEXT_PRAYER_NOTIFICATION_ENABLED] ?: true,
+                goodDeedsReminderEnabled = prefs[Keys.GOOD_DEEDS_REMINDER_ENABLED] ?: true,
             )
         }
 
@@ -319,10 +318,6 @@ class UserPreferencesRepository(
 
     suspend fun setRamadanModeHidden(hidden: Boolean) {
         dataStore.edit { it[Keys.RAMADAN_MODE_HIDDEN] = hidden }
-    }
-
-    suspend fun setHudaCommitmentLevel(level: HudaCommitmentLevel) {
-        dataStore.edit { it[Keys.HUDA_COMMITMENT_LEVEL] = level.name }
     }
 
     suspend fun setShowWeeklyReflectionSummary(show: Boolean) {
@@ -461,6 +456,10 @@ class UserPreferencesRepository(
 
     suspend fun setNextPrayerNotificationEnabled(enabled: Boolean) {
         dataStore.edit { it[Keys.NEXT_PRAYER_NOTIFICATION_ENABLED] = enabled }
+    }
+
+    suspend fun setGoodDeedsReminderEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.GOOD_DEEDS_REMINDER_ENABLED] = enabled }
     }
 
     private fun prayerAdhanKeyFor(prayerType: PrayerType): Preferences.Key<String>? = when (prayerType) {

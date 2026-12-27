@@ -1,0 +1,811 @@
+package com.example.ui.screens
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import com.example.R
+import com.example.data.local.entities.PrayerTime
+import com.example.domain.hijri.UmmAlQuraCalendar
+import com.example.domain.model.UserPreferences
+import com.example.domain.prayer.CalendarDate
+import com.example.domain.prayer.NextPrayerInfo
+import com.example.domain.prayer.PrayerTimeCalculator
+import com.example.domain.prayer.PrayerType
+import com.example.ui.theme.hoda.HodaTheme
+import kotlinx.coroutines.delay
+
+/**
+ * Redesigned Hoda Home Screen built strictly on [HodaTheme] tokens:
+ * 1. Top bar: city + location icon, single-source Hijri date, settings icon.
+ * 2. Hero next-prayer card: calm emerald gradient, subtle ornament_dome_3d accent, largest countdown,
+ *    one thin gold hairline divider, and prayer time below.
+ * 3. Five-prayer horizontal row: upcoming prayer in soft emerald capsule, passed prayers checked.
+ * 4. Eight square shortcuts grid in 2 rows of 4: القبلة، الأذكار، المسبحة، المصحف، الدعاء، الأهداف، الرقية، أوقات الصلاة.
+ *    (`ruqyah_shield_3d.png` is missing so its icon slot intentionally stays empty.)
+ * 5. Self-reflection card («وقفة مع النفس»).
+ * 6. Continue-Quran card («أكمل قراءة القرآن») shown only when saved reading progress exists.
+ */
+@Composable
+fun HodaHomeScreen(
+    preferences: UserPreferences,
+    todayPrayerTime: PrayerTime?,
+    tomorrowPrayerTime: PrayerTime?,
+    todayDateIso: String,
+    hasSavedTodayReflection: Boolean,
+    lastQuranPage: Int,
+    lastQuranSurahNameAr: String?,
+    hasQuranBookmarks: Boolean,
+    onOpenCitySetup: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenHijriSettings: () -> Unit,
+    onNavigateToPrayer: () -> Unit,
+    onNavigateToQibla: () -> Unit,
+    onNavigateToAdhkar: () -> Unit,
+    onNavigateToTasbeeh: () -> Unit,
+    onNavigateToQuran: () -> Unit,
+    onNavigateToDua: () -> Unit,
+    onNavigateToRuqyah: () -> Unit,
+    onNavigateToSelfReflection: () -> Unit,
+) {
+    val spacing = HodaTheme.spacing
+    var nowEpochMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1_000L)
+            nowEpochMs = System.currentTimeMillis()
+        }
+    }
+
+    val nextPrayer = remember(todayPrayerTime, tomorrowPrayerTime, nowEpochMs) {
+        PrayerTimeCalculator.resolveNextPrayer(
+            today = todayPrayerTime,
+            tomorrow = tomorrowPrayerTime,
+            nowEpochMs = nowEpochMs,
+            includeSunrise = false,
+        )
+    }
+
+    val displayDate = remember(todayDateIso, preferences.timeZoneId) {
+        CalendarDate.tryParseIso(todayDateIso) ?: CalendarDate.todayIn(preferences.timeZoneId)
+    }
+
+    // Single source of truth for Hijri date across the entire app
+    val hijriFormatted = remember(displayDate, preferences.hijriOffsetDays) {
+        UmmAlQuraCalendar.formatFullHijriArabic(
+            date = displayDate,
+            offsetDays = preferences.hijriOffsetDays,
+            includeDayOfWeek = false,
+        )
+    }
+
+    val showContinueQuran = lastQuranPage > 1 || hasQuranBookmarks
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = spacing.xxl * 28)
+                .testTag("home_screen_list"),
+            contentPadding = PaddingValues(horizontal = spacing.xl, vertical = spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(spacing.lg),
+        ) {
+            item {
+                HomeTopBar(
+                    cityNameAr = preferences.cityNameAr,
+                    hijriDateText = hijriFormatted,
+                    onClickCity = onOpenCitySetup,
+                    onClickHijri = onOpenHijriSettings,
+                    onClickSettings = onOpenSettings,
+                )
+            }
+
+            item {
+                HomeNextPrayerHeroCard(
+                    cityNameAr = preferences.cityNameAr,
+                    todayPrayerTime = todayPrayerTime,
+                    nextPrayer = nextPrayer,
+                    nowEpochMs = nowEpochMs,
+                    onClick = onNavigateToPrayer,
+                )
+            }
+
+            item {
+                HomeFivePrayersRow(
+                    todayPrayerTime = todayPrayerTime,
+                    nextPrayer = nextPrayer,
+                    nowEpochMs = nowEpochMs,
+                    onClick = onNavigateToPrayer,
+                )
+            }
+
+            item {
+                HomeShortcutsGrid(
+                    onQibla = onNavigateToQibla,
+                    onAdhkar = onNavigateToAdhkar,
+                    onTasbeeh = onNavigateToTasbeeh,
+                    onQuran = onNavigateToQuran,
+                    onDua = onNavigateToDua,
+                    onGoals = onNavigateToSelfReflection,
+                    onRuqyah = onNavigateToRuqyah,
+                    onPrayerTimes = onNavigateToPrayer,
+                )
+            }
+
+            item {
+                HomeSelfReflectionCard(
+                    hasSavedTodayReflection = hasSavedTodayReflection,
+                    onClick = onNavigateToSelfReflection,
+                )
+            }
+
+            if (showContinueQuran) {
+                item {
+                    HomeContinueQuranCard(
+                        lastPage = lastQuranPage.coerceAtLeast(1),
+                        surahNameAr = lastQuranSurahNameAr,
+                        onClick = onNavigateToQuran,
+                    )
+                }
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(spacing.sm))
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeTopBar(
+    cityNameAr: String,
+    hijriDateText: String,
+    onClickCity: () -> Unit,
+    onClickHijri: () -> Unit,
+    onClickSettings: () -> Unit,
+) {
+    val spacing = HodaTheme.spacing
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home_top_bar"),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                modifier = Modifier
+                    .clip(HodaTheme.shapes.capsule)
+                    .clickable(onClick = onClickCity)
+                    .testTag("home_top_city_chip"),
+                shape = HodaTheme.shapes.capsule,
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = spacing.cardElevation,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.LocationOn,
+                        contentDescription = stringResource(R.string.home_city_location_cd),
+                        tint = HodaTheme.colors.MutedGold,
+                        modifier = Modifier.size(spacing.lg),
+                    )
+                    Text(
+                        text = cityNameAr,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            Text(
+                text = hijriDateText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .clickable(onClick = onClickHijri)
+                    .padding(vertical = spacing.sm)
+                    .testTag("home_hijri_gregorian_banner"),
+            )
+        }
+
+        IconButton(
+            onClick = onClickSettings,
+            modifier = Modifier.testTag("home_settings_button"),
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Settings,
+                contentDescription = stringResource(R.string.home_open_settings_cd),
+                tint = MaterialTheme.colorScheme.onBackground,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeNextPrayerHeroCard(
+    cityNameAr: String,
+    todayPrayerTime: PrayerTime?,
+    nextPrayer: NextPrayerInfo?,
+    nowEpochMs: Long,
+    onClick: () -> Unit,
+) {
+    val spacing = HodaTheme.spacing
+    val timeZoneId = todayPrayerTime?.timeZoneId ?: java.util.TimeZone.getDefault().id
+    val remainingMs = nextPrayer?.let { (it.epochMs - nowEpochMs).coerceAtLeast(0L) } ?: 0L
+    val countdownText = remember(nextPrayer, remainingMs / 1_000L) {
+        if (nextPrayer != null) {
+            PrayerTimeCalculator.formatCountdown(remainingMs)
+        } else {
+            "--:--:--"
+        }
+    }
+    val prayerTimeText = remember(nextPrayer, timeZoneId) {
+        nextPrayer?.let {
+            PrayerTimeCalculator.formatTimeArabic12h(
+                epochMs = it.epochMs,
+                timeZoneId = timeZoneId,
+            )
+        } ?: ""
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .testTag("home_next_prayer_card"),
+        shape = HodaTheme.shapes.card,
+        elevation = CardDefaults.cardElevation(defaultElevation = spacing.heroElevation),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            HodaTheme.colors.PrimaryEmerald,
+                            HodaTheme.colors.EmeraldGradientLight,
+                        ),
+                    ),
+                )
+                .padding(spacing.xl),
+        ) {
+            HomeHeroDomeDecoration(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .size(spacing.heroDomeSize)
+                    .alpha(0.24f),
+            )
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.prayer_next_label),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = HodaTheme.colors.OnEmeraldMuted,
+                    )
+                    if (cityNameAr.isNotBlank()) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.testTag("home_next_prayer_city_line"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.LocationOn,
+                                contentDescription = null,
+                                tint = HodaTheme.colors.MutedGold,
+                                modifier = Modifier.size(spacing.md + spacing.xs),
+                            )
+                            Text(
+                                text = cityNameAr,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = HodaTheme.colors.OnEmeraldMuted,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = if (nextPrayer != null) {
+                        val suffix = if (nextPrayer.isTomorrow) " (غدًا)" else ""
+                        "${nextPrayer.prayerType.displayNameAr}$suffix"
+                    } else {
+                        stringResource(R.string.prayer_schedule_title)
+                    },
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = HodaTheme.colors.OnEmerald,
+                    modifier = Modifier.testTag("home_next_prayer_name"),
+                )
+
+                Text(
+                    text = countdownText,
+                    style = MaterialTheme.typography.displayLarge,
+                    color = HodaTheme.colors.OnEmerald,
+                    modifier = Modifier.testTag("home_next_prayer_countdown"),
+                )
+
+                // Single thin calm gold hairline divider
+                HorizontalDivider(
+                    thickness = spacing.hairline,
+                    color = HodaTheme.colors.MutedGold.copy(alpha = 0.7f),
+                )
+
+                if (prayerTimeText.isNotEmpty()) {
+                    Text(
+                        text = prayerTimeText,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = HodaTheme.colors.OnEmeraldMuted,
+                        modifier = Modifier.testTag("home_next_prayer_time"),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeHeroDomeDecoration(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(id = R.drawable.ornament_dome_3d),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = modifier.testTag("home_hero_ornament_dome"),
+    )
+}
+
+@Composable
+private fun HomeFivePrayersRow(
+    todayPrayerTime: PrayerTime?,
+    nextPrayer: NextPrayerInfo?,
+    nowEpochMs: Long,
+    onClick: () -> Unit,
+) {
+    val spacing = HodaTheme.spacing
+    val fivePrayers = remember(todayPrayerTime) {
+        if (todayPrayerTime == null) {
+            emptyList()
+        } else {
+            listOf(
+                PrayerType.FAJR to todayPrayerTime.fajrEpochMs,
+                PrayerType.DHUHR to todayPrayerTime.dhuhrEpochMs,
+                PrayerType.ASR to todayPrayerTime.asrEpochMs,
+                PrayerType.MAGHRIB to todayPrayerTime.maghribEpochMs,
+                PrayerType.ISHA to todayPrayerTime.ishaEpochMs,
+            )
+        }
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .testTag("today_prayer_times_card"),
+        shape = HodaTheme.shapes.card,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+    ) {
+        if (fivePrayers.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(spacing.lg),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.prayer_today_loading_label),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = spacing.sm, vertical = spacing.md),
+                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                fivePrayers.forEach { (prayerType, epochMs) ->
+                    val isNext = nextPrayer != null &&
+                        !nextPrayer.isTomorrow &&
+                        nextPrayer.prayerType == prayerType
+                    val hasPassed = epochMs <= nowEpochMs && !isNext
+                    val timeLabel = remember(epochMs, todayPrayerTime?.timeZoneId) {
+                        PrayerTimeCalculator.formatTimeArabic12h(
+                            epochMs = epochMs,
+                            timeZoneId = todayPrayerTime?.timeZoneId ?: java.util.TimeZone.getDefault().id,
+                        )
+                    }
+                    val itemTag = "today_prayer_item_${prayerType.key.lowercase(java.util.Locale.US)}"
+                    val timeTag = "today_prayer_time_${prayerType.key.lowercase(java.util.Locale.US)}"
+
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag(itemTag),
+                        shape = HodaTheme.shapes.chip,
+                        color = if (isNext) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surface
+                        },
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = spacing.xs, vertical = spacing.sm),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = prayerType.displayNameAr,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (isNext) FontWeight.Bold else FontWeight.Medium,
+                                    color = when {
+                                        isNext -> MaterialTheme.colorScheme.onPrimaryContainer
+                                        hasPassed -> MaterialTheme.colorScheme.onSurfaceVariant
+                                        else -> MaterialTheme.colorScheme.onSurface
+                                    },
+                                    maxLines = 1,
+                                )
+                                if (hasPassed) {
+                                    Icon(
+                                        imageVector = Icons.Filled.CheckCircle,
+                                        contentDescription = stringResource(R.string.home_prayer_passed_cd),
+                                        tint = HodaTheme.colors.MutedGold,
+                                        modifier = Modifier.size(spacing.md),
+                                    )
+                                }
+                            }
+                            Text(
+                                text = timeLabel,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal,
+                                color = when {
+                                    isNext -> MaterialTheme.colorScheme.onPrimaryContainer
+                                    hasPassed -> MaterialTheme.colorScheme.onSurfaceVariant
+                                    else -> MaterialTheme.colorScheme.onSurface
+                                },
+                                maxLines = 1,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.testTag(timeTag),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class HomeShortcutItem(
+    val id: String,
+    val labelRes: Int,
+    @DrawableRes val iconRes: Int?,
+    val testTag: String,
+    val onClick: () -> Unit,
+)
+
+@Composable
+private fun HomeShortcutsGrid(
+    onQibla: () -> Unit,
+    onAdhkar: () -> Unit,
+    onTasbeeh: () -> Unit,
+    onQuran: () -> Unit,
+    onDua: () -> Unit,
+    onGoals: () -> Unit,
+    onRuqyah: () -> Unit,
+    onPrayerTimes: () -> Unit,
+) {
+    val spacing = HodaTheme.spacing
+    // Exact required order (2 rows x 4 square tiles). Ruqyah icon is intentionally null because
+    // ruqyah_shield_3d.png is missing from the attachments and must NOT be substituted.
+    val items = listOf(
+        HomeShortcutItem("qibla", R.string.home_shortcut_qibla, R.drawable.qibla_compass_3d, "home_shortcut_qibla", onQibla),
+        HomeShortcutItem("adhkar", R.string.home_shortcut_adhkar, R.drawable.adhkar_lantern_3d, "home_shortcut_adhkar", onAdhkar),
+        HomeShortcutItem("tasbeeh", R.string.home_shortcut_tasbeeh, R.drawable.tasbeeh_3d, "home_shortcut_tasbeeh", onTasbeeh),
+        HomeShortcutItem("quran", R.string.home_shortcut_quran, R.drawable.quran_3d, "home_shortcut_quran", onQuran),
+        HomeShortcutItem("dua", R.string.home_shortcut_dua, R.drawable.dua_3d, "home_shortcut_dua", onDua),
+        HomeShortcutItem("goals", R.string.home_shortcut_goals, R.drawable.goals_3d, "home_shortcut_goals", onGoals),
+        HomeShortcutItem("ruqyah", R.string.home_shortcut_ruqyah, null, "home_shortcut_ruqyah", onRuqyah),
+        HomeShortcutItem("prayer_times", R.string.home_shortcut_prayer_times, R.drawable.mosque_dome_3d, "home_shortcut_prayer_times", onPrayerTimes),
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home_shortcuts_grid"),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
+    ) {
+        items.chunked(4).forEach { rowItems ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalAlignment = Alignment.Top,
+            ) {
+                rowItems.forEach { shortcut ->
+                    HomeShortcutTile(
+                        item = shortcut,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeShortcutTile(
+    item: HomeShortcutItem,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = HodaTheme.spacing
+    Column(
+        modifier = modifier
+            .clip(HodaTheme.shapes.chip)
+            .clickable(onClick = item.onClick)
+            .padding(vertical = spacing.xs)
+            .testTag(item.testTag),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f),
+            shape = HodaTheme.shapes.card,
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = spacing.cardElevation,
+            border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(spacing.md),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (item.iconRes != null) {
+                    Image(
+                        painter = painterResource(id = item.iconRes),
+                        contentDescription = stringResource(item.labelRes),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("${item.testTag}_image"),
+                    )
+                } else {
+                    // Intentionally empty placeholder for missing icon asset (no substitute invented).
+                    Spacer(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("${item.testTag}_empty_icon"),
+                    )
+                }
+            }
+        }
+        Text(
+            text = stringResource(item.labelRes),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun HomeSelfReflectionCard(
+    hasSavedTodayReflection: Boolean,
+    onClick: () -> Unit,
+) {
+    val spacing = HodaTheme.spacing
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .testTag("home_self_reflection_card"),
+        shape = HodaTheme.shapes.card,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(spacing.lg),
+            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(spacing.minTouchTarget)
+                    .clip(HodaTheme.shapes.iconBox)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.goals_3d),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(spacing.minTouchTarget - spacing.sm),
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
+            ) {
+                Text(
+                    text = stringResource(R.string.reflection_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(
+                        if (hasSavedTodayReflection) {
+                            R.string.home_reflection_card_subtitle_saved
+                        } else {
+                            R.string.home_reflection_card_subtitle_idle
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeContinueQuranCard(
+    lastPage: Int,
+    surahNameAr: String?,
+    onClick: () -> Unit,
+) {
+    val spacing = HodaTheme.spacing
+    val subtitle = if (!surahNameAr.isNullOrBlank()) {
+        stringResource(R.string.home_continue_quran_subtitle_surah_page, surahNameAr, lastPage)
+    } else {
+        stringResource(R.string.home_continue_quran_subtitle_page, lastPage)
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .testTag("home_continue_quran_card"),
+        shape = HodaTheme.shapes.card,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(spacing.lg),
+            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(spacing.minTouchTarget)
+                    .clip(HodaTheme.shapes.iconBox)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                    contentDescription = null,
+                    tint = HodaTheme.colors.MutedGold,
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
+            ) {
+                Text(
+                    text = stringResource(R.string.home_continue_quran_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}

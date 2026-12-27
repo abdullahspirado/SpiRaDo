@@ -6,8 +6,10 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.IBinder
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
@@ -217,11 +219,27 @@ class NextPrayerForegroundService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
+            val titleText = appContext.getString(R.string.next_prayer_notif_title)
+            val bgColor = ContextCompat.getColor(appContext, R.color.hoda_notification_bg)
+            val remoteViews = RemoteViews(appContext.packageName, R.layout.notification_next_prayer).apply {
+                setTextViewText(R.id.notif_next_prayer_title, titleText)
+                setTextViewText(R.id.notif_next_prayer_body, bodyAr)
+                setImageViewResource(R.id.notif_next_prayer_dome, R.drawable.ornament_dome_3d)
+            }
+            val domeBitmap = runCatching {
+                BitmapFactory.decodeResource(appContext.resources, R.drawable.ornament_dome_3d)
+            }.getOrNull()
+
             return NotificationCompat.Builder(appContext, PrayerAlertScheduler.CHANNEL_NEXT_PRAYER_ONGOING)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle(appContext.getString(R.string.next_prayer_notif_title))
+                .setContentTitle(titleText)
                 .setContentText(bodyAr)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(bodyAr))
+                .setLargeIcon(domeBitmap)
+                .setColor(bgColor)
+                .setColorized(true)
+                .setCustomContentView(remoteViews)
+                .setCustomBigContentView(remoteViews)
+                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 .setContentIntent(openPendingIntent)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)

@@ -5,7 +5,6 @@ import com.example.data.local.AppDatabase
 import com.example.data.local.dao.AthkarDao
 import com.example.data.local.dao.DailyWirdDao
 import com.example.data.local.dao.FavoriteDao
-import com.example.data.local.dao.HudaStepDao
 import com.example.data.local.dao.PrayerTimeDao
 import com.example.data.local.dao.QuranBookmarkDao
 import com.example.data.local.dao.SelfReflectionDao
@@ -31,8 +30,6 @@ object DatabaseModule {
     fun provideQuranBookmarkDao(database: AppDatabase): QuranBookmarkDao = database.quranBookmarkDao()
 
     fun provideVideoCacheDao(database: AppDatabase): VideoCacheDao = database.videoCacheDao()
-
-    fun provideHudaStepDao(database: AppDatabase): HudaStepDao = database.hudaStepDao()
 
     fun provideSelfReflectionDao(database: AppDatabase): SelfReflectionDao = database.selfReflectionDao()
 }

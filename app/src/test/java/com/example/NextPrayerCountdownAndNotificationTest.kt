@@ -72,7 +72,7 @@ class NextPrayerCountdownAndNotificationTest {
             isTomorrow = false,
         )
         assertEquals(
-            "العصر، متبقي ساعة و٢٣ دقيقة",
+            "متبقي على صلاة العصر: ساعة و٢٣ دقيقة",
             NextPrayerNotificationFormatter.format(asrOneHourTwentyThree),
         )
 
@@ -83,7 +83,7 @@ class NextPrayerCountdownAndNotificationTest {
             isTomorrow = false,
         )
         assertEquals(
-            "الفجر، متبقي أقل من دقيقة",
+            "متبقي على صلاة الفجر: أقل من دقيقة",
             NextPrayerNotificationFormatter.format(underMinute),
         )
 
@@ -94,7 +94,7 @@ class NextPrayerCountdownAndNotificationTest {
             isTomorrow = false,
         )
         assertEquals(
-            "العشاء، متبقي ساعتان و٥ دقائق",
+            "متبقي على صلاة العشاء: ساعتان و٥ دقائق",
             NextPrayerNotificationFormatter.format(twoHoursFiveMin),
         )
 
@@ -105,7 +105,7 @@ class NextPrayerCountdownAndNotificationTest {
             isTomorrow = false,
         )
         assertEquals(
-            "الظهر، متبقي ٣ ساعات ودقيقتان",
+            "متبقي على صلاة الظهر: ٣ ساعات ودقيقتان",
             NextPrayerNotificationFormatter.format(threeHoursTwoMin),
         )
 
@@ -116,7 +116,7 @@ class NextPrayerCountdownAndNotificationTest {
             isTomorrow = false,
         )
         assertEquals(
-            "المغرب، حان وقتها الآن",
+            "حان وقت صلاة المغرب الآن",
             NextPrayerNotificationFormatter.format(nowZero),
         )
 
@@ -197,14 +197,16 @@ class NextPrayerCountdownAndNotificationTest {
 
         val notification = NextPrayerForegroundService.buildNotification(
             context = app,
-            bodyAr = "العصر، متبقي ساعة و٢٣ دقيقة",
+            bodyAr = "متبقي على صلاة العصر: ساعة و٢٣ دقيقة",
         )
         assertEquals(PrayerAlertScheduler.CHANNEL_NEXT_PRAYER_ONGOING, notification.channelId)
         assertEquals("الصلاة الجاية", notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
         assertEquals(
-            "العصر، متبقي ساعة و٢٣ دقيقة",
+            "متبقي على صلاة العصر: ساعة و٢٣ دقيقة",
             notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
         )
+        assertNotNull("Persistent prayer notification should attach custom RemoteViews", notification.contentView)
+        assertEquals(app.getColor(R.color.hoda_notification_bg), notification.color)
         assertTrue((notification.flags and Notification.FLAG_ONGOING_EVENT) != 0)
         assertTrue((notification.flags and Notification.FLAG_ONLY_ALERT_ONCE) != 0)
         assertNotNull(notification.contentIntent)

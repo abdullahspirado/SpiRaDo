@@ -368,27 +368,16 @@ class LocationDetectionTest {
     }
 
     @Test
-    fun moreSettingsScreen_displaysDetectMyLocationCard() {
+    fun moreSettingsScreen_displaysCleanMoreHubAndDistrictCatalogSearch() {
         composeTestRule.setContent {
             NoorTheme(themeMode = AppThemeMode.DARK) {
-                MoreShellScreen(
-                    preferences = UserPreferences(
-                        onboardingCompleted = true,
-                        locationMode = LocationMode.AUTO_GPS,
-                        cityId = "gps_30.01_31.49",
-                        cityNameAr = "التجمع الخامس، القاهرة",
-                        countryNameAr = "مصر",
-                    ),
-                    onThemeModeChange = {},
-                    onToggleMeetingMode = {},
-                    onOpenCitySetup = {},
-                    locationSyncState = LocationSyncState.Idle,
-                )
+                MoreShellScreen()
             }
         }
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("more_shell_screen").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("more_open_settings_button").assertIsDisplayed()
         // Verify expanded catalog search also finds districts by name or governorate
         assertTrue(CitiesCatalog.search("التجمع الخامس").any { it.id == "cairo_fifth_settlement" })
         assertTrue(CitiesCatalog.search("سموحة").any { it.id == "alex_smouha" })

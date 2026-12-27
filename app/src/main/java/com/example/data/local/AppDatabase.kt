@@ -9,7 +9,6 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.data.local.dao.AthkarDao
 import com.example.data.local.dao.DailyWirdDao
 import com.example.data.local.dao.FavoriteDao
-import com.example.data.local.dao.HudaStepDao
 import com.example.data.local.dao.PrayerTimeDao
 import com.example.data.local.dao.QuranBookmarkDao
 import com.example.data.local.dao.SelfReflectionDao
@@ -20,7 +19,6 @@ import com.example.data.local.entities.AthkarProgressEntity
 import com.example.data.local.entities.AthkarReadingPositionEntity
 import com.example.data.local.entities.DailyWird
 import com.example.data.local.entities.FavoriteEntity
-import com.example.data.local.entities.HudaDailyStepEntity
 import com.example.data.local.entities.PrayerAlertConfigEntity
 import com.example.data.local.entities.PrayerTime
 import com.example.data.local.entities.QuranBookmarkEntity
@@ -46,10 +44,9 @@ import com.example.data.local.entities.WirdStreakDayEntity
         FavoriteEntity::class,
         QuranBookmarkEntity::class,
         VideoCacheEntity::class,
-        HudaDailyStepEntity::class,
         SelfReflectionEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -60,7 +57,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun favoriteDao(): FavoriteDao
     abstract fun quranBookmarkDao(): QuranBookmarkDao
     abstract fun videoCacheDao(): VideoCacheDao
-    abstract fun hudaStepDao(): HudaStepDao
     abstract fun selfReflectionDao(): SelfReflectionDao
 
     companion object {
@@ -117,6 +113,16 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Safe non-destructive migration from v6 to v7:
+         * removes the retired `huda_daily_steps` table while preserving all user data.
+         */
+        val MIGRATION_6_7: Migration = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS `huda_daily_steps`")
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -127,7 +133,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     DB_NAME,
                 )
-                    .addMigrations(MIGRATION_5_6)
+                    .addMigrations(MIGRATION_5_6, MIGRATION_6_7)
                     .fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2, 3, 4)
                     .build()
                     .also { instance = it }

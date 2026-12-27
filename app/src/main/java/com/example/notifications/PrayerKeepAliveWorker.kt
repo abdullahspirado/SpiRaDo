@@ -106,6 +106,12 @@ class PrayerKeepAliveWorker(
             }
 
             container.fastingReminderScheduler.syncSchedule(prefs)
+            container.goodDeedsReminderScheduler.syncSchedule(
+                preferences = prefs,
+                todayPrayerTime = todaySchedule,
+                tomorrowPrayerTime = tomorrowSchedule,
+                nowEpochMs = nowEpochMs,
+            )
             container.salawatReminderScheduler.syncSchedule(
                 preferences = prefs,
                 todayPrayerTime = todaySchedule,

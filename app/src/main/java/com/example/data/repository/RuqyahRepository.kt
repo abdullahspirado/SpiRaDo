@@ -144,11 +144,15 @@ class RuqyahRepository(
         const val MISSING_FILES_MESSAGE_AR =
             "ملفات الرقية الصوتية غير مرفوعة بعد. يمكنك الاستفادة من قسم «مقروء» الآن."
 
+        const val SECTION_VERSES = "آيات الرقية"
+        const val SECTION_PROPHETIC = "رقية النبي صلى الله عليه وسلم"
+        const val SECTION_HEALING = "أدعية الشفاء"
+
         val READ_SPECS: List<RuqyahReadSpec> = listOf(
             RuqyahReadSpec(
                 id = "fatihah",
                 titleAr = "سورة الفاتحة",
-                categoryAr = "القرآن الكريم",
+                categoryAr = SECTION_VERSES,
                 sourceAr = "سورة الفاتحة (١–٧)",
                 defaultRepeats = 7,
                 surahNumber = 1,
@@ -159,7 +163,7 @@ class RuqyahRepository(
             RuqyahReadSpec(
                 id = "ayat_kursi",
                 titleAr = "آية الكرسي",
-                categoryAr = "القرآن الكريم",
+                categoryAr = SECTION_VERSES,
                 sourceAr = "سورة البقرة (٢٥٥)",
                 defaultRepeats = 3,
                 surahNumber = 2,
@@ -170,7 +174,7 @@ class RuqyahRepository(
             RuqyahReadSpec(
                 id = "ikhlas",
                 titleAr = "سورة الإخلاص",
-                categoryAr = "المعوذات",
+                categoryAr = SECTION_VERSES,
                 sourceAr = "سورة الإخلاص (١–٤)",
                 defaultRepeats = 3,
                 surahNumber = 112,
@@ -181,7 +185,7 @@ class RuqyahRepository(
             RuqyahReadSpec(
                 id = "falaq",
                 titleAr = "سورة الفلق",
-                categoryAr = "المعوذات",
+                categoryAr = SECTION_VERSES,
                 sourceAr = "سورة الفلق (١–٥)",
                 defaultRepeats = 3,
                 surahNumber = 113,
@@ -192,7 +196,7 @@ class RuqyahRepository(
             RuqyahReadSpec(
                 id = "nas",
                 titleAr = "سورة الناس",
-                categoryAr = "المعوذات",
+                categoryAr = SECTION_VERSES,
                 sourceAr = "سورة الناس (١–٦)",
                 defaultRepeats = 3,
                 surahNumber = 114,
@@ -203,7 +207,7 @@ class RuqyahRepository(
             RuqyahReadSpec(
                 id = "sihr_araf",
                 titleAr = "آيات إبطال السحر — الأعراف",
-                categoryAr = "آيات السحر",
+                categoryAr = SECTION_VERSES,
                 sourceAr = "سورة الأعراف (١١٧–١٢٢)",
                 defaultRepeats = 3,
                 surahNumber = 7,
@@ -214,7 +218,7 @@ class RuqyahRepository(
             RuqyahReadSpec(
                 id = "sihr_yunus",
                 titleAr = "آيات إبطال السحر — يونس",
-                categoryAr = "آيات السحر",
+                categoryAr = SECTION_VERSES,
                 sourceAr = "سورة يونس (٨١–٨٢)",
                 defaultRepeats = 3,
                 surahNumber = 10,
@@ -225,7 +229,7 @@ class RuqyahRepository(
             RuqyahReadSpec(
                 id = "sihr_taha",
                 titleAr = "آية إبطال السحر — طه",
-                categoryAr = "آيات السحر",
+                categoryAr = SECTION_VERSES,
                 sourceAr = "سورة طه (٦٩)",
                 defaultRepeats = 3,
                 surahNumber = 20,
@@ -234,17 +238,9 @@ class RuqyahRepository(
                 fallbackTextAr = "تُقرأ الآية (٦٩) من سورة طه.",
             ),
             RuqyahReadSpec(
-                id = "dua_rab_nas",
-                titleAr = "دعاء الشفاء النبوي",
-                categoryAr = "أدعية نبوية",
-                sourceAr = "صحيح البخاري ومسلم",
-                defaultRepeats = 3,
-                fallbackTextAr = "اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ البَاسَ، اشْفِهِ وَأَنْتَ الشَّافِي، لاَ شِفَاءَ إِلاَّ شِفَاؤُكَ، شِفَاءً لاَ يُغَادِرُ سَقَمًا.",
-            ),
-            RuqyahReadSpec(
                 id = "dua_jibril",
                 titleAr = "رقية جبريل عليه السلام",
-                categoryAr = "أدعية نبوية",
+                categoryAr = SECTION_PROPHETIC,
                 sourceAr = "صحيح مسلم",
                 defaultRepeats = 3,
                 fallbackTextAr = "بِاسْمِ اللهِ أَرْقِيكَ، مِنْ كُلِّ شَيْءٍ يُؤْذِيكَ، مِنْ شَرِّ كُلِّ نَفْسٍ أَوْ عَيْنِ حَاسِدٍ، اللهُ يَشْفِيكَ، بِاسْمِ اللهِ أَرْقِيكَ.",
@@ -252,7 +248,7 @@ class RuqyahRepository(
             RuqyahReadSpec(
                 id = "dua_kalimat",
                 titleAr = "الاستعاذة بكلمات الله التامات",
-                categoryAr = "أدعية نبوية",
+                categoryAr = SECTION_PROPHETIC,
                 sourceAr = "صحيح مسلم",
                 defaultRepeats = 3,
                 fallbackTextAr = "أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.",
@@ -260,15 +256,23 @@ class RuqyahRepository(
             RuqyahReadSpec(
                 id = "dua_bismillah_la_yadur",
                 titleAr = "التحصين باسم الله",
-                categoryAr = "أدعية نبوية",
+                categoryAr = SECTION_PROPHETIC,
                 sourceAr = "أبو داود والترمذي",
                 defaultRepeats = 3,
                 fallbackTextAr = "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.",
             ),
             RuqyahReadSpec(
+                id = "dua_rab_nas",
+                titleAr = "دعاء الشفاء النبوي",
+                categoryAr = SECTION_HEALING,
+                sourceAr = "صحيح البخاري ومسلم",
+                defaultRepeats = 3,
+                fallbackTextAr = "اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ البَاسَ، اشْفِهِ وَأَنْتَ الشَّافِي، لاَ شِفَاءَ إِلاَّ شِفَاؤُكَ، شِفَاءً لاَ يُغَادِرُ سَقَمًا.",
+            ),
+            RuqyahReadSpec(
                 id = "dua_alam_waja",
                 titleAr = "دعاء موضع الألم",
-                categoryAr = "أدعية نبوية",
+                categoryAr = SECTION_HEALING,
                 sourceAr = "صحيح مسلم",
                 defaultRepeats = 7,
                 fallbackTextAr = "تقول (بِسْمِ اللهِ) ثلاث مرات، ثم تقول سبع مرات: أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ.",

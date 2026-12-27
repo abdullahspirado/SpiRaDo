@@ -1,7 +1,6 @@
 package com.example.domain.model
 
 import com.example.domain.adhan.AdhanSoundPreferences
-import com.example.domain.huda.HudaCommitmentLevel
 import com.example.domain.salawat.SalawatReminderPreferences
 
 enum class AppThemeMode(val labelAr: String) {
@@ -134,7 +133,6 @@ data class UserPreferences(
     val prePrayerAlertMinutes: Int = 10,
     val selectedAdhanSoundId: String = AdhanSoundPreferences.DEFAULT_MUEZZIN_ID,
     val adhanSoundPreferences: AdhanSoundPreferences = AdhanSoundPreferences(),
-    val hudaCommitmentLevel: HudaCommitmentLevel = HudaCommitmentLevel.MEDIUM,
     val showWeeklyReflectionSummary: Boolean = true,
     val applyElevationDip: Boolean = false,
     val mushafNightMode: Boolean? = null,
@@ -143,4 +141,5 @@ data class UserPreferences(
     val fastingReminderMinute: Int = 0,
     val salawatPreferences: SalawatReminderPreferences = SalawatReminderPreferences(),
     val nextPrayerNotificationEnabled: Boolean = true,
+    val goodDeedsReminderEnabled: Boolean = true,
 )

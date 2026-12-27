@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -41,6 +39,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +52,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -65,24 +66,32 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.data.repository.RuqyahRepository
+import com.example.domain.ruqyah.RuqyahAudioTrack
 import com.example.domain.ruqyah.RuqyahCatalogState
 import com.example.domain.ruqyah.RuqyahReadItem
 import com.example.notifications.RuqyahPlaybackService
 import com.example.notifications.RuqyahPlaybackStatus
-import com.example.ui.theme.AmiriFontFamily
-import com.example.ui.theme.NoorGold
-import com.example.ui.theme.NoorGoldLight
-import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.AmiriQuranFontFamily
+import com.example.ui.theme.hoda.HodaTheme
 
+/**
+ * Unified Hoda Ruqyah screen containing strictly authentic, fixed Quran & Sunnah texts
+ * grouped into three clear headings:
+ * - آيات الرقية
+ * - رقية النبي صلى الله عليه وسلم
+ * - أدعية الشفاء
+ * Styled exclusively with [HodaTheme] tokens and pure Arabic RTL.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RuqyahScreen(
@@ -96,6 +105,7 @@ fun RuqyahScreen(
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
+    val spacing = HodaTheme.spacing
     val liveStatus by RuqyahPlaybackService.status.collectAsState()
     val playbackStatus = overridePlaybackStatus ?: liveStatus
 
@@ -107,110 +117,146 @@ fun RuqyahScreen(
     val resolvedReciter = audioCatalog.reciters.firstOrNull { it.id == selectedReciterId }
         ?: audioCatalog.reciters.firstOrNull()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.ruqyah_title),
-                        fontWeight = FontWeight.Bold,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.testTag("ruqyah_back_button"),
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back_button),
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
+                    ),
+                    title = {
+                        Text(
+                            text = stringResource(R.string.ruqyah_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
                         )
-                    }
-                },
-            )
-        },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .widthIn(max = 680.dp)
-                .alignTopCenterPadding()
-                .testTag("ruqyah_screen"),
-        ) {
-            SingleChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
-            ) {
-                SegmentedButton(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    modifier = Modifier.testTag("ruqyah_tab_read"),
-                    icon = { Icon(Icons.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                ) {
-                    Text(stringResource(R.string.ruqyah_tab_read), maxLines = 1)
-                }
-                SegmentedButton(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    modifier = Modifier.testTag("ruqyah_tab_audio"),
-                    icon = { Icon(Icons.Filled.Headphones, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                ) {
-                    Text(stringResource(R.string.ruqyah_tab_audio), maxLines = 1)
-                }
-            }
-
-            if (selectedTab == 0) {
-                RuqyahReadSection(
-                    items = readItems,
-                    isLoading = isReadLoading,
-                    fontSizeSp = fontSizeSp,
-                    repeatProgress = repeatProgress,
-                    onChangeFontSizeSp = onChangeFontSizeSp,
-                    onIncrementItem = { item ->
-                        val current = repeatProgress[item.id] ?: 0
-                        repeatProgress[item.id] = current + 1
                     },
-                    onResetItem = { item ->
-                        repeatProgress[item.id] = 0
-                    },
-                )
-            } else {
-                RuqyahAudioSection(
-                    catalog = audioCatalog,
-                    selectedReciterId = resolvedReciter?.id,
-                    repeatEnabled = repeatEnabled,
-                    playbackStatus = playbackStatus,
-                    onSelectReciter = { selectedReciterId = it },
-                    onToggleRepeat = { enabled ->
-                        repeatEnabled = enabled
-                        if (playbackStatus.isPlaying || playbackStatus.isPaused) {
-                            RuqyahPlaybackService.setRepeat(context, enabled)
+                    navigationIcon = {
+                        IconButton(
+                            onClick = onBack,
+                            modifier = Modifier.testTag("ruqyah_back_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.back_button),
+                            )
                         }
                     },
-                    onPlayTrack = { track ->
-                        RuqyahPlaybackService.playTrack(
-                            context = context,
-                            trackId = track.id,
-                            reciterId = track.reciterId,
-                            titleAr = track.titleAr,
-                            reciterNameAr = track.reciterNameAr,
-                            assetPath = track.assetPath,
-                            repeatEnabled = repeatEnabled,
-                        )
-                    },
-                    onTogglePause = { RuqyahPlaybackService.togglePause(context) },
-                    onStop = { RuqyahPlaybackService.stop(context) },
                 )
+            },
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .widthIn(max = spacing.xxl * 28)
+                        .testTag("ruqyah_screen"),
+                ) {
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = spacing.xl, vertical = spacing.sm),
+                    ) {
+                        SegmentedButton(
+                            selected = selectedTab == 0,
+                            onClick = { selectedTab = 0 },
+                            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                            colors = SegmentedButtonDefaults.colors(
+                                activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                inactiveContainerColor = MaterialTheme.colorScheme.surface,
+                                inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                            modifier = Modifier.testTag("ruqyah_tab_read"),
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Filled.MenuBook,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(spacing.lg),
+                                )
+                            },
+                        ) {
+                            Text(stringResource(R.string.ruqyah_tab_read), maxLines = 1)
+                        }
+                        SegmentedButton(
+                            selected = selectedTab == 1,
+                            onClick = { selectedTab = 1 },
+                            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                            colors = SegmentedButtonDefaults.colors(
+                                activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                inactiveContainerColor = MaterialTheme.colorScheme.surface,
+                                inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
+                            modifier = Modifier.testTag("ruqyah_tab_audio"),
+                            icon = {
+                                Icon(
+                                    imageVector = Icons.Filled.Headphones,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(spacing.lg),
+                                )
+                            },
+                        ) {
+                            Text(stringResource(R.string.ruqyah_tab_audio), maxLines = 1)
+                        }
+                    }
+
+                    if (selectedTab == 0) {
+                        RuqyahReadSection(
+                            items = readItems,
+                            isLoading = isReadLoading,
+                            fontSizeSp = fontSizeSp,
+                            repeatProgress = repeatProgress,
+                            onChangeFontSizeSp = onChangeFontSizeSp,
+                            onIncrementItem = { item ->
+                                val current = repeatProgress[item.id] ?: 0
+                                repeatProgress[item.id] = current + 1
+                            },
+                            onResetItem = { item ->
+                                repeatProgress[item.id] = 0
+                            },
+                        )
+                    } else {
+                        RuqyahAudioSection(
+                            catalog = audioCatalog,
+                            selectedReciterId = resolvedReciter?.id,
+                            repeatEnabled = repeatEnabled,
+                            playbackStatus = playbackStatus,
+                            onSelectReciter = { selectedReciterId = it },
+                            onToggleRepeat = { enabled ->
+                                repeatEnabled = enabled
+                                if (playbackStatus.isPlaying || playbackStatus.isPaused) {
+                                    RuqyahPlaybackService.setRepeat(context, enabled)
+                                }
+                            },
+                            onPlayTrack = { track ->
+                                RuqyahPlaybackService.playTrack(
+                                    context = context,
+                                    trackId = track.id,
+                                    reciterId = track.reciterId,
+                                    titleAr = track.titleAr,
+                                    reciterNameAr = track.reciterNameAr,
+                                    assetPath = track.assetPath,
+                                    repeatEnabled = repeatEnabled,
+                                )
+                            },
+                            onTogglePause = { RuqyahPlaybackService.togglePause(context) },
+                            onStop = { RuqyahPlaybackService.stop(context) },
+                        )
+                    }
+                }
             }
         }
     }
 }
-
-private fun Modifier.alignTopCenterPadding(): Modifier = this
 
 @Composable
 private fun RuqyahReadSection(
@@ -222,24 +268,49 @@ private fun RuqyahReadSection(
     onIncrementItem: (RuqyahReadItem) -> Unit,
     onResetItem: (RuqyahReadItem) -> Unit,
 ) {
+    val spacing = HodaTheme.spacing
+    val colors = HodaTheme.colors
+
+    // Group authentic fixed texts strictly into the 3 required clear headings in canonical order.
+    val groupedSections = remember(items) {
+        val canonicalOrder = listOf(
+            RuqyahRepository.SECTION_VERSES,
+            RuqyahRepository.SECTION_PROPHETIC,
+            RuqyahRepository.SECTION_HEALING,
+        )
+        val byCategory = items.groupBy { it.categoryAr }
+        buildList {
+            canonicalOrder.forEach { sectionTitle ->
+                val sectionItems = byCategory[sectionTitle].orEmpty()
+                if (sectionItems.isNotEmpty()) add(sectionTitle to sectionItems)
+            }
+            byCategory.forEach { (category, sectionItems) ->
+                if (category !in canonicalOrder && sectionItems.isNotEmpty()) {
+                    add(category to sectionItems)
+                }
+            }
+        }
+    }
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .testTag("ruqyah_read_list"),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        contentPadding = PaddingValues(horizontal = spacing.xl, vertical = spacing.md),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = HodaTheme.shapes.chip,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+                border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .padding(horizontal = spacing.lg, vertical = spacing.sm),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -247,28 +318,38 @@ private fun RuqyahReadSection(
                         text = stringResource(R.string.ruqyah_font_size_label),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                     ) {
                         IconButton(
                             onClick = { onChangeFontSizeSp((fontSizeSp - 2).coerceAtLeast(16)) },
                             modifier = Modifier.testTag("ruqyah_font_decrease"),
                         ) {
-                            Icon(Icons.Filled.Remove, contentDescription = "تصغير الخط")
+                            Icon(
+                                imageVector = Icons.Filled.Remove,
+                                contentDescription = stringResource(R.string.ruqyah_font_decrease_cd),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
                         }
                         Text(
                             text = "$fontSizeSp",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.testTag("ruqyah_font_size_value"),
                         )
                         IconButton(
                             onClick = { onChangeFontSizeSp((fontSizeSp + 2).coerceAtMost(36)) },
                             modifier = Modifier.testTag("ruqyah_font_increase"),
                         ) {
-                            Icon(Icons.Filled.Add, contentDescription = "تكبير الخط")
+                            Icon(
+                                imageVector = Icons.Filled.Add,
+                                contentDescription = stringResource(R.string.ruqyah_font_increase_cd),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
                         }
                     }
                 }
@@ -280,110 +361,186 @@ private fun RuqyahReadSection(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(32.dp),
+                        .padding(spacing.xxl),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator(color = NoorGold)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
         } else {
-            items(items, key = { it.id }) { item ->
-                val count = repeatProgress[item.id] ?: 0
-                val completed = count >= item.defaultRepeats
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("ruqyah_read_card_${item.id}"),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(
-                        width = if (completed) 1.5.dp else 1.dp,
-                        color = if (completed) NoorGold else MaterialTheme.colorScheme.outlineVariant,
-                    ),
-                ) {
-                    Column(
+            groupedSections.forEach { (sectionTitle, sectionItems) ->
+                item(key = "section_$sectionTitle") {
+                    RuqyahSectionHeader(
+                        title = sectionTitle,
+                        testTag = when (sectionTitle) {
+                            RuqyahRepository.SECTION_VERSES -> "ruqyah_section_verses"
+                            RuqyahRepository.SECTION_PROPHETIC -> "ruqyah_section_prophetic"
+                            RuqyahRepository.SECTION_HEALING -> "ruqyah_section_healing"
+                            else -> "ruqyah_section_$sectionTitle"
+                        },
+                    )
+                }
+                items(sectionItems, key = { it.id }) { item ->
+                    val count = repeatProgress[item.id] ?: 0
+                    val completed = count >= item.defaultRepeats
+                    Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                            .testTag("ruqyah_read_card_${item.id}"),
+                        shape = HodaTheme.shapes.card,
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (completed) {
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            },
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+                        border = BorderStroke(
+                            width = spacing.hairline,
+                            color = if (completed) {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            },
+                        ),
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(spacing.lg),
+                            verticalArrangement = Arrangement.spacedBy(spacing.md),
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = item.titleAr,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Text(
-                                    text = "${item.categoryAr} • ${item.sourceAr}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (completed) NoorGold.copy(alpha = 0.22f) else NoorNavySurface,
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(
-                                    text = "$count / ${item.defaultRepeats}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = if (completed) MaterialTheme.colorScheme.onSurface else NoorGoldLight,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = item.titleAr,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Text(
+                                        text = item.sourceAr,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Surface(
+                                    shape = HodaTheme.shapes.chip,
+                                    color = if (completed) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                    },
+                                ) {
+                                    Text(
+                                        text = "$count / ${item.defaultRepeats}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (completed) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                        modifier = Modifier.padding(
+                                            horizontal = spacing.md,
+                                            vertical = spacing.xs,
+                                        ),
+                                    )
+                                }
                             }
-                        }
 
-                        Text(
-                            text = item.textAr,
-                            fontFamily = AmiriFontFamily,
-                            fontSize = fontSizeSp.sp,
-                            lineHeight = (fontSizeSp * 1.75f).sp,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Right,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                            HorizontalDivider(
+                                thickness = spacing.hairline,
+                                color = colors.MutedGold.copy(alpha = 0.35f),
+                            )
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Button(
-                                onClick = { onIncrementItem(item) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
-                                    .testTag("ruqyah_repeat_btn_${item.id}"),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = NoorNavySurface,
-                                    contentColor = NoorGoldLight,
-                                ),
+                            Text(
+                                text = item.textAr,
+                                fontFamily = AmiriQuranFontFamily,
+                                fontSize = fontSizeSp.sp,
+                                lineHeight = (fontSizeSp * 1.8f).sp,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Right,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(Icons.Filled.Add, contentDescription = null, tint = NoorGold, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.size(6.dp))
-                                Text(stringResource(R.string.ruqyah_count_tap))
-                            }
-                            OutlinedButton(
-                                onClick = { onResetItem(item) },
-                                modifier = Modifier
-                                    .height(48.dp)
-                                    .testTag("ruqyah_reset_btn_${item.id}"),
-                                shape = RoundedCornerShape(12.dp),
-                            ) {
-                                Icon(Icons.Filled.Refresh, contentDescription = "تصفير", modifier = Modifier.size(18.dp))
+                                Button(
+                                    onClick = { onIncrementItem(item) },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(spacing.minTouchTarget)
+                                        .testTag("ruqyah_repeat_btn_${item.id}"),
+                                    shape = HodaTheme.shapes.capsule,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                    ),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Add,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(spacing.lg),
+                                    )
+                                    Spacer(modifier = Modifier.size(spacing.xs))
+                                    Text(stringResource(R.string.ruqyah_count_tap))
+                                }
+                                OutlinedButton(
+                                    onClick = { onResetItem(item) },
+                                    modifier = Modifier
+                                        .height(spacing.minTouchTarget)
+                                        .testTag("ruqyah_reset_btn_${item.id}"),
+                                    shape = HodaTheme.shapes.capsule,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Refresh,
+                                        contentDescription = stringResource(R.string.ruqyah_reset_cd),
+                                        tint = colors.MutedGold,
+                                        modifier = Modifier.size(spacing.lg),
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RuqyahSectionHeader(
+    title: String,
+    testTag: String,
+) {
+    val spacing = HodaTheme.spacing
+    val colors = HodaTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = spacing.sm)
+            .testTag(testTag),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        HorizontalDivider(
+            thickness = spacing.hairline,
+            color = colors.MutedGold.copy(alpha = 0.6f),
+        )
     }
 }
 
@@ -395,26 +552,29 @@ private fun RuqyahAudioSection(
     playbackStatus: RuqyahPlaybackStatus,
     onSelectReciter: (String) -> Unit,
     onToggleRepeat: (Boolean) -> Unit,
-    onPlayTrack: (com.example.domain.ruqyah.RuqyahAudioTrack) -> Unit,
+    onPlayTrack: (RuqyahAudioTrack) -> Unit,
     onTogglePause: () -> Unit,
     onStop: () -> Unit,
 ) {
+    val spacing = HodaTheme.spacing
+    val colors = HodaTheme.colors
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
             .testTag("ruqyah_audio_list"),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        contentPadding = PaddingValues(horizontal = spacing.xl, vertical = spacing.md),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
         if (catalog.isLoading) {
             item {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(32.dp),
+                        .padding(spacing.xxl),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator(color = NoorGold)
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
             return@LazyColumn
@@ -426,22 +586,23 @@ private fun RuqyahAudioSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("ruqyah_audio_empty_card"),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = HodaTheme.shapes.card,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.55f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+                    border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(24.dp),
+                            .padding(spacing.xxl),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Headphones,
                             contentDescription = null,
-                            tint = NoorGold,
-                            modifier = Modifier.size(40.dp),
+                            tint = colors.MutedGold,
+                            modifier = Modifier.size(spacing.xxl + spacing.lg),
                         )
                         Text(
                             text = catalog.missingFilesMessageAr ?: stringResource(R.string.ruqyah_audio_missing),
@@ -460,18 +621,20 @@ private fun RuqyahAudioSection(
                 text = stringResource(R.string.ruqyah_select_reciter),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground,
             )
-            Spacer(modifier = Modifier.height(8.dp))
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Spacer(modifier = Modifier.height(spacing.sm))
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
                 items(catalog.reciters, key = { it.id }) { reciter ->
                     FilterChip(
                         selected = reciter.id == selectedReciterId,
                         onClick = { onSelectReciter(reciter.id) },
                         label = { Text(reciter.nameAr, fontWeight = FontWeight.Bold) },
+                        shape = HodaTheme.shapes.chip,
                         modifier = Modifier.testTag("ruqyah_reciter_chip_${reciter.id}"),
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = NoorNavySurface,
-                            selectedLabelColor = NoorGoldLight,
+                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         ),
                     )
                 }
@@ -481,26 +644,32 @@ private fun RuqyahAudioSection(
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                shape = HodaTheme.shapes.chip,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+                border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                        .padding(horizontal = spacing.lg, vertical = spacing.sm),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
-                        Icon(Icons.Filled.Repeat, contentDescription = null, tint = NoorGold)
+                        Icon(
+                            imageVector = Icons.Filled.Repeat,
+                            contentDescription = null,
+                            tint = colors.MutedGold,
+                        )
                         Text(
                             text = stringResource(R.string.ruqyah_repeat_audio_label),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     Switch(
@@ -528,44 +697,63 @@ private fun RuqyahAudioSection(
                         }
                     }
                     .testTag("ruqyah_track_card_${track.id}"),
-                shape = RoundedCornerShape(18.dp),
+                shape = HodaTheme.shapes.card,
                 colors = CardDefaults.cardColors(
-                    containerColor = if (isThisActive) NoorNavySurface else MaterialTheme.colorScheme.surface,
+                    containerColor = if (isThisActive) {
+                        colors.PrimaryEmerald
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
                 ),
+                elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
                 border = BorderStroke(
-                    width = 1.dp,
-                    color = if (isThisActive) NoorGold else MaterialTheme.colorScheme.outlineVariant,
+                    width = spacing.hairline,
+                    color = if (isThisActive) {
+                        colors.PrimaryEmerald
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant
+                    },
                 ),
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        .padding(spacing.lg),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(if (isThisActive) NoorGold else NoorNavySurface),
+                            .size(spacing.minTouchTarget)
+                            .clip(HodaTheme.shapes.circle)
+                            .background(
+                                if (isThisActive) colors.MutedGold else MaterialTheme.colorScheme.primaryContainer,
+                            ),
                         contentAlignment = Alignment.Center,
                     ) {
                         when {
                             isThisActive && playbackStatus.isLoading -> {
                                 CircularProgressIndicator(
-                                    modifier = Modifier.size(22.dp),
-                                    color = NoorNavySurface,
-                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(spacing.xl),
+                                    color = colors.PrimaryEmerald,
+                                    strokeWidth = spacing.hairline + spacing.hairline,
                                 )
                             }
 
                             isThisActive && playbackStatus.isPlaying -> {
-                                Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = NoorNavySurface)
+                                Icon(
+                                    imageVector = Icons.Filled.GraphicEq,
+                                    contentDescription = null,
+                                    tint = colors.PrimaryEmerald,
+                                )
                             }
 
                             else -> {
-                                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = NoorGold)
+                                Icon(
+                                    imageVector = Icons.Filled.PlayArrow,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
                             }
                         }
                     }
@@ -574,12 +762,12 @@ private fun RuqyahAudioSection(
                             text = track.titleAr,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (isThisActive) NoorGoldLight else MaterialTheme.colorScheme.onSurface,
+                            color = if (isThisActive) colors.OnEmerald else MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
                             text = track.reciterNameAr,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (isThisActive) Color.White.copy(alpha = 0.78f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (isThisActive) colors.OnEmeraldMuted else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -592,32 +780,32 @@ private fun RuqyahAudioSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("ruqyah_now_playing_card"),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF013B2C)),
-                    border = BorderStroke(1.dp, NoorGold),
+                    shape = HodaTheme.shapes.card,
+                    colors = CardDefaults.cardColors(containerColor = colors.PrimaryEmerald),
+                    elevation = CardDefaults.cardElevation(defaultElevation = spacing.heroElevation),
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
+                            .padding(spacing.lg),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = playbackStatus.activeTitleAr.ifBlank { "الرقية الشرعية" },
+                                text = playbackStatus.activeTitleAr.ifBlank { stringResource(R.string.ruqyah_title) },
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = NoorGoldLight,
+                                color = colors.MutedGoldSoft,
                             )
                             Text(
                                 text = if (playbackStatus.isPlaying) {
-                                    "يعمل الآن في الخلفية — ${playbackStatus.activeReciterNameAr}"
+                                    stringResource(R.string.ruqyah_now_playing_status, playbackStatus.activeReciterNameAr)
                                 } else {
-                                    "متوقف مؤقتًا — ${playbackStatus.activeReciterNameAr}"
+                                    stringResource(R.string.ruqyah_paused_status, playbackStatus.activeReciterNameAr)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.85f),
+                                color = colors.OnEmeraldMuted,
                             )
                         }
                         Row {
@@ -627,8 +815,10 @@ private fun RuqyahAudioSection(
                             ) {
                                 Icon(
                                     imageVector = if (playbackStatus.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                                    contentDescription = if (playbackStatus.isPlaying) "إيقاف مؤقت" else "تشغيل",
-                                    tint = NoorGoldLight,
+                                    contentDescription = stringResource(
+                                        if (playbackStatus.isPlaying) R.string.ruqyah_pause_cd else R.string.ruqyah_play_cd,
+                                    ),
+                                    tint = colors.MutedGoldSoft,
                                 )
                             }
                             IconButton(
@@ -637,8 +827,8 @@ private fun RuqyahAudioSection(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Stop,
-                                    contentDescription = "إيقاف",
-                                    tint = NoorGold,
+                                    contentDescription = stringResource(R.string.ruqyah_stop_cd),
+                                    tint = colors.MutedGold,
                                 )
                             }
                         }

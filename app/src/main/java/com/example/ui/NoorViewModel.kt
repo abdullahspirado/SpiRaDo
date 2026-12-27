@@ -14,7 +14,6 @@ import com.example.data.adhan.CustomAdhanStorage
 import com.example.data.local.entities.Athkar
 import com.example.data.local.entities.AthkarProgressEntity
 import com.example.data.local.entities.DailyWird
-import com.example.data.local.entities.HudaDailyStepEntity
 import com.example.data.local.entities.PrayerAlertConfigEntity
 import com.example.data.local.entities.PrayerTime
 import com.example.data.local.entities.QuranBookmarkEntity
@@ -26,7 +25,6 @@ import com.example.data.location.LocationProvider
 import com.example.data.location.LocationResult
 import com.example.data.preferences.UserPreferencesRepository
 import com.example.data.repository.HisnAlMuslimRepository
-import com.example.data.repository.HudaStepsRepository
 import com.example.data.repository.NoorLocalRepository
 import com.example.data.repository.PrayerRepository
 import com.example.data.repository.QuranRepository
@@ -35,8 +33,6 @@ import com.example.domain.adhkar.DailyMorningEveningWirdSummary
 import com.example.domain.adhkar.HisnAlMuslimDocument
 import com.example.domain.adhkar.HisnAlMuslimParser
 import com.example.domain.adhkar.HisnDhikr
-import com.example.domain.huda.HudaCommitmentLevel
-import com.example.domain.huda.HudaProgressSummary
 import com.example.domain.model.AppThemeMode
 import com.example.domain.model.AsrMadhab
 import com.example.domain.model.CalculationMethod
@@ -121,10 +117,6 @@ sealed interface NoorUiState {
         val quranSearchIndex: QuranSearchIndex? = null,
         val quranBookmarks: List<QuranBookmarkEntity>,
         val quranActionFeedback: String?,
-        val hudaTodaySteps: List<HudaDailyStepEntity>,
-        val hudaHistorySteps: List<HudaDailyStepEntity>,
-        val hudaProgressSummary: HudaProgressSummary,
-        val hudaFeedback: String?,
         val todayReflection: SelfReflectionEntity?,
         val allReflections: List<SelfReflectionEntity>,
         val weeklyReflectionSummary: WeeklyReflectionSummary,
@@ -145,7 +137,6 @@ class NoorViewModel(
     private val localRepository: NoorLocalRepository,
     private val quranRepository: QuranRepository,
     private val hisnAlMuslimRepository: HisnAlMuslimRepository,
-    private val hudaStepsRepository: HudaStepsRepository,
     private val selfReflectionRepository: SelfReflectionRepository,
     private val locationProvider: LocationProvider,
     private val prayerAlertScheduler: PrayerAlertScheduler? = null,
@@ -155,6 +146,7 @@ class NoorViewModel(
     private val salawatAudioPlayer: SalawatAudioPlayer? = null,
     private val salawatReminderScheduler: SalawatReminderScheduler? = null,
     private val nextPrayerSyncHandler: ((Boolean, UserPreferences, PrayerTime?, PrayerTime?) -> Unit)? = null,
+    private val goodDeedsReminderScheduler: com.example.notifications.GoodDeedsReminderScheduler? = null,
 ) : ViewModel() {
 
     private val _dateRefreshTick = MutableStateFlow(0L)
@@ -165,14 +157,12 @@ class NoorViewModel(
     private val _quranSearchIndex = MutableStateFlow<QuranSearchIndex?>(null)
     private val _hisnDocument = MutableStateFlow<HisnAlMuslimDocument?>(null)
     private val _hisnLoadError = MutableStateFlow<String?>(null)
-    private val _hudaFeedback = MutableStateFlow<String?>(null)
     private val _reflectionFeedback = MutableStateFlow<String?>(null)
     private val _adhanFeedback = MutableStateFlow<String?>(null)
     private val _salawatFeedback = MutableStateFlow<String?>(null)
     private val _lastAddedTasbeehId = MutableStateFlow<Long?>(null)
     private val _isRecalculatingPrayerTimes = MutableStateFlow(false)
 
-    private var hudaFeedbackJob: Job? = null
     private var reflectionFeedbackJob: Job? = null
     private var locationFeedbackJob: Job? = null
     private var adhanFeedbackJob: Job? = null
@@ -322,22 +312,6 @@ class NoorViewModel(
             }
         }
 
-        // Automatically prepare today's balanced Huda steps whenever date or commitment level changes
-        viewModelScope.launch {
-            combine(
-                activeTodayDateFlow,
-                preferencesRepository.preferencesFlow.map { it.hudaCommitmentLevel }.distinctUntilChanged(),
-            ) { todayDate, commitmentLevel ->
-                todayDate to commitmentLevel
-            }.distinctUntilChanged()
-                .collectLatest { (todayDate, commitmentLevel) ->
-                    hudaStepsRepository.ensureDailySteps(
-                        date = todayDate,
-                        level = commitmentLevel,
-                    )
-                }
-        }
-
         // Automatically sync the ongoing silent "الصلاة الجاية" notification service
         if (nextPrayerSyncHandler != null) {
             viewModelScope.launch {
@@ -361,6 +335,33 @@ class NoorViewModel(
                         prefs,
                         today,
                         tomorrow,
+                    )
+                }
+            }
+        }
+
+        // Automatically sync the daily post-Isha good deeds reminder
+        if (goodDeedsReminderScheduler != null) {
+            viewModelScope.launch {
+                combine(
+                    preferencesRepository.preferencesFlow.distinctUntilChangedBy { prefs ->
+                        listOf(
+                            prefs.goodDeedsReminderEnabled,
+                            prefs.timeZoneId,
+                            prefs.cityId,
+                            prefs.calculationMethod,
+                            prefs.asrMadhab,
+                            prefs.adjustments,
+                        )
+                    },
+                    activeTodayTomorrowFlow,
+                ) { prefs, (today, tomorrow) ->
+                    Triple(prefs, today, tomorrow)
+                }.collectLatest { (prefs, today, tomorrow) ->
+                    goodDeedsReminderScheduler.syncSchedule(
+                        preferences = prefs,
+                        todayPrayerTime = today,
+                        tomorrowPrayerTime = tomorrow,
                     )
                 }
             }
@@ -583,23 +584,6 @@ class NoorViewModel(
         )
     }
 
-    private val hudaGrowthStateFlow = activeTodayDateFlow.flatMapLatest { today ->
-        val todayIso = today.toIsoString()
-        combine(
-            hudaStepsRepository.observeStepsForDate(todayIso),
-            hudaStepsRepository.observeHistoryUpTo(todayIso),
-            hudaStepsRepository.observeProgressSummary(today),
-            _hudaFeedback,
-        ) { todaySteps, historySteps, summary, feedback ->
-            HudaState(
-                todaySteps = todaySteps,
-                historySteps = historySteps,
-                progressSummary = summary,
-                feedback = feedback,
-            )
-        }
-    }
-
     private val reflectionStateFlow = activeTodayDateFlow.flatMapLatest { today ->
         val todayIso = today.toIsoString()
         combine(
@@ -618,11 +602,10 @@ class NoorViewModel(
     }
 
     private val growthAndWorshipFlow = combine(
-        hudaGrowthStateFlow,
         reflectionStateFlow,
         todayAthkarAndWirdFlow,
-    ) { huda, reflection, athkarWird ->
-        Triple(huda, reflection, athkarWird)
+    ) { reflection, athkarWird ->
+        reflection to athkarWird
     }
 
     private val adhanAudioUiFlow = combine(
@@ -650,7 +633,7 @@ class NoorViewModel(
             Triple(quran, growth, adhanAudio)
         },
     ) { base, todayTomorrow, (locationState, isRecalculating), tasbeeh, (quran, growth, adhanAudio) ->
-        val (huda, reflection, athkarWird) = growth
+        val (reflection, athkarWird) = growth
         NoorUiState.Ready(
             preferences = base.preferences,
             todayDateIso = base.todayDateIso,
@@ -677,10 +660,6 @@ class NoorViewModel(
             quranSearchIndex = quran.searchIndex,
             quranBookmarks = quran.bookmarks,
             quranActionFeedback = quran.actionFeedback,
-            hudaTodaySteps = huda.todaySteps,
-            hudaHistorySteps = huda.historySteps,
-            hudaProgressSummary = huda.progressSummary,
-            hudaFeedback = huda.feedback,
             todayReflection = reflection.todayReflection,
             allReflections = reflection.allReflections,
             weeklyReflectionSummary = reflection.weeklySummary,
@@ -740,28 +719,12 @@ class NoorViewModel(
         val actionFeedback: String?,
     )
 
-    private data class HudaState(
-        val todaySteps: List<HudaDailyStepEntity>,
-        val historySteps: List<HudaDailyStepEntity>,
-        val progressSummary: HudaProgressSummary,
-        val feedback: String?,
-    )
-
     private data class ReflectionState(
         val todayReflection: SelfReflectionEntity?,
         val allReflections: List<SelfReflectionEntity>,
         val weeklySummary: WeeklyReflectionSummary,
         val feedback: String?,
     )
-
-    private fun postHudaFeedback(message: String) {
-        hudaFeedbackJob?.cancel()
-        _hudaFeedback.value = message
-        hudaFeedbackJob = viewModelScope.launch {
-            delay(3_500L)
-            _hudaFeedback.value = null
-        }
-    }
 
     private fun postReflectionFeedback(message: String) {
         reflectionFeedbackJob?.cancel()
@@ -796,11 +759,6 @@ class NoorViewModel(
     fun clearLocationFeedback() {
         locationFeedbackJob?.cancel()
         _locationSyncState.value = LocationSyncState.Idle
-    }
-
-    fun clearHudaFeedback() {
-        hudaFeedbackJob?.cancel()
-        _hudaFeedback.value = null
     }
 
     fun clearReflectionFeedback() {
@@ -1168,54 +1126,6 @@ class NoorViewModel(
         }
     }
 
-    // --- Feature 1: خطوة هُدى (Huda Steps) ---
-    fun setHudaCommitmentLevel(level: HudaCommitmentLevel) {
-        viewModelScope.launch {
-            preferencesRepository.setHudaCommitmentLevel(level)
-            postHudaFeedback("تم تحديث مستوى الالتزام إلى «${level.labelAr}» (${level.dailyCount} يوميًا).")
-        }
-    }
-
-    fun toggleHudaStepCompleted(stepRowId: Long) {
-        viewModelScope.launch {
-            hudaStepsRepository.toggleStepCompleted(stepRowId)
-        }
-    }
-
-    fun swapHudaStep(stepRowId: Long) {
-        viewModelScope.launch {
-            val tzId = preferencesRepository.preferencesFlow.first().timeZoneId
-            val today = CalendarDate.todayIn(tzId)
-            val replaced = hudaStepsRepository.swapStep(stepRowId, today)
-            if (replaced != null) {
-                postHudaFeedback("تم استبدال الخطوة باقتراح آخر مناسب مع الحفاظ على إنجازاتك.")
-            }
-        }
-    }
-
-    fun postponeHudaStep(stepRowId: Long) {
-        viewModelScope.launch {
-            val tzId = preferencesRepository.preferencesFlow.first().timeZoneId
-            val today = CalendarDate.todayIn(tzId)
-            hudaStepsRepository.postponeStepToTomorrow(stepRowId, today)
-            postHudaFeedback("تم تأجيل الخطوة بلطف إلى يوم غد دون أي ضغط.")
-        }
-    }
-
-    fun skipHudaStep(stepRowId: Long) {
-        viewModelScope.launch {
-            hudaStepsRepository.skipStepQuietly(stepRowId)
-            postHudaFeedback("تم تجاوز الخطوة بهدوء ويمكنك استعادتها متى شئت.")
-        }
-    }
-
-    fun restoreHudaStep(stepRowId: Long) {
-        viewModelScope.launch {
-            hudaStepsRepository.restoreStepToPending(stepRowId)
-            postHudaFeedback("تمت استعادة الخطوة إلى قائمة اليوم.")
-        }
-    }
-
     // --- Feature 2: وقفة مع النفس (Self-Reflection) ---
     fun setShowWeeklyReflectionSummary(show: Boolean) {
         viewModelScope.launch {
@@ -1475,6 +1385,12 @@ class NoorViewModel(
         }
     }
 
+    fun setGoodDeedsReminderEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setGoodDeedsReminderEnabled(enabled)
+        }
+    }
+
     private fun millisUntilNextMidnight(timeZoneId: String): Long {
         val tz = CalendarDate.resolveSafeTimeZone(timeZoneId)
         val now = Calendar.getInstance(tz)
@@ -1563,7 +1479,6 @@ class NoorViewModel(
             localRepository: NoorLocalRepository,
             quranRepository: QuranRepository,
             hisnAlMuslimRepository: HisnAlMuslimRepository,
-            hudaStepsRepository: HudaStepsRepository,
             selfReflectionRepository: SelfReflectionRepository,
             locationProvider: LocationProvider,
             prayerAlertScheduler: PrayerAlertScheduler? = null,
@@ -1573,6 +1488,7 @@ class NoorViewModel(
             salawatAudioPlayer: SalawatAudioPlayer? = null,
             salawatReminderScheduler: SalawatReminderScheduler? = null,
             nextPrayerSyncHandler: ((Boolean, UserPreferences, PrayerTime?, PrayerTime?) -> Unit)? = null,
+            goodDeedsReminderScheduler: com.example.notifications.GoodDeedsReminderScheduler? = null,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -1582,7 +1498,6 @@ class NoorViewModel(
                     localRepository = localRepository,
                     quranRepository = quranRepository,
                     hisnAlMuslimRepository = hisnAlMuslimRepository,
-                    hudaStepsRepository = hudaStepsRepository,
                     selfReflectionRepository = selfReflectionRepository,
                     locationProvider = locationProvider,
                     prayerAlertScheduler = prayerAlertScheduler,
@@ -1592,6 +1507,7 @@ class NoorViewModel(
                     salawatAudioPlayer = salawatAudioPlayer,
                     salawatReminderScheduler = salawatReminderScheduler,
                     nextPrayerSyncHandler = nextPrayerSyncHandler,
+                    goodDeedsReminderScheduler = goodDeedsReminderScheduler,
                 ) as T
             }
         }

@@ -78,7 +78,7 @@ class PrayerTimeCalculator {
         val lon = request.longitude.coerceIn(-180.0, 180.0)
         val alt = request.altitudeMeters.coerceIn(0.0, 9_000.0)
 
-        val hijri = HijriCalendarConverter.fromGregorian(
+        val hijri = com.example.domain.hijri.UmmAlQuraCalendar.fromGregorian(
             date = request.date,
             offsetDays = request.hijriOffsetDays,
         )

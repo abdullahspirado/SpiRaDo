@@ -71,6 +71,7 @@ fun AdhanReadinessAndTestCard(
     onScheduleTestAdhan: () -> Unit,
     modifier: Modifier = Modifier,
     overrideReadinessStatus: AdhanReadinessStatus? = null,
+    showNextPrayerToggle: Boolean = true,
     nextPrayerNotificationEnabled: Boolean = true,
     onToggleNextPrayerNotification: (Boolean) -> Unit = {},
     onNotificationPermissionGranted: () -> Unit = {},
@@ -359,71 +360,73 @@ fun AdhanReadinessAndTestCard(
                 }
             }
 
-            // Ongoing Next Prayer Countdown Notification Toggle
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = if (nextPrayerNotificationEnabled) {
-                        NoorGold.copy(alpha = 0.55f)
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant
-                    },
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("next_prayer_notif_card"),
-            ) {
-                Row(
+            // Ongoing Next Prayer Countdown Notification Toggle (shown only in Settings -> الإشعارات)
+            if (showNextPrayerToggle) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = if (nextPrayerNotificationEnabled) {
+                            NoorGold.copy(alpha = 0.55f)
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        },
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        .testTag("next_prayer_notif_card"),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Schedule,
-                        contentDescription = null,
-                        tint = if (nextPrayerNotificationEnabled) {
-                            NoorGold
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Text(
-                            text = stringResource(R.string.next_prayer_notif_toggle_title),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
+                        Icon(
+                            imageVector = Icons.Filled.Schedule,
+                            contentDescription = null,
+                            tint = if (nextPrayerNotificationEnabled) {
+                                NoorGold
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            modifier = Modifier.size(20.dp),
                         )
-                        Text(
-                            text = stringResource(R.string.next_prayer_notif_toggle_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.next_prayer_notif_toggle_title),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = stringResource(R.string.next_prayer_notif_toggle_desc),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = nextPrayerNotificationEnabled,
+                            onCheckedChange = { enabled ->
+                                onToggleNextPrayerNotification(enabled)
+                                if (enabled &&
+                                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                    !status.hasNotificationPermission &&
+                                    !status.isNotificationPermanentlyDenied &&
+                                    !notificationExplicitlyDenied
+                                ) {
+                                    AdhanSystemStatusHelper.markNotificationPermissionRequested(context)
+                                    notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                }
+                            },
+                            modifier = Modifier.testTag("next_prayer_notif_switch"),
                         )
                     }
-                    Switch(
-                        checked = nextPrayerNotificationEnabled,
-                        onCheckedChange = { enabled ->
-                            onToggleNextPrayerNotification(enabled)
-                            if (enabled &&
-                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                                !status.hasNotificationPermission &&
-                                !status.isNotificationPermanentlyDenied &&
-                                !notificationExplicitlyDenied
-                            ) {
-                                AdhanSystemStatusHelper.markNotificationPermissionRequested(context)
-                                notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            }
-                        },
-                        modifier = Modifier.testTag("next_prayer_notif_switch"),
-                    )
                 }
             }
 

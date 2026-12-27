@@ -54,7 +54,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -63,6 +65,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -79,9 +85,7 @@ import com.example.domain.adhkar.HisnAlMuslimDocument
 import com.example.domain.adhkar.HisnAlMuslimParser
 import com.example.domain.adhkar.HisnCategory
 import com.example.domain.adhkar.HisnDhikr
-import com.example.ui.theme.NoorGold
-import com.example.ui.theme.NoorGoldLight
-import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -141,7 +145,7 @@ fun HisnAdhkarPane(
                 .testTag("hisn_loading_state"),
             contentAlignment = Alignment.Center,
         ) {
-            CircularProgressIndicator(color = NoorGold)
+            CircularProgressIndicator(color = HodaTheme.colors.MutedGold)
         }
         return
     }
@@ -304,7 +308,7 @@ private fun HisnCategoryBrowser(
                                     Text(
                                         text = cat.nameAr,
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = NoorGold,
+                                        color = HodaTheme.colors.MutedGold,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.weight(1f),
                                     )
@@ -314,7 +318,7 @@ private fun HisnCategoryBrowser(
                                         Icon(
                                             imageVector = Icons.Filled.Favorite,
                                             contentDescription = "إزالة من المفضلة",
-                                            tint = NoorGold,
+                                            tint = HodaTheme.colors.MutedGold,
                                         )
                                     }
                                 }
@@ -333,15 +337,15 @@ private fun HisnCategoryBrowser(
                                         color = if (isDone) {
                                             MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f)
                                         } else {
-                                            NoorGold.copy(alpha = 0.16f)
+                                            HodaTheme.colors.MutedGold.copy(alpha = 0.16f)
                                         },
                                     ) {
                                         Text(
-                                            text = if (isDone) "تم ✓ (0 / ${dhikr.count})" else "المتبقي: $remaining من ${dhikr.count}",
+                                            text = if (isDone) "تم (${dhikr.count} / ${dhikr.count})" else "العداد: $completed / ${dhikr.count}",
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (isDone) MaterialTheme.colorScheme.tertiary else NoorGold,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                            color = if (isDone) HodaTheme.colors.PrimaryEmerald else HodaTheme.colors.MutedGold,
+                                            modifier = Modifier.padding(horizontal = HodaTheme.spacing.md, vertical = HodaTheme.spacing.xs),
                                         )
                                     }
                                     if (completed > 0) {
@@ -467,7 +471,7 @@ private fun HisnCategoryBrowser(
                                     color = if (isAllDone) {
                                         MaterialTheme.colorScheme.tertiary.copy(alpha = 0.18f)
                                     } else {
-                                        NoorGold.copy(alpha = 0.15f)
+                                        HodaTheme.colors.MutedGold.copy(alpha = 0.15f)
                                     },
                                     modifier = Modifier.size(40.dp),
                                 ) {
@@ -484,7 +488,7 @@ private fun HisnCategoryBrowser(
                                                 text = "${category.displayOrder}",
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.Bold,
-                                                color = NoorGold,
+                                                color = HodaTheme.colors.MutedGold,
                                             )
                                         }
                                     }
@@ -549,10 +553,10 @@ private fun MorningEveningQuickCard(
             .clip(RoundedCornerShape(20.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = NoorNavySurface),
+        colors = CardDefaults.cardColors(containerColor = HodaTheme.colors.PrimaryEmerald),
         border = BorderStroke(
             width = 1.dp,
-            color = if (isDone) MaterialTheme.colorScheme.tertiary else NoorGold.copy(alpha = 0.55f),
+            color = if (isDone) MaterialTheme.colorScheme.tertiary else HodaTheme.colors.MutedGold.copy(alpha = 0.55f),
         ),
     ) {
         Column(
@@ -569,14 +573,14 @@ private fun MorningEveningQuickCard(
                 Icon(
                     imageVector = if (isMorning) Icons.Filled.WbSunny else Icons.Filled.NightsStay,
                     contentDescription = null,
-                    tint = NoorGold,
+                    tint = HodaTheme.colors.MutedGold,
                     modifier = Modifier.size(22.dp),
                 )
                 if (isDone) {
                     Icon(
                         imageVector = Icons.Filled.CheckCircle,
                         contentDescription = "مكتمل",
-                        tint = MaterialTheme.colorScheme.tertiary,
+                        tint = HodaTheme.colors.OnEmerald,
                         modifier = Modifier.size(20.dp),
                     )
                 }
@@ -585,14 +589,14 @@ private fun MorningEveningQuickCard(
                 text = category.nameAr,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = NoorGoldLight,
+                color = HodaTheme.colors.OnEmerald,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = "$completed / $total مكتمل اليوم",
                 style = MaterialTheme.typography.labelSmall,
-                color = NoorGoldLight.copy(alpha = 0.85f),
+                color = HodaTheme.colors.OnEmeraldMuted,
             )
             LinearProgressIndicator(
                 progress = { progress },
@@ -600,8 +604,8 @@ private fun MorningEveningQuickCard(
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp)),
-                color = if (isDone) MaterialTheme.colorScheme.tertiary else NoorGold,
-                trackColor = NoorGoldLight.copy(alpha = 0.2f),
+                color = if (isDone) HodaTheme.colors.OnEmerald else HodaTheme.colors.MutedGold,
+                trackColor = HodaTheme.colors.OnEmerald.copy(alpha = 0.22f),
             )
         }
     }
@@ -707,7 +711,7 @@ fun HisnCategoryReader(
                 .padding(horizontal = 16.dp)
                 .height(6.dp)
                 .clip(RoundedCornerShape(3.dp)),
-            color = if (allDone) MaterialTheme.colorScheme.tertiary else NoorGold,
+            color = if (allDone) MaterialTheme.colorScheme.tertiary else HodaTheme.colors.MutedGold,
         )
 
         AnimatedVisibility(visible = allDone) {
@@ -759,28 +763,41 @@ fun HisnCategoryReader(
             pageSpacing = 12.dp,
         ) { pageIndex ->
             val dhikr = category.adhkar[pageIndex]
-            val completedCount = (progressById[dhikr.uniqueId]?.completedCount ?: 0)
-                .coerceIn(0, dhikr.count)
-            val remaining = (dhikr.count - completedCount).coerceAtLeast(0)
-            val isCompleted = remaining == 0
+            val targetCount = dhikr.count.coerceAtLeast(1)
+            val persistedCompleted = (progressById[dhikr.uniqueId]?.completedCount ?: 0)
+                .coerceIn(0, targetCount)
+            var localCompleted by remember(dhikr.uniqueId) {
+                mutableIntStateOf(persistedCompleted)
+            }
+            LaunchedEffect(persistedCompleted) {
+                if (persistedCompleted == 0 || persistedCompleted > localCompleted) {
+                    localCompleted = persistedCompleted
+                }
+            }
+            val effectiveCompleted = localCompleted.coerceIn(0, targetCount)
+            val isCompleted = effectiveCompleted >= targetCount
             val isFavorite = dhikr.uniqueId in favoriteIds
+            val spacing = HodaTheme.spacing
+            val goldAccent = HodaTheme.colors.MutedGold
+            val primaryAccent = if (HodaTheme.isDark) HodaTheme.colors.MutedGold else HodaTheme.colors.PrimaryEmerald
 
-            fun handleCountdownTap() {
-                if (remaining <= 0) return
-                val nextCompleted = (completedCount + 1).coerceAtMost(dhikr.count)
-                val nextRemaining = dhikr.count - nextCompleted
+            fun handleCountTap() {
+                if (localCompleted >= targetCount) return
+                val nextCompleted = (localCompleted + 1).coerceAtMost(targetCount)
+                localCompleted = nextCompleted
+                val completedNow = nextCompleted >= targetCount
                 if (hapticEnabled) {
                     haptic.performHapticFeedback(
-                        if (nextRemaining == 0) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove,
+                        if (completedNow) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove,
                     )
                 }
                 onSaveDhikrProgress(dhikr, nextCompleted)
 
-                // Automatically advance to the next dhikr when countdown reaches 0
-                if (nextRemaining == 0 && pageIndex + 1 < category.adhkar.size) {
+                // Automatically advance to the next dhikr only when counter reaches exact target
+                if (completedNow && pageIndex + 1 < category.adhkar.size) {
                     val nextPage = pageIndex + 1
                     scope.launch {
-                        delay(260L)
+                        delay(420L)
                         if (pagerState.currentPage == pageIndex) {
                             pagerState.animateScrollToPage(nextPage)
                         }
@@ -792,170 +809,226 @@ fun HisnCategoryReader(
                 modifier = Modifier
                     .fillMaxSize()
                     .testTag("hisn_dhikr_page_$pageIndex"),
-                shape = RoundedCornerShape(24.dp),
+                shape = HodaTheme.shapes.card,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 border = BorderStroke(
-                    width = 1.dp,
+                    width = spacing.hairline,
                     color = if (isCompleted) {
-                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f)
+                        primaryAccent.copy(alpha = 0.5f)
                     } else {
-                        MaterialTheme.colorScheme.outlineVariant
+                        goldAccent.copy(alpha = 0.35f)
                     },
                 ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    // Card top metadata row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                Box(modifier = Modifier.fillMaxSize()) {
+                    // Subtle Islamic geometric double-hairline frame with tiny corner diamonds
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(spacing.sm),
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = NoorGold.copy(alpha = 0.14f),
+                        val inset = 2.dp.toPx()
+                        val frameW = (size.width - inset * 2f).coerceAtLeast(0f)
+                        val frameH = (size.height - inset * 2f).coerceAtLeast(0f)
+                        val cornerR = 14.dp.toPx()
+                        drawRoundRect(
+                            color = goldAccent.copy(alpha = 0.2f),
+                            topLeft = Offset(inset, inset),
+                            size = Size(frameW, frameH),
+                            cornerRadius = CornerRadius(cornerR, cornerR),
+                            style = Stroke(width = 1.dp.toPx()),
+                        )
+
+                        // Delicate 4-point corner diamond accents
+                        val d = 4.dp.toPx()
+                        val corners = listOf(
+                            Offset(inset + cornerR * 0.65f, inset + cornerR * 0.65f),
+                            Offset(size.width - inset - cornerR * 0.65f, inset + cornerR * 0.65f),
+                            Offset(inset + cornerR * 0.65f, size.height - inset - cornerR * 0.65f),
+                            Offset(size.width - inset - cornerR * 0.65f, size.height - inset - cornerR * 0.65f),
+                        )
+                        val diamondColor = goldAccent.copy(alpha = 0.32f)
+                        corners.forEach { c ->
+                            val path = Path().apply {
+                                moveTo(c.x, c.y - d)
+                                lineTo(c.x + d, c.y)
+                                lineTo(c.x, c.y + d)
+                                lineTo(c.x - d, c.y)
+                                close()
+                            }
+                            drawPath(path = path, color = diamondColor)
+                        }
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(spacing.xl),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        // Card top metadata row
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Surface(
+                                shape = HodaTheme.shapes.iconBox,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                            ) {
+                                Text(
+                                    text = "الذكر ${pageIndex + 1} من ${category.adhkar.size}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.xs),
+                                )
+                            }
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (effectiveCompleted > 0) {
+                                    IconButton(
+                                        onClick = {
+                                            localCompleted = 0
+                                            onSaveDhikrProgress(dhikr, 0)
+                                        },
+                                        modifier = Modifier.testTag("hisn_dhikr_reset_$pageIndex"),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Refresh,
+                                            contentDescription = "إعادة عداد هذا الذكر",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                                IconButton(
+                                    onClick = { onToggleFavorite(dhikr, !isFavorite) },
+                                    modifier = Modifier.testTag("hisn_dhikr_fav_$pageIndex"),
+                                ) {
+                                    Icon(
+                                        imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                        contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة إلى المفضلة",
+                                        tint = if (isFavorite) goldAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+
+                        // Dhikr text alone centered with generous breathing room
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .padding(horizontal = spacing.sm, vertical = spacing.lg)
+                                .verticalScroll(rememberScrollState()),
+                            contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = "الذكر ${pageIndex + 1} من ${category.adhkar.size}",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = NoorGold,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                text = dhikr.text,
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontSize = 21.sp,
+                                    lineHeight = 36.sp,
+                                ),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("hisn_dhikr_text_$pageIndex"),
                             )
                         }
 
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (completedCount > 0) {
-                                IconButton(
-                                    onClick = { onSaveDhikrProgress(dhikr, 0) },
-                                    modifier = Modifier.testTag("hisn_dhikr_reset_$pageIndex"),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Refresh,
-                                        contentDescription = "إعادة عداد هذا الذكر",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                            IconButton(
-                                onClick = { onToggleFavorite(dhikr, !isFavorite) },
-                                modifier = Modifier.testTag("hisn_dhikr_fav_$pageIndex"),
-                            ) {
-                                Icon(
-                                    imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                                    contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة إلى المفضلة",
-                                    tint = if (isFavorite) NoorGold else MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
+                        // Clear spacing separating the text from the repeat badge and counter
+                        Spacer(modifier = Modifier.height(spacing.xl))
 
-                    // Full verbatim dhikr text — scrollable, untouched, never truncated
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp)
-                            .verticalScroll(rememberScrollState()),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = dhikr.text,
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontSize = 21.sp,
-                                lineHeight = 36.sp,
-                            ),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("hisn_dhikr_text_$pageIndex"),
-                        )
-                    }
-
-                    // Prominent Countdown Tap Circle
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        val ringColor = if (isCompleted) MaterialTheme.colorScheme.tertiary else NoorGold
-                        val trackColor = MaterialTheme.colorScheme.surfaceVariant
-                        val sweepFraction = if (dhikr.count > 0) {
-                            remaining.toFloat() / dhikr.count.toFloat()
-                        } else {
-                            0f
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .size(116.dp)
-                                .clip(CircleShape)
-                                .clickable(enabled = !isCompleted) { handleCountdownTap() }
-                                .testTag("hisn_countdown_button_$pageIndex"),
-                            contentAlignment = Alignment.Center,
+                        // Subtle divider + Repeat count & Count-Up Tap Circle
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(spacing.md),
                         ) {
-                            Canvas(modifier = Modifier.fillMaxSize()) {
-                                val strokePx = 9.dp.toPx()
-                                drawCircle(
-                                    color = trackColor,
-                                    style = Stroke(width = strokePx),
-                                )
-                                drawArc(
-                                    color = ringColor,
-                                    startAngle = -90f,
-                                    sweepAngle = if (isCompleted) 360f else 360f * sweepFraction,
-                                    useCenter = false,
-                                    style = Stroke(width = strokePx, cap = StrokeCap.Round),
+                            Surface(
+                                shape = HodaTheme.shapes.capsule,
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                            ) {
+                                Text(
+                                    text = "عدد التكرار المطلوب: $targetCount",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.xs),
                                 )
                             }
 
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                if (isCompleted) {
-                                    Icon(
-                                        imageVector = Icons.Filled.CheckCircle,
-                                        contentDescription = "مكتمل",
-                                        tint = MaterialTheme.colorScheme.tertiary,
-                                        modifier = Modifier.size(34.dp),
+                            val ringColor = if (isCompleted) primaryAccent else goldAccent
+                            val trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            val sweepFraction = (effectiveCompleted.toFloat() / targetCount.toFloat()).coerceIn(0f, 1f)
+
+                            Box(
+                                modifier = Modifier
+                                    .size(116.dp)
+                                    .clip(HodaTheme.shapes.circle)
+                                    .clickable(enabled = !isCompleted) { handleCountTap() }
+                                    .testTag("hisn_countdown_button_$pageIndex"),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Canvas(modifier = Modifier.fillMaxSize()) {
+                                    val strokePx = 8.dp.toPx()
+                                    drawCircle(
+                                        color = trackColor,
+                                        style = Stroke(width = strokePx),
                                     )
-                                    Text(
-                                        text = "0",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.tertiary,
-                                        modifier = Modifier.testTag("hisn_countdown_value_$pageIndex"),
-                                    )
-                                } else {
-                                    Text(
-                                        text = "$remaining",
-                                        style = MaterialTheme.typography.headlineLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.testTag("hisn_countdown_value_$pageIndex"),
-                                    )
-                                    Text(
-                                        text = "اضغط للعد",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    drawArc(
+                                        color = ringColor,
+                                        startAngle = -90f,
+                                        sweepAngle = if (isCompleted) 360f else 360f * sweepFraction,
+                                        useCenter = false,
+                                        style = Stroke(width = strokePx, cap = StrokeCap.Round),
                                     )
                                 }
-                            }
-                        }
 
-                        Text(
-                            text = if (isCompleted) {
-                                "تم إكمال الذكر (${dhikr.count} / ${dhikr.count})"
-                            } else {
-                                "المتبقي: $remaining من أصل ${dhikr.count}"
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (isCompleted) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    if (isCompleted) {
+                                        Icon(
+                                            imageVector = Icons.Filled.CheckCircle,
+                                            contentDescription = "تم",
+                                            tint = primaryAccent,
+                                            modifier = Modifier.size(30.dp),
+                                        )
+                                        Text(
+                                            text = "تم",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = primaryAccent,
+                                            modifier = Modifier.testTag("hisn_countdown_value_$pageIndex"),
+                                        )
+                                    } else {
+                                        Text(
+                                            text = "$effectiveCompleted",
+                                            style = MaterialTheme.typography.headlineLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.testTag("hisn_countdown_value_$pageIndex"),
+                                        )
+                                        Text(
+                                            text = "من $targetCount",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+
+                            Text(
+                                text = if (isCompleted) {
+                                    "تم ($targetCount / $targetCount)"
+                                } else {
+                                    "اضغط للعد: $effectiveCompleted / $targetCount"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (isCompleted) primaryAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
@@ -998,8 +1071,8 @@ fun HisnCategoryReader(
                 },
                 enabled = pagerState.currentPage + 1 < category.adhkar.size,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = NoorNavySurface,
-                    contentColor = NoorGoldLight,
+                    containerColor = HodaTheme.colors.PrimaryEmerald,
+                    contentColor = HodaTheme.colors.OnEmerald,
                 ),
                 modifier = Modifier.testTag("hisn_reader_next_button"),
             ) {

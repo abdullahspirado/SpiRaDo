@@ -16,6 +16,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.di.LocalAppContainer
+import com.example.notifications.GoodDeedsReminderScheduler
 import com.example.notifications.NextPrayerForegroundService
 import com.example.notifications.SalawatForegroundService
 import com.example.smarttasbeeh.SmartTasbeehController
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
     private var openSmartTasbeehFromNotification by mutableStateOf(false)
     private var openSalawatFromNotification by mutableStateOf(false)
     private var openPrayerTabFromNotification by mutableStateOf(false)
+    private var openSelfReflectionFromNotification by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,6 +47,9 @@ class MainActivity : ComponentActivity() {
         if (intent?.getBooleanExtra(NextPrayerForegroundService.EXTRA_OPEN_PRAYER_TAB, false) == true) {
             openPrayerTabFromNotification = true
         }
+        if (intent?.getBooleanExtra(GoodDeedsReminderScheduler.EXTRA_OPEN_SELF_REFLECTION, false) == true) {
+            openSelfReflectionFromNotification = true
+        }
 
         setContent {
             CompositionLocalProvider(LocalAppContainer provides container) {
@@ -55,7 +60,6 @@ class MainActivity : ComponentActivity() {
                         localRepository = container.localRepository,
                         quranRepository = container.quranRepository,
                         hisnAlMuslimRepository = container.hisnAlMuslimRepository,
-                        hudaStepsRepository = container.hudaStepsRepository,
                         selfReflectionRepository = container.selfReflectionRepository,
                         locationProvider = container.locationProvider,
                         prayerAlertScheduler = container.prayerAlertScheduler,
@@ -73,6 +77,7 @@ class MainActivity : ComponentActivity() {
                                 tomorrow = tomorrow,
                             )
                         },
+                        goodDeedsReminderScheduler = container.goodDeedsReminderScheduler,
                     ),
                 )
 
@@ -95,6 +100,8 @@ class MainActivity : ComponentActivity() {
                     onConsumeOpenSalawatTrigger = { openSalawatFromNotification = false },
                     openPrayerTabTrigger = openPrayerTabFromNotification,
                     onConsumeOpenPrayerTabTrigger = { openPrayerTabFromNotification = false },
+                    openSelfReflectionTrigger = openSelfReflectionFromNotification,
+                    onConsumeOpenSelfReflectionTrigger = { openSelfReflectionFromNotification = false },
                 )
             }
         }
@@ -124,6 +131,9 @@ class MainActivity : ComponentActivity() {
         }
         if (intent.getBooleanExtra(NextPrayerForegroundService.EXTRA_OPEN_PRAYER_TAB, false)) {
             openPrayerTabFromNotification = true
+        }
+        if (intent.getBooleanExtra(GoodDeedsReminderScheduler.EXTRA_OPEN_SELF_REFLECTION, false)) {
+            openSelfReflectionFromNotification = true
         }
     }
 

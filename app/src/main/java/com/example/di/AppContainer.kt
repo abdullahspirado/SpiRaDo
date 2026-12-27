@@ -9,7 +9,6 @@ import com.example.data.local.AppDatabase
 import com.example.data.local.dao.AthkarDao
 import com.example.data.local.dao.DailyWirdDao
 import com.example.data.local.dao.FavoriteDao
-import com.example.data.local.dao.HudaStepDao
 import com.example.data.local.dao.PrayerTimeDao
 import com.example.data.local.dao.QuranBookmarkDao
 import com.example.data.local.dao.SelfReflectionDao
@@ -17,11 +16,11 @@ import com.example.data.local.dao.TasbeehDao
 import com.example.data.local.dao.VideoCacheDao
 import com.example.data.location.FusedDeviceLocationProvider
 import com.example.data.location.LocationProvider
+import com.example.data.preferences.GoodDeedsStore
 import com.example.data.preferences.SmartTasbeehStore
 import com.example.data.preferences.UserPreferencesRepository
 import com.example.data.repository.DefaultPrayerRepository
 import com.example.data.repository.HisnAlMuslimRepository
-import com.example.data.repository.HudaStepsRepository
 import com.example.data.repository.NoorLocalRepository
 import com.example.data.repository.PrayerRepository
 import com.example.data.repository.QuranRepository
@@ -30,6 +29,7 @@ import com.example.data.repository.SelfReflectionRepository
 import com.example.domain.prayer.PrayerCalculatorService
 import com.example.domain.prayer.PrayerTimeCalculator
 import com.example.notifications.FastingReminderScheduler
+import com.example.notifications.GoodDeedsReminderScheduler
 import com.example.notifications.PrayerAlertScheduler
 import com.example.notifications.SalawatReminderScheduler
 import com.example.smarttasbeeh.SmartTasbeehController
@@ -47,7 +47,6 @@ interface AppContainer {
     val favoriteDao: FavoriteDao
     val quranBookmarkDao: QuranBookmarkDao
     val videoCacheDao: VideoCacheDao
-    val hudaStepDao: HudaStepDao
     val selfReflectionDao: SelfReflectionDao
     val preferencesRepository: UserPreferencesRepository
     val prayerTimeCalculator: PrayerTimeCalculator
@@ -58,10 +57,11 @@ interface AppContainer {
     val ruqyahRepository: RuqyahRepository
     val hisnAlMuslimRepository: HisnAlMuslimRepository
     val localRepository: NoorLocalRepository
-    val hudaStepsRepository: HudaStepsRepository
     val selfReflectionRepository: SelfReflectionRepository
     val prayerAlertScheduler: PrayerAlertScheduler
     val fastingReminderScheduler: FastingReminderScheduler
+    val goodDeedsStore: GoodDeedsStore
+    val goodDeedsReminderScheduler: GoodDeedsReminderScheduler
     val smartTasbeehStore: SmartTasbeehStore
     val smartTasbeehController: SmartTasbeehController
     val customAdhanStorage: CustomAdhanStorage
@@ -103,10 +103,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val videoCacheDao: VideoCacheDao by lazy {
         DatabaseModule.provideVideoCacheDao(appDatabase)
-    }
-
-    override val hudaStepDao: HudaStepDao by lazy {
-        DatabaseModule.provideHudaStepDao(appDatabase)
     }
 
     override val selfReflectionDao: SelfReflectionDao by lazy {
@@ -174,13 +170,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
         )
     }
 
-    override val hudaStepsRepository: HudaStepsRepository by lazy {
-        HudaStepsRepository(
-            database = appDatabase,
-            hudaStepDao = hudaStepDao,
-        )
-    }
-
     override val selfReflectionRepository: SelfReflectionRepository by lazy {
         SelfReflectionRepository(
             selfReflectionDao = selfReflectionDao,
@@ -193,6 +182,14 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val fastingReminderScheduler: FastingReminderScheduler by lazy {
         FastingReminderScheduler(appContext)
+    }
+
+    override val goodDeedsStore: GoodDeedsStore by lazy {
+        GoodDeedsStore(appContext)
+    }
+
+    override val goodDeedsReminderScheduler: GoodDeedsReminderScheduler by lazy {
+        GoodDeedsReminderScheduler(appContext)
     }
 
     override val smartTasbeehStore: SmartTasbeehStore by lazy {

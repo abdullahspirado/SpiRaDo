@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,31 +16,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DoNotDisturbOn
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.Sensors
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SettingsBrightness
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -54,7 +47,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -62,242 +54,74 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import android.net.Uri
 import com.example.R
-import com.example.audio.AdhanPreviewState
-import com.example.audio.AdhanVoiceRecordingState
 import com.example.data.local.entities.PrayerTime
-import com.example.domain.huda.HudaProgressSummary
 import com.example.domain.model.AppThemeMode
-import com.example.domain.model.LocationMode
 import com.example.domain.model.UserPreferences
-import com.example.domain.prayer.CalendarDate
-import com.example.domain.prayer.PrayerTimeCalculator
-import com.example.domain.prayer.PrayerType
-import com.example.ui.LocationSyncState
-import com.example.ui.components.AdhanSoundSectionCard
-import com.example.ui.components.DetectMyLocationCard
-import com.example.ui.components.HijriAndFastingSettingsCard
-import com.example.ui.components.HomeHijriGregorianBanner
-import com.example.ui.components.TodayPrayerTimesCard
-import com.example.ui.theme.NoorGold
-import com.example.ui.theme.NoorGoldLight
-import com.example.ui.theme.NoorNavyDeep
-import com.example.ui.theme.NoorNavySurface
-import kotlinx.coroutines.delay
+import com.example.ui.theme.hoda.HodaTheme
 
 @Composable
 fun HomeFoundationScreen(
     preferences: UserPreferences,
-    wirdCount: Int,
-    adhkarCount: Int,
-    prayerAlertCount: Int,
-    tasbeehTodayTotal: Int = 0,
     todayPrayerTime: PrayerTime?,
     tomorrowPrayerTime: PrayerTime?,
-    hudaProgressSummary: HudaProgressSummary? = null,
     hasSavedTodayReflection: Boolean = false,
-    onToggleMeetingMode: (Boolean) -> Unit,
-    onThemeModeChange: (AppThemeMode) -> Unit,
     onOpenCitySetup: () -> Unit,
-    onRecalculatePrayerTimes: () -> Unit = {},
     onNavigateToPrayer: () -> Unit,
     onNavigateToAdhkar: () -> Unit,
     onNavigateToTasbeeh: () -> Unit = {},
-    onNavigateToSmartTasbeeh: () -> Unit = {},
-    onNavigateToHudaSteps: () -> Unit = {},
     onNavigateToSelfReflection: () -> Unit = {},
     todayDateIso: String = "",
     onOpenHijriSettings: () -> Unit = {},
-    onNavigateToZakat: () -> Unit = {},
-    onNavigateToSalawat: () -> Unit = {},
     onNavigateToRuqyah: () -> Unit = {},
-    isRecalculatingPrayerTimes: Boolean = false,
+    lastQuranPage: Int = 1,
+    lastQuranSurahNameAr: String? = null,
+    hasQuranBookmarks: Boolean = false,
+    onNavigateToQibla: () -> Unit = onNavigateToPrayer,
+    onNavigateToQuran: () -> Unit = {},
+    onNavigateToDua: () -> Unit = onNavigateToAdhkar,
+    onOpenSettings: () -> Unit = onOpenHijriSettings,
 ) {
-    var nowEpochMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1_000L)
-            nowEpochMs = System.currentTimeMillis()
-        }
-    }
-
-    val nextPrayer = remember(todayPrayerTime, tomorrowPrayerTime, nowEpochMs) {
-        PrayerTimeCalculator.resolveNextPrayer(
-            today = todayPrayerTime,
-            tomorrow = tomorrowPrayerTime,
-            nowEpochMs = nowEpochMs,
-            includeSunrise = false,
-        )
-    }
-
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        val displayDate = remember(todayDateIso, preferences.timeZoneId) {
-            CalendarDate.tryParseIso(todayDateIso) ?: CalendarDate.todayIn(preferences.timeZoneId)
-        }
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 680.dp)
-                .testTag("home_screen_list"),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            item {
-                HomeHijriGregorianBanner(
-                    date = displayDate,
-                    hijriOffsetDays = preferences.hijriOffsetDays,
-                    onClick = onOpenHijriSettings,
-                )
-            }
-
-            item {
-                TodayPrayerTimesCard(
-                    todayPrayerTime = todayPrayerTime,
-                    nextPrayer = nextPrayer,
-                    nowEpochMs = nowEpochMs,
-                    onRecalculate = onRecalculatePrayerTimes,
-                    onOpenFullSchedule = onNavigateToPrayer,
-                    isRecalculating = isRecalculatingPrayerTimes,
-                    cityNameAr = preferences.cityNameAr,
-                    showIntegratedNextPrayerHeader = true,
-                )
-            }
-
-            item {
-                val salawat = preferences.salawatPreferences
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onNavigateToSalawat)
-                        .testTag("home_salawat_card"),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.65f)),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(18.dp),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(NoorNavySurface),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.NotificationsActive,
-                                contentDescription = null,
-                                tint = NoorGold,
-                            )
-                        }
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.salawat_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = if (salawat.enabled) {
-                                    "مفعّل • كل ${com.example.domain.salawat.SalawatReminderPreferences.formatIntervalAr(salawat.safeIntervalSeconds)}"
-                                } else {
-                                    stringResource(R.string.salawat_subtitle)
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-
-            item {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onNavigateToRuqyah)
-                        .testTag("home_ruqyah_card"),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.7f)),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(18.dp),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(Color(0xFF013B2C)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Shield,
-                                contentDescription = null,
-                                tint = NoorGoldLight,
-                            )
-                        }
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.ruqyah_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = stringResource(R.string.ruqyah_home_subtitle),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
+    HodaHomeScreen(
+        preferences = preferences,
+        todayPrayerTime = todayPrayerTime,
+        tomorrowPrayerTime = tomorrowPrayerTime,
+        todayDateIso = todayDateIso,
+        hasSavedTodayReflection = hasSavedTodayReflection,
+        lastQuranPage = lastQuranPage,
+        lastQuranSurahNameAr = lastQuranSurahNameAr,
+        hasQuranBookmarks = hasQuranBookmarks,
+        onOpenCitySetup = onOpenCitySetup,
+        onOpenSettings = onOpenSettings,
+        onOpenHijriSettings = onOpenHijriSettings,
+        onNavigateToPrayer = onNavigateToPrayer,
+        onNavigateToQibla = onNavigateToQibla,
+        onNavigateToAdhkar = onNavigateToAdhkar,
+        onNavigateToTasbeeh = onNavigateToTasbeeh,
+        onNavigateToQuran = onNavigateToQuran,
+        onNavigateToDua = onNavigateToDua,
+        onNavigateToRuqyah = onNavigateToRuqyah,
+        onNavigateToSelfReflection = onNavigateToSelfReflection,
+    )
 }
 
 @Composable
-private fun HomeBrandHeroCard(
+fun HomeBrandHeroCard(
     preferences: UserPreferences,
     onOpenCitySetup: () -> Unit,
 ) {
+    val spacing = HodaTheme.spacing
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("home_hero_card"),
-        shape = RoundedCornerShape(24.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        shape = HodaTheme.shapes.card,
+        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(220.dp),
+                .height(spacing.heroDomeSize * 2 - spacing.xl),
         ) {
             Image(
                 painter = painterResource(id = R.drawable.img_noor_hero_bg_1795975610212),
@@ -311,8 +135,8 @@ private fun HomeBrandHeroCard(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                NoorNavyDeep.copy(alpha = 0.45f),
-                                NoorNavyDeep.copy(alpha = 0.92f),
+                                HodaTheme.colors.PrimaryEmerald.copy(alpha = 0.72f),
+                                HodaTheme.colors.PrimaryEmerald.copy(alpha = 0.94f),
                             ),
                         ),
                     ),
@@ -320,39 +144,39 @@ private fun HomeBrandHeroCard(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(20.dp),
+                    .padding(spacing.xl),
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(
                         modifier = Modifier.weight(1f),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.md),
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_noor_logo_1795975610992),
                             contentDescription = stringResource(R.string.cd_app_logo),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
-                                .size(44.dp)
-                                .clip(CircleShape),
+                                .size(spacing.minTouchTarget - spacing.xs)
+                                .clip(HodaTheme.shapes.circle),
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = stringResource(R.string.app_brand_full),
+                                text = stringResource(R.string.app_name),
                                 style = MaterialTheme.typography.titleLarge,
-                                color = NoorGoldLight,
+                                color = HodaTheme.colors.OnEmerald,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = stringResource(R.string.home_greeting_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.78f),
+                                color = HodaTheme.colors.OnEmeraldMuted,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -364,7 +188,7 @@ private fun HomeBrandHeroCard(
                         label = {
                             Text(
                                 text = preferences.cityNameAr,
-                                color = NoorGoldLight,
+                                color = HodaTheme.colors.OnEmerald,
                                 style = MaterialTheme.typography.labelMedium,
                                 maxLines = 1,
                                 softWrap = false,
@@ -375,28 +199,23 @@ private fun HomeBrandHeroCard(
                             Icon(
                                 imageVector = Icons.Filled.LocationOn,
                                 contentDescription = null,
-                                tint = NoorGold,
-                                modifier = Modifier.size(16.dp),
+                                tint = HodaTheme.colors.MutedGold,
+                                modifier = Modifier.size(spacing.lg),
                             )
                         },
                     )
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                     Text(
                         text = "${preferences.cityNameAr}، ${preferences.countryNameAr}",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = HodaTheme.colors.OnEmerald,
                     )
                     Text(
-                        text = "${preferences.calculationMethod.displayNameAr} • ${preferences.timeZoneId}",
+                        text = "${preferences.calculationMethod.displayNameAr} • ${preferences.asrMadhab.displayNameAr}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = NoorGoldLight.copy(alpha = 0.9f),
-                    )
-                    Text(
-                        text = "المذهب: ${preferences.asrMadhab.displayNameAr}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White.copy(alpha = 0.75f),
+                        color = HodaTheme.colors.OnEmeraldMuted,
                     )
                 }
             }
@@ -405,56 +224,58 @@ private fun HomeBrandHeroCard(
 }
 
 @Composable
-private fun MeetingModeQuickCard(
+fun MeetingModeQuickCard(
     enabled: Boolean,
     onToggle: (Boolean) -> Unit,
 ) {
+    val spacing = HodaTheme.spacing
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("meeting_mode_card"),
-        shape = RoundedCornerShape(18.dp),
+        shape = HodaTheme.shapes.card,
         colors = CardDefaults.cardColors(
             containerColor = if (enabled) {
-                NoorNavySurface
+                HodaTheme.colors.PrimaryEmerald
             } else {
                 MaterialTheme.colorScheme.surface
             },
         ),
+        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
         border = BorderStroke(
-            width = 1.dp,
-            color = if (enabled) NoorGold else MaterialTheme.colorScheme.outlineVariant,
+            width = spacing.hairline,
+            color = if (enabled) HodaTheme.colors.MutedGold else MaterialTheme.colorScheme.outlineVariant,
         ),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
+                .padding(horizontal = spacing.lg, vertical = spacing.md),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
                 modifier = Modifier.weight(1f),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(spacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     imageVector = if (enabled) Icons.Filled.DoNotDisturbOn else Icons.Filled.NotificationsActive,
                     contentDescription = null,
-                    tint = if (enabled) NoorGold else MaterialTheme.colorScheme.primary,
+                    tint = HodaTheme.colors.MutedGold,
                 )
                 Column {
                     Text(
                         text = stringResource(R.string.home_meeting_mode_title),
                         style = MaterialTheme.typography.titleMedium,
-                        color = if (enabled) Color.White else MaterialTheme.colorScheme.onSurface,
+                        color = if (enabled) HodaTheme.colors.OnEmerald else MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
                         text = stringResource(
                             if (enabled) R.string.home_meeting_mode_active else R.string.home_meeting_mode_inactive,
                         ),
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (enabled) NoorGoldLight else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (enabled) HodaTheme.colors.OnEmeraldMuted else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -472,17 +293,19 @@ fun ThemeModeSelectorCard(
     selectedMode: AppThemeMode,
     onThemeModeChange: (AppThemeMode) -> Unit,
 ) {
+    val spacing = HodaTheme.spacing
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = HodaTheme.shapes.card,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+        border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             Text(
                 text = stringResource(R.string.settings_theme_title),
@@ -505,7 +328,7 @@ fun ThemeModeSelectorCard(
                             Icon(
                                 imageVector = icon,
                                 contentDescription = null,
-                                modifier = Modifier.size(16.dp),
+                                modifier = Modifier.size(spacing.lg),
                             )
                         },
                     ) {
@@ -521,563 +344,251 @@ fun ThemeModeSelectorCard(
     }
 }
 
+/**
+ * Clean «المزيد» hub:
+ * - Prominent top «الإعدادات» entry opening the consolidated SettingsScreen.
+ * - Tools & worship shortcuts below with zero duplicated settings and no trace of Huda Steps.
+ */
 @Composable
 fun MoreShellScreen(
-    preferences: UserPreferences,
-    onThemeModeChange: (AppThemeMode) -> Unit,
-    onToggleMeetingMode: (Boolean) -> Unit,
-    onOpenCitySetup: () -> Unit,
-    onOpenPrayerSettings: () -> Unit = {},
-    onOpenTasbeeh: () -> Unit = {},
-    onOpenSmartTasbeeh: () -> Unit = {},
-    onOpenHudaSteps: () -> Unit = {},
-    onOpenSelfReflection: () -> Unit = {},
-    onOpenAbout: () -> Unit = {},
-    todayDateIso: String = "",
-    onUpdateHijriOffset: (Int) -> Unit = {},
-    onToggleFastingReminder: (Boolean) -> Unit = {},
-    onUpdateFastingReminderTime: (Int, Int) -> Unit = { _, _ -> },
-    onOpenZakatCalculator: () -> Unit = {},
-    locationSyncState: LocationSyncState = LocationSyncState.Idle,
-    onRequestGpsUpdate: () -> Unit = {},
-    onLocationPermissionDenied: () -> Unit = {},
-    adhanPreviewState: AdhanPreviewState = AdhanPreviewState.Idle,
-    adhanRecordingState: AdhanVoiceRecordingState = AdhanVoiceRecordingState.Idle,
-    adhanFeedback: String? = null,
-    onSetGlobalAdhanSound: (String) -> Unit = {},
-    onSetPrayerAdhanSound: (PrayerType, String?) -> Unit = { _, _ -> },
-    onToggleAdhanPreview: (String, Boolean) -> Unit = { _, _ -> },
-    onStopAdhanPreview: () -> Unit = {},
-    onStartAdhanVoiceRecording: () -> Unit = {},
-    onStopAdhanVoiceRecording: () -> Unit = {},
-    onDiscardAdhanVoiceRecording: () -> Unit = {},
-    onToggleDraftAdhanPreview: () -> Unit = {},
-    onSaveRecordedAdhan: (String, PrayerType?) -> Unit = { _, _ -> },
-    onImportCustomAdhanFile: (Uri, String, PrayerType?) -> Unit = { _, _, _ -> },
-    onDeleteCustomAdhanRecording: (String) -> Unit = {},
-    onReportAdhanMessage: (String) -> Unit = {},
-    onClearAdhanFeedback: () -> Unit = {},
-    onOpenSalawatSettings: () -> Unit = {},
-    onScheduleTestAdhan: () -> Unit = {},
-    onToggleNextPrayerNotification: (Boolean) -> Unit = {},
-    onNotificationPermissionGranted: () -> Unit = {},
-    onOpenAppHealth: () -> Unit = {},
     wirdCount: Int = 0,
     adhkarCount: Int = 0,
+    onOpenSettings: () -> Unit = {},
     onOpenAdhkar: () -> Unit = {},
     onOpenRuqyah: () -> Unit = {},
+    onOpenSelfReflection: () -> Unit = {},
+    onOpenTasbeeh: () -> Unit = {},
+    onOpenSmartTasbeeh: () -> Unit = {},
+    onOpenZakatCalculator: () -> Unit = {},
 ) {
-    val todayDate = remember(todayDateIso, preferences.timeZoneId) {
-        CalendarDate.tryParseIso(todayDateIso) ?: CalendarDate.todayIn(preferences.timeZoneId)
-    }
+    val spacing = HodaTheme.spacing
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .widthIn(max = 680.dp)
+                .widthIn(max = spacing.xxl * 28)
                 .testTag("more_shell_screen"),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(horizontal = spacing.xl, vertical = spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             item {
                 Text(
-                    text = stringResource(R.string.module_more_title),
+                    text = stringResource(R.string.nav_more),
                     style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-            }
-
-            item {
-                ThemeModeSelectorCard(
-                    selectedMode = preferences.themeMode,
-                    onThemeModeChange = onThemeModeChange,
-                )
-            }
-
-            item {
-                MeetingModeQuickCard(
-                    enabled = preferences.meetingModeEnabled,
-                    onToggle = onToggleMeetingMode,
-                )
-            }
-
-            item {
-                AdhanSoundSectionCard(
-                    adhanPreferences = preferences.adhanSoundPreferences,
-                    previewState = adhanPreviewState,
-                    recordingState = adhanRecordingState,
-                    feedbackMessage = adhanFeedback,
-                    onSetGlobalSound = onSetGlobalAdhanSound,
-                    onSetPrayerSound = onSetPrayerAdhanSound,
-                    onTogglePreview = onToggleAdhanPreview,
-                    onStopPreview = onStopAdhanPreview,
-                    onStartVoiceRecording = onStartAdhanVoiceRecording,
-                    onStopVoiceRecording = onStopAdhanVoiceRecording,
-                    onDiscardVoiceRecording = onDiscardAdhanVoiceRecording,
-                    onToggleDraftRecordingPreview = onToggleDraftAdhanPreview,
-                    onSaveRecordedAdhan = onSaveRecordedAdhan,
-                    onImportCustomFile = onImportCustomAdhanFile,
-                    onDeleteCustomRecording = onDeleteCustomAdhanRecording,
-                    onReportMessage = onReportAdhanMessage,
-                    onClearFeedback = onClearAdhanFeedback,
-                    onScheduleTestAdhan = onScheduleTestAdhan,
-                    nextPrayerNotificationEnabled = preferences.nextPrayerNotificationEnabled,
-                    onToggleNextPrayerNotification = onToggleNextPrayerNotification,
-                    onNotificationPermissionGranted = onNotificationPermissionGranted,
-                )
-            }
-
-            item {
-                HijriAndFastingSettingsCard(
-                    todayDate = todayDate,
-                    hijriOffsetDays = preferences.hijriOffsetDays,
-                    fastingReminderEnabled = preferences.fastingReminderEnabled,
-                    fastingReminderHour = preferences.fastingReminderHour,
-                    fastingReminderMinute = preferences.fastingReminderMinute,
-                    onUpdateHijriOffset = onUpdateHijriOffset,
-                    onToggleFastingReminder = onToggleFastingReminder,
-                    onUpdateFastingReminderTime = onUpdateFastingReminderTime,
-                )
-            }
-
-            item {
-                Button(
-                    onClick = onOpenAppHealth,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("more_open_app_health_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = NoorNavySurface,
-                        contentColor = NoorGoldLight,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Shield,
-                        contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = stringResource(R.string.app_health_open_button),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-
-            item {
-                Text(
-                    text = stringResource(R.string.more_location_zakat_section_title),
-                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.testTag("more_location_zakat_section"),
                 )
             }
 
-            item {
-                HomeBrandHeroCard(
-                    preferences = preferences,
-                    onOpenCitySetup = onOpenCitySetup,
-                )
-            }
-
-            item {
-                DetectMyLocationCard(
-                    currentPlaceNameAr = preferences.cityNameAr,
-                    isAutoGps = preferences.locationMode == LocationMode.AUTO_GPS,
-                    locationSyncState = locationSyncState,
-                    onRequestGpsUpdate = onRequestGpsUpdate,
-                    onLocationPermissionDenied = onLocationPermissionDenied,
-                    buttonTestTag = "more_detect_my_location_button",
-                )
-            }
-
-            item {
-                Button(
-                    onClick = onOpenCitySetup,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("more_change_city_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.LocationOn,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = stringResource(R.string.settings_location_change),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-
+            // Prominent entry to consolidated Settings
             item {
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(onClick = onOpenZakatCalculator)
-                        .testTag("more_open_zakat_button"),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.65f)),
+                        .clip(HodaTheme.shapes.card)
+                        .clickable(onClick = onOpenSettings)
+                        .testTag("more_open_settings_button"),
+                    shape = HodaTheme.shapes.card,
+                    colors = CardDefaults.cardColors(containerColor = HodaTheme.colors.PrimaryEmerald),
+                    elevation = CardDefaults.cardElevation(defaultElevation = spacing.heroElevation),
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(18.dp),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            .padding(spacing.lg),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.md),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(NoorNavySurface),
+                                .size(spacing.minTouchTarget)
+                                .clip(HodaTheme.shapes.iconBox)
+                                .background(HodaTheme.colors.EmeraldGradientLight),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                imageVector = Icons.Filled.Calculate,
+                                imageVector = Icons.Filled.Settings,
                                 contentDescription = null,
-                                tint = NoorGold,
+                                tint = HodaTheme.colors.MutedGold,
                             )
                         }
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(spacing.xs),
                         ) {
                             Text(
-                                text = stringResource(R.string.zakat_title),
+                                text = stringResource(R.string.settings_screen_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = HodaTheme.colors.OnEmerald,
                             )
                             Text(
-                                text = stringResource(R.string.zakat_subtitle),
+                                text = stringResource(R.string.settings_open_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = HodaTheme.colors.OnEmeraldMuted,
                             )
                         }
-                    }
-                }
-            }
-
-            item {
-                Button(
-                    onClick = onOpenSalawatSettings,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("more_open_salawat_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = NoorNavySurface,
-                        contentColor = NoorGoldLight,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.NotificationsActive,
-                        contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = stringResource(R.string.salawat_open_button),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-
-            item {
-                Button(
-                    onClick = onOpenPrayerSettings,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("more_open_prayer_settings_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Tune,
-                        contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = "إعدادات المواقيت والتنبيهات والهجري",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-
-            item {
-                Text(
-                    text = stringResource(R.string.more_shortcuts_section_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.testTag("more_shortcuts_section"),
-                )
-            }
-
-            item {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onOpenAdhkar)
-                        .testTag("more_wird_preview_card"),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(18.dp),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(NoorNavySurface),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.AutoAwesome,
-                                contentDescription = null,
-                                tint = NoorGold,
-                            )
-                        }
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.module_adhkar_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = "الأوراد اليومية: $wirdCount • الأذكار: $adhkarCount",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-
-            item {
-                Button(
-                    onClick = onOpenRuqyah,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("more_open_ruqyah_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF013B2C),
-                        contentColor = NoorGoldLight,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Shield,
-                        contentDescription = null,
-                        tint = NoorGoldLight,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = stringResource(R.string.ruqyah_title),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-
-            item {
-                Button(
-                    onClick = onOpenHudaSteps,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("more_open_huda_steps_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = NoorNavySurface,
-                        contentColor = NoorGoldLight,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Flag,
-                        contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = stringResource(R.string.huda_steps_open_button),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-
-            item {
-                Button(
-                    onClick = onOpenSelfReflection,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("more_open_reflection_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.SelfImprovement,
-                        contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = stringResource(R.string.reflection_open_button),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-
-            item {
-                Button(
-                    onClick = onOpenTasbeeh,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("more_open_tasbeeh_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = NoorNavySurface,
-                        contentColor = NoorGoldLight,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.RadioButtonChecked,
-                        contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = stringResource(R.string.tasbeeh_open_button),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-
-            item {
-                Button(
-                    onClick = onOpenSmartTasbeeh,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("more_open_smart_tasbeeh_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = NoorNavySurface,
-                        contentColor = NoorGoldLight,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Sensors,
-                        contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = stringResource(R.string.smart_tasbeeh_open_button),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-
-            item {
-                Button(
-                    onClick = onOpenAbout,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("more_open_about_button"),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ),
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Info,
-                        contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = stringResource(R.string.about_title),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                }
-            }
-
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    ),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
                         Icon(
-                            imageVector = Icons.Filled.Shield,
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.tertiary,
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_privacy_note),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = HodaTheme.colors.OnEmeraldMuted,
                         )
                     }
                 }
             }
+
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = spacing.sm)
+                        .testTag("more_shortcuts_section"),
+                    verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                ) {
+                    Text(
+                        text = stringResource(R.string.more_tools_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    HorizontalDivider(
+                        thickness = spacing.hairline,
+                        color = HodaTheme.colors.MutedGold.copy(alpha = 0.38f),
+                    )
+                }
+            }
+
+            item {
+                MoreToolCard(
+                    title = stringResource(R.string.module_adhkar_title),
+                    subtitle = "الأوراد اليومية: $wirdCount • الأذكار: $adhkarCount",
+                    icon = Icons.Filled.AutoAwesome,
+                    onClick = onOpenAdhkar,
+                    testTag = "more_wird_preview_card",
+                )
+            }
+
+            item {
+                MoreToolCard(
+                    title = stringResource(R.string.ruqyah_title),
+                    subtitle = stringResource(R.string.ruqyah_home_subtitle),
+                    icon = Icons.Filled.Shield,
+                    onClick = onOpenRuqyah,
+                    testTag = "more_open_ruqyah_button",
+                )
+            }
+
+            item {
+                MoreToolCard(
+                    title = stringResource(R.string.reflection_title),
+                    subtitle = stringResource(R.string.reflection_subtitle),
+                    icon = Icons.Filled.SelfImprovement,
+                    onClick = onOpenSelfReflection,
+                    testTag = "more_open_reflection_button",
+                )
+            }
+
+            item {
+                MoreToolCard(
+                    title = stringResource(R.string.tasbeeh_title),
+                    subtitle = stringResource(R.string.tasbeeh_open_button),
+                    icon = Icons.Outlined.RadioButtonChecked,
+                    onClick = onOpenTasbeeh,
+                    testTag = "more_open_tasbeeh_button",
+                )
+            }
+
+            item {
+                MoreToolCard(
+                    title = stringResource(R.string.smart_tasbeeh_title),
+                    subtitle = stringResource(R.string.smart_tasbeeh_subtitle),
+                    icon = Icons.Filled.Sensors,
+                    onClick = onOpenSmartTasbeeh,
+                    testTag = "more_open_smart_tasbeeh_button",
+                )
+            }
+
+            item {
+                MoreToolCard(
+                    title = stringResource(R.string.zakat_title),
+                    subtitle = stringResource(R.string.zakat_subtitle),
+                    icon = Icons.Filled.Calculate,
+                    onClick = onOpenZakatCalculator,
+                    testTag = "more_open_zakat_button",
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoreToolCard(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    testTag: String,
+) {
+    val spacing = HodaTheme.spacing
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(HodaTheme.shapes.card)
+            .clickable(onClick = onClick)
+            .testTag(testTag),
+        shape = HodaTheme.shapes.card,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+        border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(spacing.lg),
+            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(spacing.minTouchTarget)
+                    .clip(HodaTheme.shapes.iconBox)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = HodaTheme.colors.MutedGold,
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

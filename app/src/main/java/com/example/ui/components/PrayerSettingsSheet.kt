@@ -167,6 +167,7 @@ fun PrayerSettingsSheet(
             AdhanReadinessAndTestCard(
                 onScheduleTestAdhan = onScheduleTestAdhan,
                 overrideReadinessStatus = overrideReadinessStatus,
+                showNextPrayerToggle = false,
                 nextPrayerNotificationEnabled = preferences.nextPrayerNotificationEnabled,
                 onToggleNextPrayerNotification = onToggleNextPrayerNotification,
                 onNotificationPermissionGranted = onNotificationPermissionGranted,

@@ -1,0 +1,758 @@
+{
+  "name": "أعمال صالحة",
+  "description": "مكتبة أعمال طاعة يستخدمها التطبيق لاختيار 60 هدفًا كل شهر، هدفين كل يوم، في قسم وقفة مع النفس.",
+  "version": 1,
+  "language": "ar",
+  "categories": [
+    {
+      "id": "silah_alrahim",
+      "name": "صلة الرحم"
+    },
+    {
+      "id": "birr_alwalidayn",
+      "name": "بر الوالدين"
+    },
+    {
+      "id": "iyadat_almareed",
+      "name": "عيادة المريض"
+    },
+    {
+      "id": "sadaqa",
+      "name": "صدقة"
+    },
+    {
+      "id": "salah_wa_adhkar",
+      "name": "الصلاة والأذكار"
+    },
+    {
+      "id": "quran",
+      "name": "القرآن"
+    },
+    {
+      "id": "ihsan_wa_musaada",
+      "name": "إحسان ومساعدة"
+    },
+    {
+      "id": "islah_bayn_alnas",
+      "name": "إصلاح بين الناس"
+    },
+    {
+      "id": "iftar_saem",
+      "name": "إفطار صائم"
+    },
+    {
+      "id": "talab_alilm",
+      "name": "طلب العلم والتعليم"
+    },
+    {
+      "id": "adab_wa_akhlaq",
+      "name": "آداب وأخلاق"
+    },
+    {
+      "id": "dua",
+      "name": "الدعاء"
+    }
+  ],
+  "items": [
+    {
+      "id": "silah_01",
+      "category": "silah_alrahim",
+      "title": "مكالمة لقريب",
+      "how_to": "اتصل بقريب لك لم تكلمه منذ فترة واطمئن على حاله.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "silah_02",
+      "category": "silah_alrahim",
+      "title": "زيارة قريب",
+      "how_to": "زُر قريبًا لك في بيته واجلس معه ولو ربع ساعة.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "silah_03",
+      "category": "silah_alrahim",
+      "title": "رسالة لقريب بعيد",
+      "how_to": "أرسل رسالة قصيرة تسأل فيها عن حال قريب بعيد عنك.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "silah_04",
+      "category": "silah_alrahim",
+      "title": "دعوة قريب للطعام",
+      "how_to": "ادعُ قريبًا لك على غداء أو شاي في بيتك.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "silah_05",
+      "category": "silah_alrahim",
+      "title": "قضاء حاجة قريب",
+      "how_to": "اسأل قريبًا لك إن كان يحتاج شيئًا واقضِ له حاجته.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "silah_06",
+      "category": "silah_alrahim",
+      "title": "تهنئة قريب بمناسبة",
+      "how_to": "بارك لقريب لك في نجاح أو مناسبة سعيدة.",
+      "frequency": "حسب المناسبة"
+    },
+    {
+      "id": "silah_07",
+      "category": "silah_alrahim",
+      "title": "مواساة قريب",
+      "how_to": "واسِ قريبًا لك فقد عزيزًا أو مر بضيق، بكلمة تطيب قلبه.",
+      "frequency": "حسب الحاجة"
+    },
+    {
+      "id": "silah_08",
+      "category": "silah_alrahim",
+      "title": "هدية بسيطة لقريب",
+      "how_to": "أهدِ قريبًا لك هدية بسيطة ولو صغيرة.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "silah_09",
+      "category": "silah_alrahim",
+      "title": "جمع الأقارب",
+      "how_to": "اجمع بعض أقاربك على مكالمة جماعية أو لقاء قصير.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "birr_01",
+      "category": "birr_alwalidayn",
+      "title": "مكالمة الوالدين",
+      "how_to": "اتصل بوالديك واسأل عن حالهما واطمئن عليهما.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "birr_02",
+      "category": "birr_alwalidayn",
+      "title": "خدمة في البيت",
+      "how_to": "اعمل عملًا في البيت بدلًا عنهما دون أن يطلبا.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "birr_03",
+      "category": "birr_alwalidayn",
+      "title": "دعاء للوالدين",
+      "how_to": "ادعُ لوالديك بالرحمة والصحة والعافية في سجودك.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "birr_04",
+      "category": "birr_alwalidayn",
+      "title": "هدية للوالدين",
+      "how_to": "اشترِ لوالديك ما يحبانه ولو كان بسيطًا.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "birr_05",
+      "category": "birr_alwalidayn",
+      "title": "جلسة مع الوالدين",
+      "how_to": "اجلس مع والديك واستمع لحديثهما دون أن تنشغل بالهاتف.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "birr_06",
+      "category": "birr_alwalidayn",
+      "title": "إدخال السرور على الأم",
+      "how_to": "ساعد أمك في عمل يشق عليها أو أعدّ لها ما تحب.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "birr_07",
+      "category": "birr_alwalidayn",
+      "title": "السؤال عن حاجة الوالدين",
+      "how_to": "اسأل والديك عن حاجة يحتاجانها ولم يقولاها.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "birr_08",
+      "category": "birr_alwalidayn",
+      "title": "صلة أهل الزوجة",
+      "how_to": "اتصل بوالدي زوجتك أو زُرهما واطمئن عليهما.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "mareed_01",
+      "category": "iyadat_almareed",
+      "title": "زيارة مريض",
+      "how_to": "زُر مريضًا تعرفه في بيته أو في المستشفى وادعُ له.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "mareed_02",
+      "category": "iyadat_almareed",
+      "title": "اطمئنان على مريض",
+      "how_to": "اتصل بمريض واسأل عن حاله وطمئنه.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "mareed_03",
+      "category": "iyadat_almareed",
+      "title": "دعاء للمريض",
+      "how_to": "ادعُ لمريض تعرفه بالشفاء عند ذكره أو زيارته.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "mareed_04",
+      "category": "iyadat_almareed",
+      "title": "حاجة مريض",
+      "how_to": "اعرض على مريض أن تقضي له حاجة أو تحضر له دواءه.",
+      "frequency": "حسب الحاجة"
+    },
+    {
+      "id": "mareed_05",
+      "category": "iyadat_almareed",
+      "title": "رسالة لمريض بعيد",
+      "how_to": "أرسل رسالة طيبة لمريض بعيد عنك تسأل عنه.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "mareed_06",
+      "category": "iyadat_almareed",
+      "title": "مواساة أهل المريض",
+      "how_to": "اطمئن على أهل مريض تعرفه وادعمهم بكلمة طيبة.",
+      "frequency": "حسب الحاجة"
+    },
+    {
+      "id": "mareed_07",
+      "category": "iyadat_almareed",
+      "title": "وقت مع مريض",
+      "how_to": "اجلس مع مريض نصف ساعة تحدثه فيها وتخفف عنه.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "sadaqa_01",
+      "category": "sadaqa",
+      "title": "صدقة صغيرة",
+      "how_to": "تصدّق بمبلغ صغير اليوم ولو جنيهًا واحدًا.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "sadaqa_02",
+      "category": "sadaqa",
+      "title": "إطعام محتاج",
+      "how_to": "اشترِ طعامًا أو خبزًا وأعطه لمن يحتاج.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "sadaqa_03",
+      "category": "sadaqa",
+      "title": "كسوة محتاج",
+      "how_to": "تبرع بملابس نظيفة لا تحتاجها لمن يستحقها.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "sadaqa_04",
+      "category": "sadaqa",
+      "title": "صدقة بغير مال",
+      "how_to": "ساعد أحدًا في حمل أشيائه أو إنجاز عمل له.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "sadaqa_05",
+      "category": "sadaqa",
+      "title": "سقاية ماء",
+      "how_to": "ضع ماءً للطيور أو اسقِ من يحتاج ماءً.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "sadaqa_06",
+      "category": "sadaqa",
+      "title": "صدقة على طالب علم",
+      "how_to": "ساعد طالبًا بمبلغ صغير أو بأدوات دراسية.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "sadaqa_07",
+      "category": "sadaqa",
+      "title": "تفريج كربة",
+      "how_to": "ساهم في سداد دين أو حاجة لشخص تعرف ضيقه.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "sadaqa_08",
+      "category": "sadaqa",
+      "title": "صدقة جارية",
+      "how_to": "تبرع لوقف أو مشروع خيري يستمر نفعه.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "sadaqa_09",
+      "category": "sadaqa",
+      "title": "إماطة الأذى",
+      "how_to": "أزل شيئًا يؤذي الناس من الطريق.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "sadaqa_10",
+      "category": "sadaqa",
+      "title": "إكرام عامل",
+      "how_to": "أعطِ عاملًا خدمة أو مبلغًا بسيطًا فوق أجره.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "salah_01",
+      "category": "salah_wa_adhkar",
+      "title": "الصلاة في وقتها",
+      "how_to": "صلِّ الفروض الخمسة في وقتها وأحسن خشوعك فيها.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "salah_02",
+      "category": "salah_wa_adhkar",
+      "title": "السنن الرواتب",
+      "how_to": "حافظ على السنن الرواتب مع الفروض.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "salah_03",
+      "category": "salah_wa_adhkar",
+      "title": "أذكار الصباح",
+      "how_to": "اقرأ أذكار الصباح بعد الفجر أو في أول يومك.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "salah_04",
+      "category": "salah_wa_adhkar",
+      "title": "أذكار المساء",
+      "how_to": "اقرأ أذكار المساء بعد العصر أو المغرب.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "salah_05",
+      "category": "salah_wa_adhkar",
+      "title": "صلاة الوتر",
+      "how_to": "صلِّ الوتر قبل النوم ولو ركعة.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "salah_06",
+      "category": "salah_wa_adhkar",
+      "title": "صلاة الضحى",
+      "how_to": "صلِّ ركعتين ضحى إن استطعت.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "salah_07",
+      "category": "salah_wa_adhkar",
+      "title": "قيام الليل",
+      "how_to": "صلِّ ركعتين في الليل قبل الفجر.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "salah_08",
+      "category": "salah_wa_adhkar",
+      "title": "استغفار مئة مرة",
+      "how_to": "استغفر الله مئة مرة في يومك.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "salah_09",
+      "category": "salah_wa_adhkar",
+      "title": "الصلاة على النبي",
+      "how_to": "صلِّ على النبي عشر مرات في يومك.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "salah_10",
+      "category": "salah_wa_adhkar",
+      "title": "أذكار النوم",
+      "how_to": "اقرأ أذكار النوم قبل أن تنام.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "quran_01",
+      "category": "quran",
+      "title": "ورد يومي",
+      "how_to": "اقرأ صفحة من القرآن على الأقل اليوم.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "quran_02",
+      "category": "quran",
+      "title": "حفظ آية",
+      "how_to": "احفظ آية جديدة ورددها عدة مرات.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "quran_03",
+      "category": "quran",
+      "title": "سماع القرآن",
+      "how_to": "اسمع سورة كاملة في الطريق أو في البيت.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "quran_04",
+      "category": "quran",
+      "title": "تدبر آية",
+      "how_to": "اقرأ آية وتأمل معناها واكتب ما فهمته.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "quran_05",
+      "category": "quran",
+      "title": "مراجعة المحفوظ",
+      "how_to": "راجع ما حفظته من القرآن اليوم.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "quran_06",
+      "category": "quran",
+      "title": "تعليم سورة لصغير",
+      "how_to": "علّم ولدك أو أخاك الصغير سورة قصيرة.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "quran_07",
+      "category": "quran",
+      "title": "قراءة جزء",
+      "how_to": "اقرأ جزءًا كاملًا من القرآن هذا الأسبوع.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "quran_08",
+      "category": "quran",
+      "title": "قراءة مع الأسرة",
+      "how_to": "اقرأ مع أسرتك صفحة من القرآن بعد العشاء.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "quran_09",
+      "category": "quran",
+      "title": "حكم من التجويد",
+      "how_to": "تعلم حكمًا واحدًا من أحكام التجويد وطبقه في قراءتك.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "ihsan_01",
+      "category": "ihsan_wa_musaada",
+      "title": "مساعدة في البيت",
+      "how_to": "ساعد في أعمال البيت دون أن يطلب منك أحد.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "ihsan_02",
+      "category": "ihsan_wa_musaada",
+      "title": "مساعدة زميل",
+      "how_to": "اعرض المساعدة على زميل في العمل أو الدراسة.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "ihsan_03",
+      "category": "ihsan_wa_musaada",
+      "title": "إعانة كبير في السن",
+      "how_to": "ساعد كبير سن في عبور طريق أو حمل شيء.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "ihsan_04",
+      "category": "ihsan_wa_musaada",
+      "title": "خدمة الجار",
+      "how_to": "اسأل جارك إن كان يحتاج شيئًا وقدّم له يد العون.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "ihsan_05",
+      "category": "ihsan_wa_musaada",
+      "title": "إصلاح شيء لغيرك",
+      "how_to": "أصلح لغيرك شيئًا تعرف كيف تصلحه دون مقابل.",
+      "frequency": "حسب الحاجة"
+    },
+    {
+      "id": "ihsan_06",
+      "category": "ihsan_wa_musaada",
+      "title": "تفريج عن مكروب",
+      "how_to": "اجلس مع من يمر بضيق واسمعه وخفف عنه.",
+      "frequency": "حسب الحاجة"
+    },
+    {
+      "id": "ihsan_07",
+      "category": "ihsan_wa_musaada",
+      "title": "معروف في الخفاء",
+      "how_to": "اعمل معروفًا لشخص دون أن يعلم أنه منك.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "ihsan_08",
+      "category": "ihsan_wa_musaada",
+      "title": "إعانة مسافر",
+      "how_to": "ساعد مسافرًا في حمل حقيبته أو في إرشاده إلى الطريق.",
+      "frequency": "حسب الحاجة"
+    },
+    {
+      "id": "ihsan_09",
+      "category": "ihsan_wa_musaada",
+      "title": "مشاركة شيء نافع",
+      "how_to": "عرّف غيرك بمعلومة أو كتاب أو تطبيق ينفعه.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "islah_01",
+      "category": "islah_bayn_alnas",
+      "title": "إصلاح بين متخاصمين",
+      "how_to": "تحدث مع طرفي خلاف بينهما وادعهما إلى الصلح.",
+      "frequency": "حسب الحاجة"
+    },
+    {
+      "id": "islah_02",
+      "category": "islah_bayn_alnas",
+      "title": "كلمة تهدئ",
+      "how_to": "قل كلمة تلطف الجو بين شخصين متخاصمين.",
+      "frequency": "حسب الحاجة"
+    },
+    {
+      "id": "islah_03",
+      "category": "islah_bayn_alnas",
+      "title": "نقل الكلام الطيب",
+      "how_to": "انقل إلى شخص ثناءً قاله عنه غيره.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "islah_04",
+      "category": "islah_bayn_alnas",
+      "title": "الصمت عن الغيبة",
+      "how_to": "امتنع عن نقل كلام يفسد بين الناس.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "islah_05",
+      "category": "islah_bayn_alnas",
+      "title": "توضيح سوء فهم",
+      "how_to": "وضح سوء فهم بينك وبين أحد بالكلام الطيب.",
+      "frequency": "حسب الحاجة"
+    },
+    {
+      "id": "islah_06",
+      "category": "islah_bayn_alnas",
+      "title": "جمع متخاصمين",
+      "how_to": "ادعُ شخصين بينهما جفاء للجلوس معًا.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "islah_07",
+      "category": "islah_bayn_alnas",
+      "title": "الاعتذار عن خطأ",
+      "how_to": "اعتذر لمن أخطأت في حقه ولو بكلمة.",
+      "frequency": "حسب الحاجة"
+    },
+    {
+      "id": "iftar_01",
+      "category": "iftar_saem",
+      "title": "إفطار صائم",
+      "how_to": "أفطر صائمًا بتمر أو ماء أو وجبة.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "iftar_02",
+      "category": "iftar_saem",
+      "title": "سحور لصائم",
+      "how_to": "قدّم سحورًا لصائم أو شاركه فيه.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "iftar_03",
+      "category": "iftar_saem",
+      "title": "توزيع وجبات إفطار",
+      "how_to": "شارك في توزيع وجبات الإفطار على الصائمين.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "iftar_04",
+      "category": "iftar_saem",
+      "title": "دعوة صائم للطعام",
+      "how_to": "ادعُ صائمًا للإفطار عندك.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "iftar_05",
+      "category": "iftar_saem",
+      "title": "إفطار عابر سبيل",
+      "how_to": "جهز تمرًا وماءً لمن يفطر في الطريق.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "iftar_06",
+      "category": "iftar_saem",
+      "title": "إفطار أسرة محتاجة",
+      "how_to": "أرسل وجبة إفطار لأسرة محتاجة.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "ilm_01",
+      "category": "talab_alilm",
+      "title": "درس علم",
+      "how_to": "احضر درسًا أو استمع إلى محاضرة علم نافعة.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "ilm_02",
+      "category": "talab_alilm",
+      "title": "قراءة كتاب",
+      "how_to": "اقرأ صفحات من كتاب نافع اليوم.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "ilm_03",
+      "category": "talab_alilm",
+      "title": "تعليم صغير",
+      "how_to": "علّم ولدك أو أخاك الصغير أمرًا نافعًا.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "ilm_04",
+      "category": "talab_alilm",
+      "title": "سؤال أهل العلم",
+      "how_to": "اسأل عالمًا أو طالب علم عن مسألة تحتاجها.",
+      "frequency": "شهري"
+    },
+    {
+      "id": "ilm_05",
+      "category": "talab_alilm",
+      "title": "تعلم مهارة",
+      "how_to": "تعلم أمرًا جديدًا ينفعك في عملك أو حياتك.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "ilm_06",
+      "category": "talab_alilm",
+      "title": "مراجعة علم",
+      "how_to": "راجع ما تعلمته هذا الأسبوع في نصف ساعة.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "ilm_07",
+      "category": "talab_alilm",
+      "title": "تعليم كبير",
+      "how_to": "علّم شخصًا أكبر منك أمرًا في الهاتف أو الإنترنت.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "ilm_08",
+      "category": "talab_alilm",
+      "title": "نشر فائدة",
+      "how_to": "شارك فائدة قرأتها مع من ينفعه.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "adab_01",
+      "category": "adab_wa_akhlaq",
+      "title": "تبسم في وجه الناس",
+      "how_to": "ابتسم في وجه من تقابله اليوم.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "adab_02",
+      "category": "adab_wa_akhlaq",
+      "title": "غض البصر",
+      "how_to": "احفظ بصرك عما لا يحل لك اليوم.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "adab_03",
+      "category": "adab_wa_akhlaq",
+      "title": "كف الأذى",
+      "how_to": "امتنع عن كلمة تؤذي أحدًا اليوم.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "adab_04",
+      "category": "adab_wa_akhlaq",
+      "title": "الإحسان إلى الجار",
+      "how_to": "أهدِ جارك شيئًا بسيطًا أو اطمئن عليه.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "adab_05",
+      "category": "adab_wa_akhlaq",
+      "title": "إكرام الضيف",
+      "how_to": "أكرم ضيفًا عندك بحسن الاستقبال.",
+      "frequency": "حسب الحاجة"
+    },
+    {
+      "id": "adab_06",
+      "category": "adab_wa_akhlaq",
+      "title": "حسن الخلق في العمل",
+      "how_to": "تعامل بلطف مع كل من تتعامل معهم في عملك.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "adab_07",
+      "category": "adab_wa_akhlaq",
+      "title": "شكر من يخدمك",
+      "how_to": "اشكر من يخدمك وقل له كلمة طيبة.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "adab_08",
+      "category": "adab_wa_akhlaq",
+      "title": "ضبط الغضب",
+      "how_to": "حاول كتم غضبك اليوم ولو مرة.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "adab_09",
+      "category": "adab_wa_akhlaq",
+      "title": "آداب الطعام",
+      "how_to": "التزم بآداب الطعام والشراب مع أسرتك.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "dua_01",
+      "category": "dua",
+      "title": "دعاء لنفسك وأسرتك",
+      "how_to": "ادعُ الله لنفسك وأهلك بخيري الدنيا والآخرة.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "dua_02",
+      "category": "dua",
+      "title": "دعاء للمسلمين",
+      "how_to": "ادعُ للمسلمين جميعًا بالمغفرة والرحمة.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "dua_03",
+      "category": "dua",
+      "title": "دعاء لأخيك بظهر الغيب",
+      "how_to": "ادعُ لصديق لك بما تحب أن يدعو به لك.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "dua_04",
+      "category": "dua",
+      "title": "دعاء بين الأذان والإقامة",
+      "how_to": "ادعُ في الوقت الذي بين الأذان والإقامة.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "dua_05",
+      "category": "dua",
+      "title": "دعاء في السجود",
+      "how_to": "أطل السجود وادعُ بما في قلبك.",
+      "frequency": "يومي"
+    },
+    {
+      "id": "dua_06",
+      "category": "dua",
+      "title": "دعاء لمن مات",
+      "how_to": "ادعُ بالرحمة لمن مات من أقاربك.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "dua_07",
+      "category": "dua",
+      "title": "دعاء في الثلث الأخير",
+      "how_to": "قم قبل الفجر وادعُ الله في الثلث الأخير من الليل.",
+      "frequency": "أسبوعي"
+    },
+    {
+      "id": "dua_08",
+      "category": "dua",
+      "title": "دعاء لمن أساء إليك",
+      "how_to": "ادعُ بالخير لمن أساء إليك.",
+      "frequency": "أسبوعي"
+    }
+  ]
+}

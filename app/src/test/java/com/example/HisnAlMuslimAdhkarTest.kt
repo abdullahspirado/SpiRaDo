@@ -157,9 +157,12 @@ class HisnAlMuslimAdhkarTest {
     }
 
     @Test
-    fun hisnCategoryReader_countsDownOnEachTapAndAutoAdvancesToNextDhikrAtZero() = runTest {
+    fun hisnCategoryReader_countsUpOnEachTapAndCompletesOnlyAtExactTarget() = runTest {
         val document = hisnRepository.loadDocument()
         val morning = document.morningCategory!!
+        // Verify audited fix: item 9 ("حسبى الله لا إله إلا هو...") has repeat count 7
+        val hasbiItem = morning.adhkar.first { it.itemId == 9 }
+        assertEquals(7, hasbiItem.count)
         // Pick two actual verbatim adhkar from Hisn Al-Muslim: one with count = 3 followed by another
         val firstMultiCount = morning.adhkar.first { it.count == 3 }
         val secondDhikr = morning.adhkar.first { it.uniqueId != firstMultiCount.uniqueId }
@@ -198,27 +201,54 @@ class HisnAlMuslimAdhkarTest {
         }
 
         composeTestRule.waitForIdle()
-        // Initial state: full verbatim text displayed and countdown starts at 3
+        // Initial state: full verbatim text displayed and count-up starts at 0
         composeTestRule.onNodeWithTag("hisn_dhikr_text_0").assertTextContains(firstMultiCount.text)
-        composeTestRule.onNodeWithTag("hisn_countdown_value_0", useUnmergedTree = true).assertTextContains("3")
+        composeTestRule.onNodeWithTag("hisn_countdown_value_0", useUnmergedTree = true).assertTextContains("0")
 
-        // Tap 1 -> 2
-        composeTestRule.onNodeWithTag("hisn_countdown_button_0").performClick()
-        composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("hisn_countdown_value_0", useUnmergedTree = true).assertTextContains("2")
-
-        // Tap 2 -> 1
+        // Tap 1 -> 1 (must NOT complete early)
         composeTestRule.onNodeWithTag("hisn_countdown_button_0").performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("hisn_countdown_value_0", useUnmergedTree = true).assertTextContains("1")
 
-        // Tap 3 -> 0 and auto-advances after 260ms to page 1 (secondDhikr)
+        // Tap 2 -> 2 (must NOT complete early)
         composeTestRule.onNodeWithTag("hisn_countdown_button_0").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("hisn_countdown_value_0", useUnmergedTree = true).assertTextContains("2")
+
+        // Tap 3 -> "تم" and auto-advances after 420ms to page 1 (secondDhikr)
+        composeTestRule.onNodeWithTag("hisn_countdown_button_0").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("hisn_countdown_value_0", useUnmergedTree = true).assertTextContains("تم")
         composeTestRule.mainClock.advanceTimeBy(1000L)
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithTag("hisn_dhikr_page_1").assertIsDisplayed()
         composeTestRule.onNodeWithTag("hisn_dhikr_text_1").assertTextContains(secondDhikr.text)
+    }
+
+    @Test
+    fun hisnAsset_hasAllAuditedCountsFixedAndNoZeroOrNegativeCounts() = runTest {
+        val rawJson = context.assets.open(HisnAlMuslimConstants.ASSET_FILE)
+            .bufferedReader(Charsets.UTF_8)
+            .use { it.readText() }
+        val categories = JSONObject(rawJson).getJSONArray("categories")
+        val countsByCatAndItem = mutableMapOf<Pair<Int, Int>, Int>()
+        for (i in 0 until categories.length()) {
+            val catObj = categories.getJSONObject(i)
+            val catId = catObj.getInt("id")
+            val adhkar = catObj.getJSONArray("adhkar")
+            for (j in 0 until adhkar.length()) {
+                val item = adhkar.getJSONObject(j)
+                val count = item.optInt("count", 0)
+                assertTrue("Category $catId item ${item.getInt("id")} must have count >= 1", count >= 1)
+                countsByCatAndItem[catId to item.getInt("id")] = count
+            }
+        }
+        assertEquals(7, countsByCatAndItem[1 to 9])
+        assertEquals(3, countsByCatAndItem[33 to 1])
+        assertEquals(3, countsByCatAndItem[37 to 2])
+        assertEquals(3, countsByCatAndItem[42 to 1])
+        assertEquals(7, countsByCatAndItem[49 to 2])
     }
 
     @Test

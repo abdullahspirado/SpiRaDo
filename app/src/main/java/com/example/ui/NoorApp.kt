@@ -67,6 +67,7 @@ import com.example.domain.ruqyah.RuqyahCatalogState
 import com.example.domain.ruqyah.RuqyahReadItem
 import com.example.smarttasbeeh.FloatingTasbeehService
 import com.example.ui.components.AdhanSoundSettingsSheet
+import com.example.ui.components.HodaBottomNavigationBar
 import com.example.ui.components.PrayerSettingsSheet
 import com.example.ui.navigation.NoorRoutes
 import com.example.ui.navigation.NoorTab
@@ -76,19 +77,23 @@ import com.example.ui.screens.AdhkarAndWirdScreen
 import com.example.ui.screens.AppErrorLogsScreen
 import com.example.ui.screens.AppHealthScreen
 import com.example.ui.screens.HomeFoundationScreen
-import com.example.ui.screens.HudaStepsScreen
+import com.example.domain.gooddeeds.GoodDeedsPlanner
+import com.example.domain.prayer.CalendarDate
+import com.example.ui.screens.GoodDeedsArchiveScreen
+import com.example.ui.screens.GoodDeedsScreen
 import com.example.ui.screens.MoreShellScreen
 import com.example.ui.screens.OnboardingScreen
 import com.example.ui.screens.PrayerTimesScreen
 import com.example.ui.screens.QuranScreen
 import com.example.ui.screens.RuqyahScreen
 import com.example.ui.screens.SalawatSettingsScreen
-import com.example.ui.screens.SelfReflectionScreen
+import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SmartTasbeehRoute
 import com.example.ui.screens.TasbeehScreen
 import com.example.ui.screens.ZakatCalculatorScreen
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorTheme
+import com.example.ui.theme.hoda.HodaTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -101,6 +106,8 @@ fun NoorApp(
     onConsumeOpenSalawatTrigger: () -> Unit = {},
     openPrayerTabTrigger: Boolean = false,
     onConsumeOpenPrayerTabTrigger: () -> Unit = {},
+    openSelfReflectionTrigger: Boolean = false,
+    onConsumeOpenSelfReflectionTrigger: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -196,6 +203,8 @@ fun NoorApp(
                             onConsumeOpenSalawatTrigger = onConsumeOpenSalawatTrigger,
                             openPrayerTabTrigger = openPrayerTabTrigger,
                             onConsumeOpenPrayerTabTrigger = onConsumeOpenPrayerTabTrigger,
+                            openSelfReflectionTrigger = openSelfReflectionTrigger,
+                            onConsumeOpenSelfReflectionTrigger = onConsumeOpenSelfReflectionTrigger,
                         )
                     }
                 }
@@ -221,6 +230,8 @@ private fun NoorMainShell(
     onConsumeOpenSalawatTrigger: () -> Unit = {},
     openPrayerTabTrigger: Boolean = false,
     onConsumeOpenPrayerTabTrigger: () -> Unit = {},
+    openSelfReflectionTrigger: Boolean = false,
+    onConsumeOpenSelfReflectionTrigger: () -> Unit = {},
 ) {
     val shellContext = LocalContext.current
     val navController = rememberNavController()
@@ -231,6 +242,7 @@ private fun NoorMainShell(
     var hasRequestedNotificationPermission by rememberSaveable { mutableStateOf(false) }
     var showPermanentlyDeniedDialog by rememberSaveable { mutableStateOf(false) }
     var showCrashRecoveryDialog by rememberSaveable { mutableStateOf(false) }
+    var openQiblaFromHome by rememberSaveable { mutableStateOf(false) }
 
     val startupNotificationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -306,15 +318,25 @@ private fun NoorMainShell(
         }
     }
 
+    LaunchedEffect(openSelfReflectionTrigger) {
+        if (openSelfReflectionTrigger) {
+            navController.navigate(NoorRoutes.SELF_REFLECTION) {
+                launchSingleTop = true
+            }
+            onConsumeOpenSelfReflectionTrigger()
+        }
+    }
+
     fun isTabSelected(tab: NoorTab): Boolean = when (tab) {
         NoorTab.HOME -> currentRoute == NoorRoutes.HOME ||
-            currentRoute == NoorRoutes.HUDA_STEPS ||
             currentRoute == NoorRoutes.SELF_REFLECTION ||
+            currentRoute == NoorRoutes.GOOD_DEEDS_ARCHIVE ||
             currentRoute == NoorRoutes.RUQYAH
         NoorTab.ADHKAR -> currentRoute == NoorRoutes.ADHKAR ||
             currentRoute == NoorRoutes.TASBEEH ||
             currentRoute == NoorRoutes.SMART_TASBEEH
         NoorTab.MORE -> currentRoute == NoorRoutes.MORE ||
+            currentRoute == NoorRoutes.SETTINGS ||
             currentRoute == NoorRoutes.ABOUT ||
             currentRoute == NoorRoutes.ZAKAT_CALCULATOR ||
             currentRoute == NoorRoutes.SALAWAT_SETTINGS ||
@@ -389,6 +411,12 @@ private fun NoorMainShell(
                         onOpenCitySetup = onOpenCitySetup,
                         onOpenPrayerSettings = { showPrayerSettingsSheet = true },
                         onNavigateToTab = ::navigateToTab,
+                        openQiblaTrigger = openQiblaFromHome,
+                        onRequestOpenQibla = {
+                            openQiblaFromHome = true
+                            navigateToTab(NoorRoutes.PRAYER)
+                        },
+                        onConsumeOpenQibla = { openQiblaFromHome = false },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -397,32 +425,10 @@ private fun NoorMainShell(
             Scaffold(
                 contentWindowInsets = WindowInsets.safeDrawing,
                 bottomBar = {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                    ) {
-                        NoorTab.entries.forEach { tab ->
-                            val selected = isTabSelected(tab)
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { navigateToTab(tab.route) },
-                                modifier = Modifier.testTag(tab.testTag),
-                                icon = {
-                                    Icon(
-                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                        contentDescription = stringResource(tab.labelRes),
-                                    )
-                                },
-                                label = {
-                                    Text(
-                                        text = stringResource(tab.labelRes),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                },
-                            )
-                        }
-                    }
+                    HodaBottomNavigationBar(
+                        isTabSelected = ::isTabSelected,
+                        onSelectTab = { tab -> navigateToTab(tab.route) },
+                    )
                 },
             ) { innerPadding ->
                 NoorNavHost(
@@ -432,6 +438,12 @@ private fun NoorMainShell(
                     onOpenCitySetup = onOpenCitySetup,
                     onOpenPrayerSettings = { showPrayerSettingsSheet = true },
                     onNavigateToTab = ::navigateToTab,
+                    openQiblaTrigger = openQiblaFromHome,
+                    onRequestOpenQibla = {
+                        openQiblaFromHome = true
+                        navigateToTab(NoorRoutes.PRAYER)
+                    },
+                    onConsumeOpenQibla = { openQiblaFromHome = false },
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
@@ -545,8 +557,41 @@ private fun NoorNavHost(
     onOpenCitySetup: () -> Unit,
     onOpenPrayerSettings: () -> Unit,
     onNavigateToTab: (String) -> Unit,
+    openQiblaTrigger: Boolean = false,
+    onRequestOpenQibla: () -> Unit = {},
+    onConsumeOpenQibla: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val goodDeedsStore = LocalAppContainer.current.goodDeedsStore
+    val goodDeedsScope = rememberCoroutineScope()
+    val todayCalendarDate = remember(state.todayDateIso, state.preferences.timeZoneId) {
+        CalendarDate.tryParseIso(state.todayDateIso) ?: CalendarDate.todayIn(state.preferences.timeZoneId)
+    }
+    LaunchedEffect(todayCalendarDate) {
+        goodDeedsStore.ensurePlanForDate(todayCalendarDate)
+    }
+    val currentGoodDeedsPlan by goodDeedsStore.currentPlanFlow.collectAsStateWithLifecycle(initialValue = null)
+    val archivedGoodDeedsMonths by goodDeedsStore.archiveMonthsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+    val goodDeedsHistoryCounts by goodDeedsStore.completedHistoryCountsFlow.collectAsStateWithLifecycle(initialValue = emptyMap())
+    val goodDeedsSnapshot = remember(currentGoodDeedsPlan, state.todayDateIso, goodDeedsHistoryCounts) {
+        currentGoodDeedsPlan?.let { plan ->
+            GoodDeedsPlanner.buildDaySnapshot(
+                plan = GoodDeedsPlanner.rolloverUnfinishedGoals(plan, state.todayDateIso),
+                todayDateIso = state.todayDateIso,
+                completedHistoryCounts = goodDeedsHistoryCounts,
+            )
+        }
+    }
+    val currentMonthArchive = remember(currentGoodDeedsPlan) {
+        currentGoodDeedsPlan?.let(GoodDeedsPlanner::archivePlan)
+    }
+    val lastQuranSurahNameAr = remember(state.mushafDocument, state.preferences.lastQuranPage) {
+        val doc = state.mushafDocument ?: return@remember null
+        val page = doc.pageByNumber(state.preferences.lastQuranPage) ?: return@remember null
+        val firstSurahNumber = page.ayahs.firstOrNull()?.surah ?: return@remember null
+        doc.surahByNumber(firstSurahNumber)?.nameAr
+    }
+
     NavHost(
         navController = navController,
         startDestination = NoorRoutes.HOME,
@@ -555,32 +600,14 @@ private fun NoorNavHost(
         composable(NoorRoutes.HOME) {
             HomeFoundationScreen(
                 preferences = state.preferences,
-                wirdCount = state.wirdItems.size,
-                adhkarCount = state.hisnDocument?.totalDhikrCount ?: 0,
-                prayerAlertCount = state.prayerAlertConfigs.size,
-                tasbeehTodayTotal = state.tasbeehTodayTotal,
                 todayPrayerTime = state.todayPrayerTime,
                 tomorrowPrayerTime = state.tomorrowPrayerTime,
-                hudaProgressSummary = state.hudaProgressSummary,
-                hasSavedTodayReflection = state.todayReflection != null,
-                onToggleMeetingMode = viewModel::setMeetingModeEnabled,
-                onThemeModeChange = viewModel::setThemeMode,
+                hasSavedTodayReflection = (goodDeedsSnapshot?.completedTodayCount ?: 0) >= GoodDeedsPlanner.DAILY_GOAL_COUNT,
                 onOpenCitySetup = onOpenCitySetup,
-                onRecalculatePrayerTimes = viewModel::recalculateTodayPrayerTimes,
                 onNavigateToPrayer = { onNavigateToTab(NoorRoutes.PRAYER) },
                 onNavigateToAdhkar = { onNavigateToTab(NoorRoutes.ADHKAR) },
                 onNavigateToTasbeeh = {
                     navController.navigate(NoorRoutes.TASBEEH) {
-                        launchSingleTop = true
-                    }
-                },
-                onNavigateToSmartTasbeeh = {
-                    navController.navigate(NoorRoutes.SMART_TASBEEH) {
-                        launchSingleTop = true
-                    }
-                },
-                onNavigateToHudaSteps = {
-                    navController.navigate(NoorRoutes.HUDA_STEPS) {
                         launchSingleTop = true
                     }
                 },
@@ -590,14 +617,8 @@ private fun NoorNavHost(
                     }
                 },
                 todayDateIso = state.todayDateIso,
-                onOpenHijriSettings = { onNavigateToTab(NoorRoutes.MORE) },
-                onNavigateToZakat = {
-                    navController.navigate(NoorRoutes.ZAKAT_CALCULATOR) {
-                        launchSingleTop = true
-                    }
-                },
-                onNavigateToSalawat = {
-                    navController.navigate(NoorRoutes.SALAWAT_SETTINGS) {
+                onOpenHijriSettings = {
+                    navController.navigate(NoorRoutes.SETTINGS) {
                         launchSingleTop = true
                     }
                 },
@@ -606,7 +627,17 @@ private fun NoorNavHost(
                         launchSingleTop = true
                     }
                 },
-                isRecalculatingPrayerTimes = state.isRecalculatingPrayerTimes,
+                lastQuranPage = state.preferences.lastQuranPage,
+                lastQuranSurahNameAr = lastQuranSurahNameAr,
+                hasQuranBookmarks = state.quranBookmarks.isNotEmpty(),
+                onNavigateToQibla = onRequestOpenQibla,
+                onNavigateToQuran = { onNavigateToTab(NoorRoutes.QURAN) },
+                onNavigateToDua = { onNavigateToTab(NoorRoutes.ADHKAR) },
+                onOpenSettings = {
+                    navController.navigate(NoorRoutes.SETTINGS) {
+                        launchSingleTop = true
+                    }
+                },
             )
         }
         composable(NoorRoutes.PRAYER) {
@@ -619,6 +650,8 @@ private fun NoorNavHost(
                 onLocationPermissionDenied = viewModel::onLocationPermissionDenied,
                 onOpenCitySetup = onOpenCitySetup,
                 onOpenPrayerSettings = onOpenPrayerSettings,
+                openQiblaTrigger = openQiblaTrigger,
+                onConsumeOpenQiblaTrigger = onConsumeOpenQibla,
             )
         }
         composable(NoorRoutes.QURAN) {
@@ -732,11 +765,24 @@ private fun NoorNavHost(
         }
         composable(NoorRoutes.MORE) {
             MoreShellScreen(
-                preferences = state.preferences,
-                onThemeModeChange = viewModel::setThemeMode,
-                onToggleMeetingMode = viewModel::setMeetingModeEnabled,
-                onOpenCitySetup = onOpenCitySetup,
-                onOpenPrayerSettings = onOpenPrayerSettings,
+                wirdCount = state.wirdItems.size,
+                adhkarCount = state.hisnDocument?.totalDhikrCount ?: 0,
+                onOpenSettings = {
+                    navController.navigate(NoorRoutes.SETTINGS) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenAdhkar = { onNavigateToTab(NoorRoutes.ADHKAR) },
+                onOpenRuqyah = {
+                    navController.navigate(NoorRoutes.RUQYAH) {
+                        launchSingleTop = true
+                    }
+                },
+                onOpenSelfReflection = {
+                    navController.navigate(NoorRoutes.SELF_REFLECTION) {
+                        launchSingleTop = true
+                    }
+                },
                 onOpenTasbeeh = {
                     navController.navigate(NoorRoutes.TASBEEH) {
                         launchSingleTop = true
@@ -747,36 +793,28 @@ private fun NoorNavHost(
                         launchSingleTop = true
                     }
                 },
-                onOpenHudaSteps = {
-                    navController.navigate(NoorRoutes.HUDA_STEPS) {
-                        launchSingleTop = true
-                    }
-                },
-                onOpenSelfReflection = {
-                    navController.navigate(NoorRoutes.SELF_REFLECTION) {
-                        launchSingleTop = true
-                    }
-                },
-                onOpenAbout = {
-                    navController.navigate(NoorRoutes.ABOUT) {
-                        launchSingleTop = true
-                    }
-                },
-                todayDateIso = state.todayDateIso,
-                onUpdateHijriOffset = viewModel::setHijriOffsetDays,
-                onToggleFastingReminder = viewModel::setFastingReminderEnabled,
-                onUpdateFastingReminderTime = viewModel::setFastingReminderTime,
                 onOpenZakatCalculator = {
                     navController.navigate(NoorRoutes.ZAKAT_CALCULATOR) {
                         launchSingleTop = true
                     }
                 },
+            )
+        }
+        composable(NoorRoutes.SETTINGS) {
+            SettingsScreen(
+                preferences = state.preferences,
+                todayDateIso = state.todayDateIso,
                 locationSyncState = state.locationSyncState,
-                onRequestGpsUpdate = viewModel::refreshPrayerTimesFromGps,
-                onLocationPermissionDenied = viewModel::onLocationPermissionDenied,
                 adhanPreviewState = state.adhanPreviewState,
                 adhanRecordingState = state.adhanRecordingState,
                 adhanFeedback = state.adhanFeedback,
+                onBack = { navController.popBackStack() },
+                onThemeModeChange = viewModel::setThemeMode,
+                onToggleMeetingMode = viewModel::setMeetingModeEnabled,
+                onOpenCitySetup = onOpenCitySetup,
+                onOpenPrayerSettings = onOpenPrayerSettings,
+                onRequestGpsUpdate = viewModel::refreshPrayerTimesFromGps,
+                onLocationPermissionDenied = viewModel::onLocationPermissionDenied,
                 onSetGlobalAdhanSound = viewModel::setGlobalAdhanSound,
                 onSetPrayerAdhanSound = viewModel::setPrayerAdhanSound,
                 onToggleAdhanPreview = viewModel::toggleAdhanPreview,
@@ -790,69 +828,65 @@ private fun NoorNavHost(
                 onDeleteCustomAdhanRecording = viewModel::deleteCustomAdhanRecording,
                 onReportAdhanMessage = viewModel::reportAdhanMessage,
                 onClearAdhanFeedback = viewModel::clearAdhanFeedback,
+                onScheduleTestAdhan = viewModel::scheduleTestAdhanInOneMinute,
+                onToggleNextPrayerNotification = viewModel::setNextPrayerNotificationEnabled,
+                onNotificationPermissionGranted = viewModel::onNotificationPermissionGranted,
+                onUpdateHijriOffset = viewModel::setHijriOffsetDays,
+                onToggleFastingReminder = viewModel::setFastingReminderEnabled,
+                onUpdateFastingReminderTime = viewModel::setFastingReminderTime,
                 onOpenSalawatSettings = {
                     navController.navigate(NoorRoutes.SALAWAT_SETTINGS) {
                         launchSingleTop = true
                     }
                 },
-                onScheduleTestAdhan = viewModel::scheduleTestAdhanInOneMinute,
-                onToggleNextPrayerNotification = viewModel::setNextPrayerNotificationEnabled,
-                onNotificationPermissionGranted = viewModel::onNotificationPermissionGranted,
                 onOpenAppHealth = {
                     navController.navigate(NoorRoutes.APP_HEALTH) {
                         launchSingleTop = true
                     }
                 },
-                wirdCount = state.wirdItems.size,
-                adhkarCount = state.hisnDocument?.totalDhikrCount ?: 0,
-                onOpenAdhkar = { onNavigateToTab(NoorRoutes.ADHKAR) },
-                onOpenRuqyah = {
-                    navController.navigate(NoorRoutes.RUQYAH) {
+                onOpenAbout = {
+                    navController.navigate(NoorRoutes.ABOUT) {
                         launchSingleTop = true
+                    }
+                },
+                onToggleGoodDeedsReminder = viewModel::setGoodDeedsReminderEnabled,
+            )
+        }
+        composable(NoorRoutes.SELF_REFLECTION) {
+            GoodDeedsScreen(
+                snapshot = goodDeedsSnapshot,
+                onBack = { navController.popBackStack() },
+                onOpenArchive = {
+                    navController.navigate(NoorRoutes.GOOD_DEEDS_ARCHIVE) {
+                        launchSingleTop = true
+                    }
+                },
+                onCompleteGoal = { goalId, noteText ->
+                    goodDeedsScope.launch {
+                        goodDeedsStore.completeGoal(
+                            goalId = goalId,
+                            todayDate = todayCalendarDate,
+                            noteText = noteText,
+                        )
+                    }
+                },
+                onUndoGoal = { goalId ->
+                    goodDeedsScope.launch {
+                        goodDeedsStore.undoCompleteGoal(goalId)
+                    }
+                },
+                onSaveNote = { goalId, noteText ->
+                    goodDeedsScope.launch {
+                        goodDeedsStore.saveGoalNote(goalId, noteText)
                     }
                 },
             )
         }
-        composable(NoorRoutes.HUDA_STEPS) {
-            HudaStepsScreen(
-                todayDateIso = state.todayDateIso,
-                commitmentLevel = state.preferences.hudaCommitmentLevel,
-                todaySteps = state.hudaTodaySteps,
-                historySteps = state.hudaHistorySteps,
-                progressSummary = state.hudaProgressSummary,
-                feedbackMessage = state.hudaFeedback,
+        composable(NoorRoutes.GOOD_DEEDS_ARCHIVE) {
+            GoodDeedsArchiveScreen(
+                currentMonthArchive = currentMonthArchive,
+                previousMonths = archivedGoodDeedsMonths,
                 onBack = { navController.popBackStack() },
-                onChangeCommitmentLevel = viewModel::setHudaCommitmentLevel,
-                onToggleComplete = viewModel::toggleHudaStepCompleted,
-                onSwapStep = viewModel::swapHudaStep,
-                onPostponeStep = viewModel::postponeHudaStep,
-                onSkipStep = viewModel::skipHudaStep,
-                onRestoreStep = viewModel::restoreHudaStep,
-                onClearFeedback = viewModel::clearHudaFeedback,
-            )
-        }
-        composable(NoorRoutes.SELF_REFLECTION) {
-            SelfReflectionScreen(
-                todayDateIso = state.todayDateIso,
-                todayReflection = state.todayReflection,
-                allReflections = state.allReflections,
-                weeklySummary = state.weeklyReflectionSummary,
-                showWeeklySummary = state.preferences.showWeeklyReflectionSummary,
-                feedbackMessage = state.reflectionFeedback,
-                onBack = { navController.popBackStack() },
-                onToggleWeeklySummary = viewModel::setShowWeeklyReflectionSummary,
-                onSaveTodayReflection = { question, noteText, focusArea, nextWeekGoal ->
-                    viewModel.saveTodayReflection(
-                        question = question,
-                        noteText = noteText,
-                        focusArea = focusArea,
-                        nextWeekGoal = nextWeekGoal,
-                        dateIso = state.todayDateIso,
-                    )
-                },
-                onUpdateHistoricalReflection = viewModel::updateHistoricalReflection,
-                onDeleteReflection = viewModel::deleteReflection,
-                onClearFeedback = viewModel::clearReflectionFeedback,
             )
         }
         composable(NoorRoutes.ABOUT) {

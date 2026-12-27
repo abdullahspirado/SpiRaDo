@@ -6,4 +6,9 @@
     <color name="noor_ivory_bg">#FFF8F6F1</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="hoda_notification_bg">#FFE2F0E8</color>
+    <color name="hoda_notification_accent">#FF013B2C</color>
+    <color name="hoda_notification_gold">#FFC5A45D</color>
+    <color name="hoda_notification_text_primary">#FF013B2C</color>
+    <color name="hoda_notification_text_secondary">#FF293A35</color>
 </resources>

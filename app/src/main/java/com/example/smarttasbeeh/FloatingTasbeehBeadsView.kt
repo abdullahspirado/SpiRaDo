@@ -4,7 +4,10 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
@@ -14,13 +17,11 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Lightweight custom Canvas view rendering an authentic beaded rosary ring ("مسبحة حقيقية بالحبات")
- * instead of a plain flat circle:
- * - Deep green hub matching Hoda identity (`#013B2C`)
- * - Ring of small individual beads connected by a delicate gold cord
- * - Larger sculpted "حبة الإمام" (Imam bead) + short tassel crown at the top
- * - Beads illuminate in gold (`#C9A24B` / `#E5CFA0`) as counting advances toward the target
- * - Live count and target displayed cleanly in the center
+ * Custom Canvas view rendering an elevated, tactile emerald rosary inspired by `tasbeeh_3d`:
+ * - Glossy emerald spherical beads with radial shading (no flat dots)
+ * - Gold progress ring accent lighting completed beads softly
+ * - Metallic gold Imam bead and sculpted cap at the bottom with a hanging emerald silk tassel
+ * - Clean deep-emerald center medallion displaying the current dhikr snippet, count, and target
  */
 class FloatingTasbeehBeadsView @JvmOverloads constructor(
     context: Context,
@@ -39,65 +40,96 @@ class FloatingTasbeehBeadsView @JvmOverloads constructor(
             invalidate()
         }
 
+    var dhikrLabel: String = "سبحان الله"
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var isGoalPulse: Boolean = false
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     private val density = context.resources.displayMetrics.density
+
     private val emeraldDeep = Color.parseColor("#013B2C")
-    private val emeraldSurface = Color.parseColor("#07523E")
-    private val goldColor = Color.parseColor("#C9A24B")
-    private val goldLightColor = Color.parseColor("#E5CFA0")
-    private val beadUnlitColor = Color.parseColor("#2A5E4E")
-    private val beadUnlitHighlight = Color.parseColor("#427D6B")
-    private val cordColor = Color.parseColor("#9A7B34")
+    private val emeraldMid = Color.parseColor("#0B5A44")
+    private val emeraldLight = Color.parseColor("#1D7A5E")
+    private val emeraldShadow = Color.parseColor("#04231B")
+    private val goldPrimary = Color.parseColor("#C5A45D")
+    private val goldLight = Color.parseColor("#F0DC9E")
+    private val goldDark = Color.parseColor("#8C6F30")
+    private val creamText = Color.parseColor("#F6F4ED")
+    private val mutedCream = Color.argb(215, 246, 244, 237)
 
     private val cordPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1.6f * density
-        color = cordColor
+        strokeWidth = 2.0f * density
+        color = goldDark
     }
 
     private val hubFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = emeraldDeep
-        alpha = 235
     }
 
     private val hubBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1.5f * density
-        color = goldColor
+        strokeWidth = 1.6f * density
+        color = goldPrimary
     }
 
     private val beadPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
 
-    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
-        color = Color.WHITE
-        alpha = 90
+    private val beadRimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 0.8f * density
+        color = emeraldShadow
     }
 
     private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 3.5f * density
-        color = goldLightColor
+        strokeWidth = 4.0f * density
+        color = goldLight
+    }
+
+    private val tasselPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = emeraldMid
+    }
+
+    private val tasselStrandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        color = emeraldDeep
+    }
+
+    private val phraseTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = goldLight
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.DEFAULT_BOLD
     }
 
     private val countTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = goldLightColor
+        color = creamText
         textAlign = Paint.Align.CENTER
         typeface = Typeface.DEFAULT_BOLD
     }
 
     private val targetTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(200, 229, 207, 160)
+        color = mutedCream
         textAlign = Paint.Align.CENTER
         typeface = Typeface.DEFAULT
     }
 
-    private val tasselRect = RectF()
+    private val tasselPath = Path()
+    private val capRect = RectF()
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val defaultSize = (86f * density).toInt()
+        val defaultSize = (132f * density).toInt()
         val width = resolveSize(defaultSize, widthMeasureSpec)
         val height = resolveSize(defaultSize, heightMeasureSpec)
         setMeasuredDimension(width, height)
@@ -110,38 +142,107 @@ class FloatingTasbeehBeadsView @JvmOverloads constructor(
         val minDim = min(w, h)
         if (minDim <= 0f) return
 
+        // Shift ring slightly upward so the hanging tassel at the bottom sits cleanly inside bounds
         val cx = w / 2f
-        val cy = h / 2f + 2.5f * density
-        val ringRadius = minDim * 0.37f
-        val beadRadius = minDim * 0.044f
-        val imamRadius = minDim * 0.072f
+        val cy = h * 0.43f
+        val ringRadius = minDim * 0.34f
+        val beadRadius = minDim * 0.052f
+        val imamRadius = minDim * 0.066f
         val hubRadius = minDim * 0.255f
 
-        val cyclePos = count % target
-        val isGoalComplete = count > 0 && cyclePos == 0
-        val visualBeadCount = 18
-        val litBeads = if (isGoalComplete) {
+        val visualBeadCount = 17
+        val ratio = (count.toFloat() / target.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+        val litBeads = if (isGoalPulse) {
             visualBeadCount
         } else {
-            ((cyclePos.toFloat() / target.toFloat()) * visualBeadCount).toInt().coerceIn(0, visualBeadCount)
+            (ratio * visualBeadCount).toInt().coerceIn(0, visualBeadCount)
         }
 
-        // Subtle outer glow when a target round completes
-        if (isGoalComplete) {
-            glowPaint.alpha = 185
-            canvas.drawCircle(cx, cy, ringRadius + beadRadius * 1.15f, glowPaint)
+        // Outer soft glow on round completion
+        if (isGoalPulse) {
+            glowPaint.alpha = 195
+            canvas.drawCircle(cx, cy, ringRadius + beadRadius * 1.1f, glowPaint)
         }
 
-        // Delicate connecting cord loop
+        // Gold connecting cord
         canvas.drawCircle(cx, cy, ringRadius, cordPaint)
 
-        // Inner deep emerald hub for the counter
+        // Hanging emerald tassel beneath the Imam bead (inspired by tasbeeh_3d.png)
+        val imamX = cx
+        val imamY = cy + ringRadius
+        val tasselTopY = imamY + imamRadius * 0.92f
+        val tasselHeight = minDim * 0.16f
+        val tasselHalfTop = imamRadius * 0.56f
+        val tasselHalfBottom = imamRadius * 1.05f
+
+        tasselPath.reset()
+        tasselPath.moveTo(imamX - tasselHalfTop, tasselTopY)
+        tasselPath.lineTo(imamX + tasselHalfTop, tasselTopY)
+        tasselPath.quadTo(
+            imamX + tasselHalfBottom * 1.1f,
+            tasselTopY + tasselHeight * 0.72f,
+            imamX + tasselHalfBottom * 0.78f,
+            tasselTopY + tasselHeight,
+        )
+        tasselPath.quadTo(
+            imamX,
+            tasselTopY + tasselHeight * 1.08f,
+            imamX - tasselHalfBottom * 0.78f,
+            tasselTopY + tasselHeight,
+        )
+        tasselPath.quadTo(
+            imamX - tasselHalfBottom * 1.1f,
+            tasselTopY + tasselHeight * 0.72f,
+            imamX - tasselHalfTop,
+            tasselTopY,
+        )
+        tasselPath.close()
+        tasselPaint.color = emeraldMid
+        canvas.drawPath(tasselPath, tasselPaint)
+
+        // Subtle silk tassel strand lines
+        tasselStrandPaint.strokeWidth = (minDim * 0.011f).coerceAtLeast(1f)
+        for (s in -2..2) {
+            val t = s / 2.5f
+            val sx = imamX + tasselHalfTop * 0.72f * t
+            val ex = imamX + tasselHalfBottom * 0.78f * t
+            canvas.drawLine(sx, tasselTopY + tasselHeight * 0.12f, ex, tasselTopY + tasselHeight * 0.96f, tasselStrandPaint)
+        }
+
+        // Gold bead cap joining Imam bead to tassel
+        capRect.set(
+            imamX - imamRadius * 0.62f,
+            imamY + imamRadius * 0.58f,
+            imamX + imamRadius * 0.62f,
+            imamY + imamRadius * 1.12f,
+        )
+        beadPaint.shader = RadialGradient(
+            imamX - imamRadius * 0.18f,
+            capRect.top + capRect.height() * 0.3f,
+            imamRadius * 0.9f,
+            intArrayOf(goldLight, goldPrimary, goldDark),
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawRoundRect(capRect, imamRadius * 0.3f, imamRadius * 0.3f, beadPaint)
+        beadPaint.shader = null
+
+        // Inner glossy deep-emerald center medallion
+        hubFillPaint.shader = RadialGradient(
+            cx - hubRadius * 0.25f,
+            cy - hubRadius * 0.25f,
+            hubRadius * 1.25f,
+            intArrayOf(emeraldMid, emeraldDeep, emeraldShadow),
+            floatArrayOf(0f, 0.68f, 1f),
+            Shader.TileMode.CLAMP,
+        )
         canvas.drawCircle(cx, cy, hubRadius, hubFillPaint)
-        hubBorderPaint.color = if (isGoalComplete) goldLightColor else goldColor
+        hubFillPaint.shader = null
+        hubBorderPaint.color = if (isGoalPulse) goldLight else goldPrimary
         canvas.drawCircle(cx, cy, hubRadius, hubBorderPaint)
 
-        // Small beads arranged symmetrically along the ring (starting just after the Imam bead at -90°)
-        val startAngleDeg = -90.0
+        // Spherical emerald beads around the ring (starting just past the Imam bead at 90°)
+        val startAngleDeg = 90.0
         val stepDeg = 360.0 / (visualBeadCount + 2)
         for (i in 1..visualBeadCount) {
             val angleDeg = startAngleDeg + stepDeg * (i + 0.5)
@@ -150,47 +251,49 @@ class FloatingTasbeehBeadsView @JvmOverloads constructor(
             val by = cy + (ringRadius * sin(rad)).toFloat()
             val isLit = i <= litBeads
 
-            beadPaint.color = if (isLit) {
-                if (isGoalComplete) goldLightColor else goldColor
+            val colors = if (isLit) {
+                intArrayOf(goldLight, goldPrimary, goldDark)
             } else {
-                beadUnlitColor
+                intArrayOf(emeraldLight, emeraldMid, emeraldDeep)
             }
+            beadPaint.shader = RadialGradient(
+                bx - beadRadius * 0.3f,
+                by - beadRadius * 0.32f,
+                beadRadius * 1.35f,
+                colors,
+                floatArrayOf(0f, 0.55f, 1f),
+                Shader.TileMode.CLAMP,
+            )
             canvas.drawCircle(bx, by, beadRadius, beadPaint)
-
-            // Specular highlight dot on each bead for tactile rounded depth
-            highlightPaint.color = if (isLit) Color.WHITE else beadUnlitHighlight
-            highlightPaint.alpha = if (isLit) 130 else 120
-            canvas.drawCircle(bx - beadRadius * 0.28f, by - beadRadius * 0.28f, beadRadius * 0.32f, highlightPaint)
+            beadPaint.shader = null
+            canvas.drawCircle(bx, by, beadRadius, beadRimPaint)
         }
 
-        // Larger "حبة الإمام" bead at the top (-90°) with tiny crown tassel
-        val imamX = cx
-        val imamY = cy - ringRadius
-        tasselRect.set(
-            imamX - imamRadius * 0.34f,
-            imamY - imamRadius * 1.48f,
-            imamX + imamRadius * 0.34f,
-            imamY - imamRadius * 0.6f,
+        // Metallic gold Imam bead at the bottom (+90°)
+        beadPaint.shader = RadialGradient(
+            imamX - imamRadius * 0.3f,
+            imamY - imamRadius * 0.3f,
+            imamRadius * 1.35f,
+            intArrayOf(goldLight, goldPrimary, goldDark),
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP,
         )
-        beadPaint.color = emeraldSurface
-        canvas.drawRoundRect(tasselRect, imamRadius * 0.22f, imamRadius * 0.22f, beadPaint)
-        canvas.drawRoundRect(tasselRect, imamRadius * 0.22f, imamRadius * 0.22f, hubBorderPaint)
-
-        beadPaint.color = if (isGoalComplete) goldLightColor else goldColor
         canvas.drawCircle(imamX, imamY, imamRadius, beadPaint)
-        hubBorderPaint.color = emeraldDeep
-        canvas.drawCircle(imamX, imamY, imamRadius, hubBorderPaint)
-        highlightPaint.color = Color.WHITE
-        highlightPaint.alpha = 140
-        canvas.drawCircle(imamX - imamRadius * 0.28f, imamY - imamRadius * 0.28f, imamRadius * 0.3f, highlightPaint)
+        beadPaint.shader = null
+        canvas.drawCircle(imamX, imamY, imamRadius, beadRimPaint)
 
-        // Centered count & target text
-        countTextPaint.textSize = minDim * 0.205f
-        val countY = cy - (countTextPaint.descent() + countTextPaint.ascent()) / 2f - minDim * 0.045f
+        // Short dhikr label inside upper medallion
+        val shortLabel = if (dhikrLabel.length > 14) dhikrLabel.take(13) + "…" else dhikrLabel
+        phraseTextPaint.textSize = (minDim * 0.068f).coerceAtLeast(8f)
+        canvas.drawText(shortLabel, cx, cy - hubRadius * 0.42f, phraseTextPaint)
+
+        // Prominent live count
+        countTextPaint.textSize = (minDim * 0.195f).coerceAtLeast(14f)
+        val countY = cy - (countTextPaint.descent() + countTextPaint.ascent()) / 2f + hubRadius * 0.05f
         canvas.drawText(count.toString(), cx, countY, countTextPaint)
 
-        targetTextPaint.textSize = minDim * 0.105f
-        val targetY = cy + minDim * 0.145f
-        canvas.drawText("/$target", cx, targetY, targetTextPaint)
+        // Target denominator
+        targetTextPaint.textSize = (minDim * 0.088f).coerceAtLeast(9f)
+        canvas.drawText("/ $target", cx, cy + hubRadius * 0.56f, targetTextPaint)
     }
 }
