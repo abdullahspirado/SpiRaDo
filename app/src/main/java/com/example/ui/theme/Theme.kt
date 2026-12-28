@@ -10,7 +10,7 @@ val NoorShapes: Shapes = HodaShapes
 
 @Composable
 fun NoorTheme(
-    themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    themeMode: AppThemeMode = AppThemeMode.LIGHT,
     content: @Composable () -> Unit,
 ) {
     HodaTheme(

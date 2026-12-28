@@ -39,6 +39,20 @@ val AmiriQuranFontFamily: FontFamily = runCatching {
     )
 }.getOrDefault(FontFamily.Serif)
 
+val AmiriFontFamily: FontFamily = runCatching {
+    FontFamily(
+        Font(R.font.amiri, FontWeight.Normal),
+        Font(R.font.amiri, FontWeight.Bold),
+    )
+}.getOrDefault(FontFamily.Serif)
+
+val ArefRuqaaFontFamily: FontFamily = runCatching {
+    FontFamily(
+        Font(R.font.aref_ruqaa, FontWeight.Normal),
+        Font(R.font.aref_ruqaa, FontWeight.Bold),
+    )
+}.getOrDefault(FontFamily.Serif)
+
 fun resolveSafeTajawalFontFamily(context: Context): FontFamily =
     HodaSafeResources.resolveSafeFontFamily(
         context = context,
@@ -53,6 +67,19 @@ fun resolveSafeAmiriQuranFontFamily(context: Context): FontFamily =
         resId = R.font.amiri_quran,
         weights = AmiriWeights,
         fallback = FontFamily.Serif,
+    )
+
+fun resolveSafeCalligraphyFontFamily(context: Context): FontFamily =
+    HodaSafeResources.resolveSafeFontFamily(
+        context = context,
+        resId = R.font.aref_ruqaa,
+        weights = listOf(FontWeight.Normal, FontWeight.Bold),
+        fallback = HodaSafeResources.resolveSafeFontFamily(
+            context = context,
+            resId = R.font.amiri,
+            weights = listOf(FontWeight.Normal, FontWeight.Bold),
+            fallback = FontFamily.Serif,
+        ),
     )
 
 fun resolveHodaTypography(context: Context): Typography {

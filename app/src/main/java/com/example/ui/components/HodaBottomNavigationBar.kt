@@ -32,14 +32,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.ui.navigation.NoorTab
+import com.example.ui.theme.hoda.HodaGoldHairline
 import com.example.ui.theme.hoda.HodaTheme
 
 /**
  * Slim cream 5-item bottom navigation bar styled strictly with [HodaTheme]:
- * - Background matches cream light / deep emerald dark canvas.
- * - Active icon sits inside a soft emerald capsule pill.
- * - Inactive items use calm muted secondary ink.
- * - Respects [WindowInsets.navigationBars] and keeps ≥ 48.dp touch targets on every tab.
+ * - Thin calm gold hairline along the top edge.
+ * - Selected icon uses calm gold (#C5A45D) inside a delicate gold-tinted pill; label adapts for contrast.
+ * - Inactive items use calm muted gray ink.
+ * - Respects [WindowInsets.navigationBars] and keeps >= 48.dp touch targets on every tab.
  */
 @Composable
 fun HodaBottomNavigationBar(
@@ -48,6 +49,11 @@ fun HodaBottomNavigationBar(
     modifier: Modifier = Modifier,
 ) {
     val spacing = HodaTheme.spacing
+    val isDark = HodaTheme.isDark
+    val selectedIconColor = HodaTheme.colors.MutedGold
+    val selectedLabelColor = if (isDark) HodaTheme.colors.MutedGoldSoft else HodaTheme.colors.MutedGoldDeep
+    val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -60,9 +66,9 @@ fun HodaBottomNavigationBar(
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars),
         ) {
-            HorizontalDivider(
+            HodaGoldHairline(
+                color = HodaTheme.colors.MutedGold.copy(alpha = 0.55f),
                 thickness = spacing.hairline,
-                color = MaterialTheme.colorScheme.outlineVariant,
             )
             Row(
                 modifier = Modifier
@@ -75,11 +81,8 @@ fun HodaBottomNavigationBar(
                 NoorTab.entries.forEach { tab ->
                     val selected = isTabSelected(tab)
                     val interactionSource = remember { MutableInteractionSource() }
-                    val contentColor = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
+                    val iconTint = if (selected) selectedIconColor else unselectedColor
+                    val labelColor = if (selected) selectedLabelColor else unselectedColor
 
                     Column(
                         modifier = Modifier
@@ -102,7 +105,7 @@ fun HodaBottomNavigationBar(
                                 .clip(HodaTheme.shapes.capsule)
                                 .background(
                                     if (selected) {
-                                        MaterialTheme.colorScheme.primaryContainer
+                                        HodaTheme.colors.MutedGold.copy(alpha = if (isDark) 0.16f else 0.14f)
                                     } else {
                                         MaterialTheme.colorScheme.background
                                     },
@@ -113,7 +116,7 @@ fun HodaBottomNavigationBar(
                             Icon(
                                 imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
                                 contentDescription = stringResource(tab.labelRes),
-                                tint = contentColor,
+                                tint = iconTint,
                                 modifier = Modifier.size(spacing.xl),
                             )
                         }
@@ -121,7 +124,7 @@ fun HodaBottomNavigationBar(
                             text = stringResource(tab.labelRes),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            color = contentColor,
+                            color = labelColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

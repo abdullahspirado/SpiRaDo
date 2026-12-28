@@ -115,7 +115,7 @@ class UserPreferencesRepository(
                     maghrib = prefs[Keys.ADJ_MAGHRIB] ?: 0,
                     isha = prefs[Keys.ADJ_ISHA] ?: 0,
                 ),
-                themeMode = prefs[Keys.THEME_MODE].toEnumOrDefault(AppThemeMode.SYSTEM),
+                themeMode = prefs[Keys.THEME_MODE].toEnumOrDefault(AppThemeMode.LIGHT),
                 quranFontSizeSp = prefs[Keys.QURAN_FONT_SIZE] ?: 22f,
                 lastQuranPage = (prefs[Keys.LAST_QURAN_PAGE] ?: 1).coerceIn(1, 604),
                 hapticEnabled = prefs[Keys.HAPTIC_ENABLED] ?: true,

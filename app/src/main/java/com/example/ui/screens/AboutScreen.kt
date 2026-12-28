@@ -48,6 +48,9 @@ import com.example.R
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaGoldHairline
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaOrnamentDivider
 import com.example.ui.theme.hoda.SafeDrawableImage
 
 @Composable
@@ -72,35 +75,40 @@ fun AboutScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.testTag("about_back_button"),
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_about_back),
+                        IconButton(
+                            onClick = onBack,
+                            modifier = Modifier.testTag("about_back_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.cd_about_back),
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.about_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            fontWeight = FontWeight.Bold,
                         )
                     }
-                    Text(
-                        text = stringResource(R.string.about_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    HodaGoldHairline()
                 }
             }
 
             item {
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = NoorNavySurface),
-                    border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.65f)),
+                    containerColor = NoorNavySurface,
+                    isOnDarkSurface = true,
                 ) {
                     Row(
                         modifier = Modifier
@@ -137,13 +145,11 @@ fun AboutScreen(
 
             // Quran Text Attribution (Tanzil Project, Unmodified, CC BY 3.0)
             item {
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("about_tanzil_card"),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.55f)),
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ) {
                     Column(
                         modifier = Modifier
@@ -224,13 +230,11 @@ fun AboutScreen(
 
             // Adhkar Source Attribution (Hisn Al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani)
             item {
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("about_hisn_card"),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.55f)),
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ) {
                     Column(
                         modifier = Modifier
@@ -284,11 +288,9 @@ fun AboutScreen(
             }
 
             item {
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ) {
                     Row(
                         modifier = Modifier
@@ -325,13 +327,11 @@ fun AboutScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("about_developer_card"),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.45f)),
+                        containerColor = MaterialTheme.colorScheme.surface,
                     ) {
                         Column(
                             modifier = Modifier
@@ -365,7 +365,7 @@ fun AboutScreen(
                                 }
                             }
 
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            HodaOrnamentDivider()
 
                             Text(
                                 text = stringResource(R.string.about_developer_support_note),
@@ -404,18 +404,12 @@ fun AboutScreen(
                     val dedicationParagraphs = stringResource(R.string.about_dedication_body)
                         .split("\n\n")
                         .filter { it.isNotBlank() }
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("about_dedication_card"),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f),
-                        ),
-                        border = BorderStroke(
-                            width = 0.75.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
-                        ),
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        elevation = 1.dp,
                     ) {
                         Column(
                             modifier = Modifier

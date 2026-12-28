@@ -114,7 +114,7 @@ fun NoorApp(
 
     val activeTheme = when (val state = uiState) {
         is NoorUiState.Ready -> state.preferences.themeMode
-        NoorUiState.Loading -> AppThemeMode.SYSTEM
+        NoorUiState.Loading -> AppThemeMode.LIGHT
     }
 
     val isDark = when (activeTheme) {

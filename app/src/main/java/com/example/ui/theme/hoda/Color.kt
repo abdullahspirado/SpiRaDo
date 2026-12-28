@@ -24,6 +24,7 @@ object HodaColors {
     // Light Mode Surfaces & Ink
     val CreamBackground = Color(0xFFF6F4ED)
     val WhiteCard = Color(0xFFFFFFFF)
+    val ShortcutCreamTile = Color(0xFFFBF9F2)
     val LightSurfaceVariant = Color(0xFFECE9DF)
     val LightOutline = Color(0xFFDAD6CA)
     val LightOutlineSubtle = Color(0xFFE8E4DA)
@@ -33,6 +34,7 @@ object HodaColors {
     // Dark Mode Surfaces & Ink
     val DarkBackground = Color(0xFF0E1512)
     val DarkCard = Color(0xFF16211D)
+    val DarkShortcutTile = Color(0xFF1A2722)
     val DarkSurfaceVariant = Color(0xFF1E2D27)
     val DarkOutline = Color(0xFF2B3E36)
     val DarkOutlineSubtle = Color(0xFF22312B)

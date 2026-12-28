@@ -87,6 +87,9 @@ import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavyDeep
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaGoldHairline
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaTheme
 import java.util.Locale
 import kotlinx.coroutines.delay
 
@@ -208,33 +211,39 @@ fun PrayerTimesScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                SingleChoiceSegmentedButtonRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("prayer_qibla_segmented_row"),
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    SegmentedButton(
-                        selected = selectedMode == 0,
-                        onClick = { selectedMode = 0 },
-                        shape = SegmentedButtonDefaults.itemShape(0, 2),
-                        modifier = Modifier.testTag("prayer_tab_schedule"),
-                        icon = {
-                            Icon(Icons.Filled.AccessTime, contentDescription = null, modifier = Modifier.size(16.dp))
-                        },
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("prayer_qibla_segmented_row"),
                     ) {
-                        Text("مواقيت الصلاة")
+                        SegmentedButton(
+                            selected = selectedMode == 0,
+                            onClick = { selectedMode = 0 },
+                            shape = SegmentedButtonDefaults.itemShape(0, 2),
+                            modifier = Modifier.testTag("prayer_tab_schedule"),
+                            icon = {
+                                Icon(Icons.Filled.AccessTime, contentDescription = null, modifier = Modifier.size(16.dp))
+                            },
+                        ) {
+                            Text("مواقيت الصلاة")
+                        }
+                        SegmentedButton(
+                            selected = selectedMode == 1,
+                            onClick = { selectedMode = 1 },
+                            shape = SegmentedButtonDefaults.itemShape(1, 2),
+                            modifier = Modifier.testTag("prayer_tab_qibla"),
+                            icon = {
+                                Icon(Icons.Filled.Explore, contentDescription = null, modifier = Modifier.size(16.dp))
+                            },
+                        ) {
+                            Text("بوصلة القبلة")
+                        }
                     }
-                    SegmentedButton(
-                        selected = selectedMode == 1,
-                        onClick = { selectedMode = 1 },
-                        shape = SegmentedButtonDefaults.itemShape(1, 2),
-                        modifier = Modifier.testTag("prayer_tab_qibla"),
-                        icon = {
-                            Icon(Icons.Filled.Explore, contentDescription = null, modifier = Modifier.size(16.dp))
-                        },
-                    ) {
-                        Text("بوصلة القبلة")
-                    }
+                    HodaGoldHairline(color = HodaTheme.colors.MutedGold.copy(alpha = 0.55f))
                 }
             }
 
@@ -495,22 +504,19 @@ fun PrayerTimesScreen(
                         timeZoneId = todayPrayerTime?.timeZoneId ?: preferences.timeZoneId,
                     )
 
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("prayer_row_${row.type.key.lowercase(Locale.US)}"),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isNext) {
-                                NoorNavySurface
-                            } else {
-                                MaterialTheme.colorScheme.surface
-                            },
-                        ),
-                        border = BorderStroke(
-                            width = if (isNext) 1.5.dp else 1.dp,
-                            color = if (isNext) NoorGold else MaterialTheme.colorScheme.outlineVariant,
-                        ),
+                        containerColor = if (isNext) {
+                            NoorNavySurface
+                        } else {
+                            MaterialTheme.colorScheme.surface
+                        },
+                        cornerRadius = 16.dp,
+                        isOnDarkSurface = isNext || HodaTheme.isDark,
+                        elevation = if (isNext) HodaTheme.spacing.heroElevation else HodaTheme.spacing.cardElevation,
+                        diamondSize = 5.dp,
                     ) {
                         Row(
                             modifier = Modifier
@@ -605,21 +611,19 @@ private fun NextPrayerHeroCard(
         )
     }
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("prayer_next_hero_card"),
-        shape = RoundedCornerShape(24.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        backgroundBrush = Brush.linearGradient(
+            colors = listOf(NoorNavyDeep, NoorNavySurface),
+        ),
+        isOnDarkSurface = true,
+        elevation = HodaTheme.spacing.heroElevation,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(NoorNavyDeep, NoorNavySurface),
-                    ),
-                )
                 .padding(20.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

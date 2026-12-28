@@ -70,6 +70,9 @@ import com.example.domain.gooddeeds.GoodDeedsDaySnapshot
 import com.example.domain.gooddeeds.GoodDeedsFormatters
 import com.example.domain.gooddeeds.GoodDeedsPlanner
 import com.example.domain.gooddeeds.MonthlyGoodDeedGoal
+import com.example.ui.theme.hoda.HodaGoldHairline
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaOrnamentDivider
 import com.example.ui.theme.hoda.HodaTheme
 import com.example.ui.theme.hoda.SafeDrawableImage
 
@@ -313,6 +316,7 @@ private fun GoodDeedsHeader(
             )
         }
     }
+    HodaGoldHairline(color = HodaTheme.colors.MutedGold.copy(alpha = 0.55f))
 }
 
 @Composable
@@ -334,22 +338,19 @@ private fun GoodDeedsSummaryHeroCard(
         label = "good_deeds_month_progress",
     )
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("good_deeds_summary_card"),
-        shape = HodaTheme.shapes.card,
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.heroElevation),
-        colors = CardDefaults.cardColors(containerColor = colors.PrimaryEmerald),
+        backgroundBrush = Brush.linearGradient(
+            colors = listOf(colors.PrimaryEmerald, colors.EmeraldGradientLight),
+        ),
+        isOnDarkSurface = true,
+        elevation = spacing.heroElevation,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(colors.PrimaryEmerald, colors.EmeraldGradientLight),
-                    ),
-                )
                 .padding(spacing.xl),
         ) {
             Column(
@@ -410,10 +411,10 @@ private fun GoodDeedsSummaryHeroCard(
                     )
                 }
 
-                // Single thin muted gold accent divider
-                HorizontalDivider(
-                    thickness = spacing.hairline,
-                    color = colors.MutedGold.copy(alpha = 0.45f),
+                // Ornamental calm gold divider
+                HodaOrnamentDivider(
+                    color = colors.MutedGold.copy(alpha = 0.55f),
+                    diamondColor = colors.MutedGold,
                 )
 
                 Row(
@@ -500,13 +501,12 @@ private fun GoodDeedsCompletionBanner(
     body: String,
 ) {
     val spacing = HodaTheme.spacing
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("good_deeds_day_complete_banner"),
-        shape = HodaTheme.shapes.card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        elevation = spacing.cardElevation,
     ) {
         Row(
             modifier = Modifier
@@ -556,27 +556,16 @@ private fun GoodDeedGoalCard(
     var noteExpanded by rememberSaveable(goal.id) { mutableStateOf(goal.noteText.isNotBlank()) }
     val hasUnsavedChanges = draftNote.trim() != goal.noteText.trim()
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("good_deed_card_${goal.id}"),
-        shape = HodaTheme.shapes.card,
-        colors = CardDefaults.cardColors(
-            containerColor = if (goal.isCompleted) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
-        border = BorderStroke(
-            width = spacing.hairline,
-            color = if (goal.isCompleted) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            },
-        ),
+        containerColor = if (goal.isCompleted) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        elevation = spacing.cardElevation,
     ) {
         Column(
             modifier = Modifier

@@ -78,7 +78,7 @@ object HodaTheme {
 
 @Composable
 fun HodaTheme(
-    themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    themeMode: AppThemeMode = AppThemeMode.LIGHT,
     content: @Composable () -> Unit,
 ) {
     val isDark = when (themeMode) {

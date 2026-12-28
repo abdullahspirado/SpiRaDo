@@ -55,6 +55,9 @@ class HodaThemeAndHomeTest {
         assertEquals(Color(0xFF6B7A74), HodaColors.SecondaryText)
         assertEquals(Color(0xFF0E1512), HodaColors.DarkBackground)
         assertEquals(Color(0xFF16211D), HodaColors.DarkCard)
+        assertEquals(Color(0xFFFBF9F2), HodaColors.ShortcutCreamTile)
+        assertEquals(Color(0xFF1A2722), HodaColors.DarkShortcutTile)
+        assertEquals(AppThemeMode.LIGHT, UserPreferences().themeMode)
 
         assertEquals(4.dp, HodaSpacing.xs)
         assertEquals(8.dp, HodaSpacing.sm)
@@ -167,7 +170,7 @@ class HodaThemeAndHomeTest {
         ).forEach { tag ->
             composeTestRule.onNodeWithTag(tag).assertIsDisplayed()
         }
-        // Seven attached icons render real drawable images; missing ruqyah_shield_3d.png stays empty.
+        // Seven attached icons render real drawable images; missing ruqyah_shield_3d.png renders golden calligraphy word only.
         listOf(
             "home_shortcut_qibla_image",
             "home_shortcut_adhkar_image",
@@ -179,7 +182,7 @@ class HodaThemeAndHomeTest {
         ).forEach { imageTag ->
             composeTestRule.onNodeWithTag(imageTag, useUnmergedTree = true).assertIsDisplayed()
         }
-        composeTestRule.onNodeWithTag("home_shortcut_ruqyah_empty_icon", useUnmergedTree = true).assertExists()
+        composeTestRule.onNodeWithTag("home_shortcut_ruqyah_calligraphy_text", useUnmergedTree = true).assertIsDisplayed()
         assertEquals(0, composeTestRule.onAllNodesWithTag("home_shortcut_ruqyah_image", useUnmergedTree = true).fetchSemanticsNodes().size)
 
         composeTestRule.onNodeWithTag("home_shortcut_qibla").performClick()

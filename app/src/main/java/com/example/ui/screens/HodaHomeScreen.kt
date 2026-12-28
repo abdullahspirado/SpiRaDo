@@ -44,11 +44,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.local.entities.PrayerTime
 import com.example.domain.hijri.UmmAlQuraCalendar
@@ -57,8 +60,12 @@ import com.example.domain.prayer.CalendarDate
 import com.example.domain.prayer.NextPrayerInfo
 import com.example.domain.prayer.PrayerTimeCalculator
 import com.example.domain.prayer.PrayerType
+import com.example.ui.theme.hoda.HodaGoldHairline
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaOrnamentDivider
 import com.example.ui.theme.hoda.HodaTheme
 import com.example.ui.theme.hoda.SafeDrawableImage
+import com.example.ui.theme.hoda.resolveSafeCalligraphyFontFamily
 import kotlinx.coroutines.delay
 
 /**
@@ -172,6 +179,10 @@ fun HodaHomeScreen(
             }
 
             item {
+                HodaOrnamentDivider(horizontalPadding = spacing.lg)
+            }
+
+            item {
                 HomeShortcutsGrid(
                     onQibla = onNavigateToQibla,
                     onAdhkar = onNavigateToAdhkar,
@@ -182,6 +193,10 @@ fun HodaHomeScreen(
                     onRuqyah = onNavigateToRuqyah,
                     onPrayerTimes = onNavigateToPrayer,
                 )
+            }
+
+            item {
+                HodaOrnamentDivider(horizontalPadding = spacing.lg)
             }
 
             item {
@@ -217,72 +232,82 @@ private fun HomeTopBar(
     onClickSettings: () -> Unit,
 ) {
     val spacing = HodaTheme.spacing
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("home_top_bar"),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         Row(
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Surface(
-                modifier = Modifier
-                    .clip(HodaTheme.shapes.capsule)
-                    .clickable(onClick = onClickCity)
-                    .testTag("home_top_city_chip"),
-                shape = HodaTheme.shapes.capsule,
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = spacing.cardElevation,
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                    verticalAlignment = Alignment.CenterVertically,
+                Surface(
+                    modifier = Modifier
+                        .clip(HodaTheme.shapes.capsule)
+                        .clickable(onClick = onClickCity)
+                        .testTag("home_top_city_chip"),
+                    shape = HodaTheme.shapes.capsule,
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = spacing.cardElevation,
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.LocationOn,
-                        contentDescription = stringResource(R.string.home_city_location_cd),
-                        tint = HodaTheme.colors.MutedGold,
-                        modifier = Modifier.size(spacing.lg),
-                    )
-                    Text(
-                        text = cityNameAr,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(
+                        modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.LocationOn,
+                            contentDescription = stringResource(R.string.home_city_location_cd),
+                            tint = HodaTheme.colors.MutedGold,
+                            modifier = Modifier.size(spacing.lg),
+                        )
+                        Text(
+                            text = cityNameAr,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
+
+                Text(
+                    text = hijriDateText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .clickable(onClick = onClickHijri)
+                        .padding(vertical = spacing.sm)
+                        .testTag("home_hijri_gregorian_banner"),
+                )
             }
 
-            Text(
-                text = hijriDateText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .clickable(onClick = onClickHijri)
-                    .padding(vertical = spacing.sm)
-                    .testTag("home_hijri_gregorian_banner"),
-            )
+            IconButton(
+                onClick = onClickSettings,
+                modifier = Modifier.testTag("home_settings_button"),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Settings,
+                    contentDescription = stringResource(R.string.home_open_settings_cd),
+                    tint = MaterialTheme.colorScheme.onBackground,
+                )
+            }
         }
 
-        IconButton(
-            onClick = onClickSettings,
-            modifier = Modifier.testTag("home_settings_button"),
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Settings,
-                contentDescription = stringResource(R.string.home_open_settings_cd),
-                tint = MaterialTheme.colorScheme.onBackground,
-            )
-        }
+        HodaGoldHairline(
+            color = HodaTheme.colors.MutedGold.copy(alpha = 0.55f),
+            thickness = spacing.hairline,
+        )
     }
 }
 
@@ -313,25 +338,23 @@ private fun HomeNextPrayerHeroCard(
         } ?: ""
     }
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .testTag("home_next_prayer_card"),
-        shape = HodaTheme.shapes.card,
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.heroElevation),
+        backgroundBrush = Brush.linearGradient(
+            colors = listOf(
+                HodaTheme.colors.PrimaryEmerald,
+                HodaTheme.colors.EmeraldGradientLight,
+            ),
+        ),
+        isOnDarkSurface = true,
+        elevation = spacing.heroElevation,
+        onClick = onClick,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            HodaTheme.colors.PrimaryEmerald,
-                            HodaTheme.colors.EmeraldGradientLight,
-                        ),
-                    ),
-                )
                 .padding(spacing.xl),
         ) {
             HomeHeroDomeDecoration(
@@ -396,10 +419,10 @@ private fun HomeNextPrayerHeroCard(
                     modifier = Modifier.testTag("home_next_prayer_countdown"),
                 )
 
-                // Single thin calm gold hairline divider
-                HorizontalDivider(
-                    thickness = spacing.hairline,
-                    color = HodaTheme.colors.MutedGold.copy(alpha = 0.7f),
+                // Ornamental calm gold divider
+                HodaOrnamentDivider(
+                    color = HodaTheme.colors.MutedGold.copy(alpha = 0.55f),
+                    diamondColor = HodaTheme.colors.MutedGold,
                 )
 
                 if (prayerTimeText.isNotEmpty()) {
@@ -448,14 +471,13 @@ private fun HomeFivePrayersRow(
         }
     }
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .testTag("today_prayer_times_card"),
-        shape = HodaTheme.shapes.card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = spacing.cardElevation,
+        onClick = onClick,
     ) {
         if (fivePrayers.isEmpty()) {
             Box(
@@ -617,6 +639,16 @@ private fun HomeShortcutTile(
     modifier: Modifier = Modifier,
 ) {
     val spacing = HodaTheme.spacing
+    val context = LocalContext.current
+    val calligraphyFont = remember(context) {
+        resolveSafeCalligraphyFontFamily(context)
+    }
+    val tileBackground = if (HodaTheme.isDark) {
+        HodaTheme.colors.DarkShortcutTile
+    } else {
+        HodaTheme.colors.ShortcutCreamTile
+    }
+
     Column(
         modifier = modifier
             .clip(HodaTheme.shapes.chip)
@@ -626,14 +658,14 @@ private fun HomeShortcutTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
-        Surface(
+        HodaIslamicCardFrame(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f),
-            shape = HodaTheme.shapes.card,
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = spacing.cardElevation,
-            border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
+            containerColor = tileBackground,
+            elevation = spacing.cardElevation,
+            diamondSize = 5.dp,
+            borderGap = 2.5.dp,
         ) {
             Box(
                 modifier = Modifier
@@ -652,11 +684,17 @@ private fun HomeShortcutTile(
                             .testTag("${item.testTag}_image"),
                     )
                 } else {
-                    // Intentionally empty placeholder for missing icon asset (no substitute invented).
-                    Spacer(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .testTag("${item.testTag}_empty_icon"),
+                    // Ruqyah tile renders pure Arabic calligraphy word in calm gold (#C5A45D)
+                    // with no image and no drawn religious symbol.
+                    Text(
+                        text = stringResource(item.labelRes),
+                        fontFamily = calligraphyFont,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 19.sp,
+                        color = HodaTheme.colors.MutedGold,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        modifier = Modifier.testTag("${item.testTag}_calligraphy_text"),
                     )
                 }
             }
@@ -679,14 +717,13 @@ private fun HomeSelfReflectionCard(
     onClick: () -> Unit,
 ) {
     val spacing = HodaTheme.spacing
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .testTag("home_self_reflection_card"),
-        shape = HodaTheme.shapes.card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = spacing.cardElevation,
+        onClick = onClick,
     ) {
         Row(
             modifier = Modifier
@@ -756,14 +793,13 @@ private fun HomeContinueQuranCard(
         stringResource(R.string.home_continue_quran_subtitle_page, lastPage)
     }
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .testTag("home_continue_quran_card"),
-        shape = HodaTheme.shapes.card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = spacing.cardElevation,
+        onClick = onClick,
     ) {
         Row(
             modifier = Modifier

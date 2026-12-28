@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,9 +32,6 @@ import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -79,6 +75,9 @@ import com.example.domain.adhkar.HisnDhikr
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaOrnamentDivider
+import com.example.ui.theme.hoda.HodaTheme
 
 private enum class AdhkarTab(val labelAr: String) {
     ATHKAR("الأذكار"),
@@ -258,13 +257,13 @@ fun MyDailyWirdPane(
         ) {
             // Hero Card: Today's Morning & Evening Adhkar Wird Overview
             item {
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("wird_morning_evening_hero"),
-                    shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(containerColor = NoorNavySurface),
-                    border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.6f)),
+                    cornerRadius = 22.dp,
+                    containerColor = HodaTheme.colors.PrimaryEmerald,
+                    isOnDarkSurface = true,
                 ) {
                     Column(
                         modifier = Modifier
@@ -362,10 +361,8 @@ fun MyDailyWirdPane(
             // Other Hisn Al-Muslim categories progressed today
             if (morningEveningSummary.otherCompletedCategories.isNotEmpty()) {
                 item {
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    HodaIslamicCardFrame(
+                        cornerRadius = 18.dp,
                     ) {
                         Column(
                             modifier = Modifier
@@ -412,7 +409,7 @@ fun MyDailyWirdPane(
 
             // Personal Custom Daily Wird Section (preserved for existing user data & Quran bookmarks)
             item {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                HodaOrnamentDivider(modifier = Modifier.padding(vertical = 4.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -473,18 +470,16 @@ fun MyDailyWirdPane(
                 val progress = (current.toFloat() / item.targetCount.coerceAtLeast(1)).coerceIn(0f, 1f)
                 val completed = current >= item.targetCount
 
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("wird_card_${item.id}"),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (completed) {
-                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
-                        } else {
-                            MaterialTheme.colorScheme.surface
-                        },
-                    ),
+                    cornerRadius = 18.dp,
+                    containerColor = if (completed) {
+                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
                 ) {
                     Column(
                         modifier = Modifier
@@ -618,26 +613,21 @@ private fun MorningEveningWirdCard(
         else -> "لم يبدأ بعد"
     }
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("${testTagPrefix}_card"),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDone) {
-                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-        ),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isDone) {
-                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            },
-        ),
+        cornerRadius = 20.dp,
+        containerColor = if (isDone) {
+            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        outerBorderColor = if (isDone) {
+            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
+        } else {
+            HodaTheme.colors.MutedGold.copy(alpha = 0.40f)
+        },
     ) {
         Column(
             modifier = Modifier
@@ -743,7 +733,7 @@ private fun MorningEveningWirdCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    HodaOrnamentDivider(modifier = Modifier.padding(vertical = 4.dp))
                     category?.adhkar?.forEachIndexed { idx, dhikr ->
                         val done = (progressById[dhikr.uniqueId]?.completedCount ?: 0).coerceIn(0, dhikr.count)
                         val dhikrDone = done >= dhikr.count

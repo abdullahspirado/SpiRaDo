@@ -62,6 +62,9 @@ import com.example.ui.components.AdhanReadinessAndTestCard
 import com.example.ui.components.AdhanSoundSectionCard
 import com.example.ui.components.DetectMyLocationCard
 import com.example.ui.components.HijriAndFastingSettingsCard
+import com.example.ui.theme.hoda.HodaGoldHairline
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaOrnamentDivider
 import com.example.ui.theme.hoda.HodaTheme
 
 /**
@@ -134,27 +137,33 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(spacing.lg),
         ) {
             item {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(spacing.sm),
                 ) {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.testTag("settings_back_button"),
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_settings_back),
-                            tint = MaterialTheme.colorScheme.onBackground,
+                        IconButton(
+                            onClick = onBack,
+                            modifier = Modifier.testTag("settings_back_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.cd_settings_back),
+                                tint = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.settings_screen_title),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground,
                         )
                     }
-                    Text(
-                        text = stringResource(R.string.settings_screen_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
+                    HodaGoldHairline(color = HodaTheme.colors.MutedGold.copy(alpha = 0.55f))
                 }
             }
 
@@ -428,10 +437,7 @@ private fun SettingsSectionHeader(
                 color = MaterialTheme.colorScheme.onBackground,
             )
         }
-        HorizontalDivider(
-            thickness = spacing.hairline,
-            color = HodaTheme.colors.MutedGold.copy(alpha = 0.38f),
-        )
+        HodaOrnamentDivider()
     }
 }
 
@@ -444,16 +450,13 @@ private fun SettingsActionRowCard(
     testTag: String,
 ) {
     val spacing = HodaTheme.spacing
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(HodaTheme.shapes.card)
-            .clickable(onClick = onClick)
             .testTag(testTag),
-        shape = HodaTheme.shapes.card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
-        border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = spacing.cardElevation,
+        onClick = onClick,
     ) {
         Row(
             modifier = Modifier
@@ -510,14 +513,12 @@ private fun SettingsToggleRowCard(
     switchTestTag: String,
 ) {
     val spacing = HodaTheme.spacing
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
             .testTag(cardTestTag),
-        shape = HodaTheme.shapes.card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
-        border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = spacing.cardElevation,
     ) {
         Row(
             modifier = Modifier

@@ -85,6 +85,7 @@ import com.example.domain.adhkar.HisnAlMuslimDocument
 import com.example.domain.adhkar.HisnAlMuslimParser
 import com.example.domain.adhkar.HisnCategory
 import com.example.domain.adhkar.HisnDhikr
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -436,28 +437,18 @@ private fun HisnCategoryBrowser(
                         }
                         val isAllDone = category.adhkar.isNotEmpty() && completedCount >= category.adhkar.size
 
-                        Card(
+                        HodaIslamicCardFrame(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(18.dp))
-                                .clickable { onOpenCategory(category) }
                                 .testTag("hisn_category_${category.key}"),
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (isAllDone) {
-                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
-                                } else {
-                                    MaterialTheme.colorScheme.surface
-                                },
-                            ),
-                            border = BorderStroke(
-                                width = 1.dp,
-                                color = if (isAllDone) {
-                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant
-                                },
-                            ),
+                            containerColor = if (isAllDone) {
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            },
+                            elevation = HodaTheme.spacing.cardElevation,
+                            diamondSize = 5.dp,
+                            onClick = { onOpenCategory(category) },
                         ) {
                             Row(
                                 modifier = Modifier
@@ -548,16 +539,13 @@ private fun MorningEveningQuickCard(
     val progress = if (total > 0) completed.toFloat() / total else 0f
     val isDone = total > 0 && completed >= total
 
-    Card(
-        modifier = modifier
-            .clip(RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = HodaTheme.colors.PrimaryEmerald),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isDone) MaterialTheme.colorScheme.tertiary else HodaTheme.colors.MutedGold.copy(alpha = 0.55f),
-        ),
+    HodaIslamicCardFrame(
+        modifier = modifier,
+        containerColor = HodaTheme.colors.PrimaryEmerald,
+        isOnDarkSurface = true,
+        elevation = HodaTheme.spacing.cardElevation,
+        diamondSize = 5.dp,
+        onClick = onClick,
     ) {
         Column(
             modifier = Modifier
@@ -805,61 +793,14 @@ fun HisnCategoryReader(
                 }
             }
 
-            Card(
+            HodaIslamicCardFrame(
                 modifier = Modifier
                     .fillMaxSize()
                     .testTag("hisn_dhikr_page_$pageIndex"),
-                shape = HodaTheme.shapes.card,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(
-                    width = spacing.hairline,
-                    color = if (isCompleted) {
-                        primaryAccent.copy(alpha = 0.5f)
-                    } else {
-                        goldAccent.copy(alpha = 0.35f)
-                    },
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+                containerColor = MaterialTheme.colorScheme.surface,
+                elevation = spacing.cardElevation,
             ) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    // Subtle Islamic geometric double-hairline frame with tiny corner diamonds
-                    Canvas(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(spacing.sm),
-                    ) {
-                        val inset = 2.dp.toPx()
-                        val frameW = (size.width - inset * 2f).coerceAtLeast(0f)
-                        val frameH = (size.height - inset * 2f).coerceAtLeast(0f)
-                        val cornerR = 14.dp.toPx()
-                        drawRoundRect(
-                            color = goldAccent.copy(alpha = 0.2f),
-                            topLeft = Offset(inset, inset),
-                            size = Size(frameW, frameH),
-                            cornerRadius = CornerRadius(cornerR, cornerR),
-                            style = Stroke(width = 1.dp.toPx()),
-                        )
-
-                        // Delicate 4-point corner diamond accents
-                        val d = 4.dp.toPx()
-                        val corners = listOf(
-                            Offset(inset + cornerR * 0.65f, inset + cornerR * 0.65f),
-                            Offset(size.width - inset - cornerR * 0.65f, inset + cornerR * 0.65f),
-                            Offset(inset + cornerR * 0.65f, size.height - inset - cornerR * 0.65f),
-                            Offset(size.width - inset - cornerR * 0.65f, size.height - inset - cornerR * 0.65f),
-                        )
-                        val diamondColor = goldAccent.copy(alpha = 0.32f)
-                        corners.forEach { c ->
-                            val path = Path().apply {
-                                moveTo(c.x, c.y - d)
-                                lineTo(c.x + d, c.y)
-                                lineTo(c.x, c.y + d)
-                                lineTo(c.x - d, c.y)
-                                close()
-                            }
-                            drawPath(path = path, color = diamondColor)
-                        }
-                    }
 
                     Column(
                         modifier = Modifier

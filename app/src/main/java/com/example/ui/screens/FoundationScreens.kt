@@ -56,6 +56,8 @@ import com.example.R
 import com.example.data.local.entities.PrayerTime
 import com.example.domain.model.AppThemeMode
 import com.example.domain.model.UserPreferences
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaOrnamentDivider
 import com.example.ui.theme.hoda.HodaTheme
 import com.example.ui.theme.hoda.SafeDrawableImage
 
@@ -295,12 +297,10 @@ fun ThemeModeSelectorCard(
     onThemeModeChange: (AppThemeMode) -> Unit,
 ) {
     val spacing = HodaTheme.spacing
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier.fillMaxWidth(),
-        shape = HodaTheme.shapes.card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
-        border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = spacing.cardElevation,
     ) {
         Column(
             modifier = Modifier
@@ -315,9 +315,9 @@ fun ThemeModeSelectorCard(
             )
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 val modes = listOf(
-                    Triple(AppThemeMode.SYSTEM, "النظام", Icons.Filled.SettingsBrightness),
-                    Triple(AppThemeMode.LIGHT, "نهاري", Icons.Filled.LightMode),
-                    Triple(AppThemeMode.DARK, "ليلي", Icons.Filled.DarkMode),
+                    Triple(AppThemeMode.LIGHT, "فاتح", Icons.Filled.LightMode),
+                    Triple(AppThemeMode.DARK, "داكن", Icons.Filled.DarkMode),
+                    Triple(AppThemeMode.SYSTEM, "حسب النظام", Icons.Filled.SettingsBrightness),
                 )
                 modes.forEachIndexed { index, (mode, shortLabel, icon) ->
                     SegmentedButton(
@@ -388,15 +388,14 @@ fun MoreShellScreen(
 
             // Prominent entry to consolidated Settings
             item {
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(HodaTheme.shapes.card)
-                        .clickable(onClick = onOpenSettings)
                         .testTag("more_open_settings_button"),
-                    shape = HodaTheme.shapes.card,
-                    colors = CardDefaults.cardColors(containerColor = HodaTheme.colors.PrimaryEmerald),
-                    elevation = CardDefaults.cardElevation(defaultElevation = spacing.heroElevation),
+                    containerColor = HodaTheme.colors.PrimaryEmerald,
+                    isOnDarkSurface = true,
+                    elevation = spacing.heroElevation,
+                    onClick = onOpenSettings,
                 ) {
                     Row(
                         modifier = Modifier
@@ -457,10 +456,7 @@ fun MoreShellScreen(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
-                    HorizontalDivider(
-                        thickness = spacing.hairline,
-                        color = HodaTheme.colors.MutedGold.copy(alpha = 0.38f),
-                    )
+                    HodaOrnamentDivider()
                 }
             }
 
@@ -536,16 +532,13 @@ private fun MoreToolCard(
     testTag: String,
 ) {
     val spacing = HodaTheme.spacing
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(HodaTheme.shapes.card)
-            .clickable(onClick = onClick)
             .testTag(testTag),
-        shape = HodaTheme.shapes.card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
-        border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = spacing.cardElevation,
+        onClick = onClick,
     ) {
         Row(
             modifier = Modifier

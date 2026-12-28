@@ -4,9 +4,9 @@ import com.example.domain.adhan.AdhanSoundPreferences
 import com.example.domain.salawat.SalawatReminderPreferences
 
 enum class AppThemeMode(val labelAr: String) {
-    SYSTEM("تلقائي حسب النظام"),
-    LIGHT("الوضع النهاري"),
-    DARK("الوضع الليلي"),
+    SYSTEM("حسب النظام"),
+    LIGHT("فاتح"),
+    DARK("داكن"),
 }
 
 enum class LocationMode(val labelAr: String) {
@@ -121,7 +121,7 @@ data class UserPreferences(
     val calculationMethod: CalculationMethod = CalculationMethod.UMM_AL_QURA,
     val asrMadhab: AsrMadhab = AsrMadhab.SHAFI,
     val adjustments: PrayerMinuteAdjustments = PrayerMinuteAdjustments(),
-    val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
+    val themeMode: AppThemeMode = AppThemeMode.LIGHT,
     val quranFontSizeSp: Float = 22f,
     val lastQuranPage: Int = 1,
     val hapticEnabled: Boolean = true,
