@@ -82,6 +82,14 @@ fun resolveSafeCalligraphyFontFamily(context: Context): FontFamily =
         ),
     )
 
+fun resolveSafeAmiriBoldFontFamily(context: Context): FontFamily =
+    HodaSafeResources.resolveSafeFontFamily(
+        context = context,
+        resId = R.font.amiri,
+        weights = listOf(FontWeight.Bold, FontWeight.ExtraBold),
+        fallback = FontFamily.Serif,
+    )
+
 fun resolveHodaTypography(context: Context): Typography {
     val uiFont = resolveSafeTajawalFontFamily(context)
     return buildHodaTypography(uiFont)

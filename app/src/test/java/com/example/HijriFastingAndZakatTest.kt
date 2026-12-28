@@ -99,7 +99,7 @@ class HijriFastingAndZakatTest {
         val sundayTypes = FastingReminderPlanner.evaluateEvening(sunday, hijriOffsetDays = 0)
         assertTrue(FastingReminderType.MONDAY_EVE in sundayTypes)
         assertEquals(
-            "غدا الاثنين، لو حابب تصوم تذكير لطيف بالنيّة",
+            "غدًا الاثنين، إن رغبت في الصيام فهذا تذكير لطيف بالنية",
             FastingReminderType.MONDAY_EVE.messageAr,
         )
 
@@ -114,7 +114,7 @@ class HijriFastingAndZakatTest {
         val wednesdayTypes = FastingReminderPlanner.evaluateEvening(wednesday, hijriOffsetDays = 0)
         assertTrue(FastingReminderType.THURSDAY_EVE in wednesdayTypes)
         assertEquals(
-            "غدا الخميس، لو حابب تصوم تذكير لطيف بالنيّة",
+            "غدًا الخميس، إن رغبت في الصيام فهذا تذكير لطيف بالنية",
             FastingReminderType.THURSDAY_EVE.messageAr,
         )
 
@@ -129,7 +129,7 @@ class HijriFastingAndZakatTest {
         val day12Types = FastingReminderPlanner.evaluateEvening(hijriDay12, hijriOffsetDays = 0)
         assertTrue(FastingReminderType.WHITE_DAYS_EVE in day12Types)
         assertEquals(
-            "غدا تبدأ الأيام البيض (١٣ و١٤ و١٥)، لو حابب تصومهم أو تعمل حسابك",
+            "غدًا تبدأ الأيام البيض (١٣ و١٤ و١٥)، إن رغبت في صيامها والاستعداد لها",
             FastingReminderType.WHITE_DAYS_EVE.messageAr,
         )
 

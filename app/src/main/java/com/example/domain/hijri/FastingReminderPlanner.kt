@@ -14,21 +14,21 @@ enum class FastingReminderType(
     MONDAY_EVE(
         id = 1,
         titleAr = "تذكير بصيام الاثنين",
-        messageAr = "غدا الاثنين، لو حابب تصوم تذكير لطيف بالنيّة",
+        messageAr = "غدًا الاثنين، إن رغبت في الصيام فهذا تذكير لطيف بالنية",
     ),
 
     /** Wednesday evening — reminder for fasting Thursday */
     THURSDAY_EVE(
         id = 2,
         titleAr = "تذكير بصيام الخميس",
-        messageAr = "غدا الخميس، لو حابب تصوم تذكير لطيف بالنيّة",
+        messageAr = "غدًا الخميس، إن رغبت في الصيام فهذا تذكير لطيف بالنية",
     ),
 
     /** Evening of Hijri day 12 — reminder for White Days (13, 14, 15) */
     WHITE_DAYS_EVE(
         id = 3,
         titleAr = "تذكير بالأيام البيض",
-        messageAr = "غدا تبدأ الأيام البيض (١٣ و١٤ و١٥)، لو حابب تصومهم أو تعمل حسابك",
+        messageAr = "غدًا تبدأ الأيام البيض (١٣ و١٤ و١٥)، إن رغبت في صيامها والاستعداد لها",
     ),
 }
 

@@ -57,6 +57,7 @@ class HodaThemeAndHomeTest {
         assertEquals(Color(0xFF16211D), HodaColors.DarkCard)
         assertEquals(Color(0xFFFBF9F2), HodaColors.ShortcutCreamTile)
         assertEquals(Color(0xFF1A2722), HodaColors.DarkShortcutTile)
+        assertEquals(Color(0xFFFBF7EA), HodaColors.MushafPaper)
         assertEquals(AppThemeMode.LIGHT, UserPreferences().themeMode)
 
         assertEquals(4.dp, HodaSpacing.xs)
@@ -151,6 +152,7 @@ class HodaThemeAndHomeTest {
         composeTestRule.onNodeWithTag("home_top_bar").assertIsDisplayed()
         composeTestRule.onNodeWithTag("home_next_prayer_card").assertIsDisplayed()
         composeTestRule.onNodeWithTag("home_hero_ornament_dome", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("home_hero_kaaba_image", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("home_next_prayer_countdown", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("today_prayer_times_card").assertIsDisplayed()
         composeTestRule.onNodeWithTag("today_prayer_item_fajr", useUnmergedTree = true).assertIsDisplayed()
@@ -182,7 +184,12 @@ class HodaThemeAndHomeTest {
         ).forEach { imageTag ->
             composeTestRule.onNodeWithTag(imageTag, useUnmergedTree = true).assertIsDisplayed()
         }
-        composeTestRule.onNodeWithTag("home_shortcut_ruqyah_calligraphy_text", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("home_shortcut_ruqyah_calligraphy_text", useUnmergedTree = true)
+            .assertIsDisplayed()
+        composeTestRule.onNode(
+            hasText("الرقية\nالشرعية") and hasTestTag("home_shortcut_ruqyah_calligraphy_text"),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
         assertEquals(0, composeTestRule.onAllNodesWithTag("home_shortcut_ruqyah_image", useUnmergedTree = true).fetchSemanticsNodes().size)
 
         composeTestRule.onNodeWithTag("home_shortcut_qibla").performClick()

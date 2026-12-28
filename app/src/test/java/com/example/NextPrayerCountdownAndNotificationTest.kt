@@ -200,7 +200,7 @@ class NextPrayerCountdownAndNotificationTest {
             bodyAr = "متبقي على صلاة العصر: ساعة و٢٣ دقيقة",
         )
         assertEquals(PrayerAlertScheduler.CHANNEL_NEXT_PRAYER_ONGOING, notification.channelId)
-        assertEquals("الصلاة الجاية", notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+        assertEquals("الصلاة القادمة", notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
         assertEquals(
             "متبقي على صلاة العصر: ساعة و٢٣ دقيقة",
             notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),

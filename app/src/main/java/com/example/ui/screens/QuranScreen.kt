@@ -22,6 +22,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -33,10 +35,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TextDecrease
 import androidx.compose.material.icons.filled.TextIncrease
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +57,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -78,12 +79,19 @@ import com.example.domain.quran.MushafFormatting
 import com.example.domain.quran.MushafPage
 import com.example.domain.quran.MushafSurah
 import com.example.domain.quran.QuranSearchIndex
+import com.example.ui.components.MushafAyahRosetteMarker
+import com.example.ui.components.MushafPageMarginHeader
+import com.example.ui.components.MushafPrintedPageFrame
+import com.example.ui.components.MushafSurahHeaderBanner
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldDeep
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavyDeep
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaColors
+import com.example.ui.theme.hoda.HodaGoldHairline
+import com.example.ui.theme.hoda.HodaOrnamentDivider
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -231,7 +239,7 @@ fun QuranScreen(
         bookmarks.map { it.surahNumber to it.ayahNumber }.toSet()
     }
 
-    val outerBg = if (isNightMode) NoorNavyDeep else Color(0xFFF3EBDA)
+    val outerBg = if (isNightMode) HodaColors.DarkBackground else HodaColors.MushafOuterBgLight
 
     Box(
         modifier = Modifier
@@ -374,10 +382,10 @@ private fun MushafTopBar(
     onToggleNightMode: () -> Unit,
     onOpenAbout: () -> Unit,
 ) {
-    val barBg = if (isNightMode) NoorNavySurface else Color(0xFFFAF3E3)
-    val accentGold = if (isNightMode) NoorGoldLight else NoorGoldDeep
-    val primaryText = if (isNightMode) Color(0xFFF5EFE2) else Color(0xFF231C12)
-    val borderColor = if (isNightMode) NoorGold.copy(alpha = 0.35f) else NoorGoldDeep.copy(alpha = 0.35f)
+    val barBg = if (isNightMode) HodaColors.DarkCard else HodaColors.MushafTopBarLight
+    val accentGold = if (isNightMode) HodaColors.MutedGoldSoft else HodaColors.MutedGoldDeep
+    val primaryText = if (isNightMode) HodaColors.DarkPrimaryText else HodaColors.MushafInkLight
+    val borderColor = if (isNightMode) HodaColors.MutedGold.copy(alpha = 0.35f) else HodaColors.MutedGold.copy(alpha = 0.45f)
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -450,7 +458,7 @@ private fun MushafTopBar(
                 }
             }
 
-            HorizontalDivider(color = borderColor)
+            HodaGoldHairline(color = HodaColors.MutedGold.copy(alpha = 0.40f))
 
             // Reader Action Controls: Index, Font A-/A+, Night Mode, About
             Row(
@@ -545,6 +553,12 @@ private fun MushafTopBar(
                     }
                 }
             }
+
+            // Unified thin calm gold hairline directly below the Mushaf top bar
+            HodaGoldHairline(
+                color = HodaColors.MutedGold.copy(alpha = 0.60f),
+                thickness = 1.dp,
+            )
         }
     }
 }
@@ -559,46 +573,67 @@ private fun MushafPageView(
     selectedAyahKey: Pair<Int, Int>?,
     onAyahLongPress: (MushafAyah) -> Unit,
 ) {
-    val paperBg = if (isNightMode) Color(0xFF0F1929) else Color(0xFFFDF8EB)
-    val frameGold = if (isNightMode) NoorGold.copy(alpha = 0.55f) else NoorGoldDeep.copy(alpha = 0.55f)
-    val inkColor = if (isNightMode) Color(0xFFF3EEE1) else Color(0xFF1D170F)
-    val ayahMarkerColor = if (isNightMode) NoorGoldLight else Color(0xFF8C661A)
-    val bookmarkHighlight = if (isNightMode) NoorGold.copy(alpha = 0.24f) else NoorGold.copy(alpha = 0.26f)
-    val selectedHighlight = if (isNightMode) NoorGoldLight.copy(alpha = 0.34f) else NoorGold.copy(alpha = 0.38f)
+    val frameGold = HodaColors.MutedGold
+    val inkColor = if (isNightMode) HodaColors.MushafInkDark else HodaColors.MushafInkLight
+    val ayahMarkerColor = if (isNightMode) HodaColors.MutedGoldSoft else HodaColors.MushafRosetteTextLight
+    val bookmarkHighlight = HodaColors.MutedGold.copy(alpha = if (isNightMode) 0.24f else 0.24f)
+    val selectedHighlight = HodaColors.MutedGold.copy(alpha = if (isNightMode) 0.34f else 0.36f)
 
     val segments = remember(page) {
         pageSegmentsCache.get(page.page) ?: groupPageAyahsBySurah(page.ayahs).also {
             pageSegmentsCache.put(page.page, it)
         }
     }
+    val surahsOnPage = remember(mushaf, page.page) {
+        mushaf.surahsOnPage(page)
+    }
+    val surahSummaryAr = remember(surahsOnPage) {
+        when (surahsOnPage.size) {
+            0 -> ""
+            1 -> "سورة ${surahsOnPage.first().nameAr}"
+            else -> surahsOnPage.joinToString(" • ") { it.nameAr }
+        }
+    }
+    val isJuzStartPage = remember(mushaf, page.page, page.juz) {
+        mushaf.juzEntries.any { it.juz == page.juz && it.startPage == page.page }
+    }
     val scrollState = rememberScrollState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .padding(horizontal = 10.dp, vertical = 8.dp)
             .testTag("mushaf_page_${page.page}"),
     ) {
-        Card(
+        MushafPrintedPageFrame(
+            pageNumber = page.page,
+            isNightMode = isNightMode,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = paperBg),
-            border = BorderStroke(1.5.dp, frameGold),
-            elevation = CardDefaults.cardElevation(defaultElevation = if (isNightMode) 2.dp else 3.dp),
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
+                // Printed Mushaf alternating margin header with Juz badge & current Surah
+                MushafPageMarginHeader(
+                    pageNumber = page.page,
+                    juzNumber = page.juz,
+                    surahSummaryAr = surahSummaryAr,
+                    isOddPage = (page.page % 2) == 1,
+                    isJuzStartPage = isJuzStartPage,
+                    isNightMode = isNightMode,
+                    modifier = Modifier.padding(bottom = 6.dp),
+                )
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
                         .verticalScroll(scrollState),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     if (page.page <= 2) {
                         Spacer(modifier = Modifier.height(6.dp))
@@ -635,8 +670,8 @@ private fun MushafPageView(
                             segmentIndex = segIdx,
                             segment = segment,
                             fontSizeSp = fontSizeSp,
+                            isNightMode = isNightMode,
                             inkColor = inkColor,
-                            markerColor = ayahMarkerColor,
                             bookmarkHighlight = bookmarkHighlight,
                             selectedHighlight = selectedHighlight,
                             bookmarkedKeys = bookmarkedKeys,
@@ -647,11 +682,14 @@ private fun MushafPageView(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider(color = frameGold.copy(alpha = 0.35f))
                 Spacer(modifier = Modifier.height(6.dp))
+                HodaOrnamentDivider(
+                    color = frameGold.copy(alpha = 0.45f),
+                    diamondColor = frameGold.copy(alpha = 0.85f),
+                )
+                Spacer(modifier = Modifier.height(4.dp))
 
-                // Page Footer: Ornate Page Number
+                // Page Footer: Hint + Ornate Page Number
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -660,15 +698,15 @@ private fun MushafPageView(
                     Text(
                         text = stringResource(R.string.mushaf_long_press_hint),
                         style = MaterialTheme.typography.labelSmall,
-                        color = inkColor.copy(alpha = 0.55f),
+                        color = inkColor.copy(alpha = 0.58f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = RoundedCornerShape(8.dp),
                         color = frameGold.copy(alpha = 0.14f),
-                        border = BorderStroke(1.dp, frameGold.copy(alpha = 0.5f)),
+                        border = BorderStroke(0.85.dp, frameGold.copy(alpha = 0.65f)),
                     ) {
                         Text(
                             text = MushafFormatting.toArabicIndicDigits(page.page),
@@ -677,7 +715,7 @@ private fun MushafPageView(
                             color = ayahMarkerColor,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier
-                                .padding(horizontal = 14.dp, vertical = 2.dp)
+                                .padding(horizontal = 12.dp, vertical = 2.dp)
                                 .testTag("mushaf_page_number_${page.page}"),
                         )
                     }
@@ -688,62 +726,13 @@ private fun MushafPageView(
 }
 
 @Composable
-private fun MushafSurahHeaderBanner(
-    surah: MushafSurah,
-    isNightMode: Boolean,
-) {
-    val bannerBg = if (isNightMode) Color(0xFF172742) else Color(0xFFF3E6C8)
-    val borderColor = if (isNightMode) NoorGold.copy(alpha = 0.7f) else NoorGoldDeep.copy(alpha = 0.7f)
-    val titleColor = if (isNightMode) NoorGoldLight else Color(0xFF4A330B)
-    val metaColor = if (isNightMode) Color(0xFFC9D4E6) else Color(0xFF6B5326)
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("mushaf_surah_header_${surah.number}"),
-        shape = RoundedCornerShape(14.dp),
-        color = bannerBg,
-        border = BorderStroke(1.25.dp, borderColor),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = surah.revelationTypeAr,
-                style = MaterialTheme.typography.labelSmall,
-                color = metaColor,
-                fontWeight = FontWeight.Medium,
-            )
-            Text(
-                text = "سورة ${surah.nameAr}",
-                fontFamily = AmiriFontFamily,
-                style = MaterialTheme.typography.titleLarge,
-                color = titleColor,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = "${MushafFormatting.toArabicIndicDigits(surah.ayahCount)} آية",
-                style = MaterialTheme.typography.labelSmall,
-                color = metaColor,
-                fontWeight = FontWeight.Medium,
-            )
-        }
-    }
-}
-
-@Composable
 private fun MushafContinuousAyahParagraph(
     pageNumber: Int,
     segmentIndex: Int,
     segment: PageSurahSegment,
     fontSizeSp: Float,
+    isNightMode: Boolean,
     inkColor: Color,
-    markerColor: Color,
     bookmarkHighlight: Color,
     selectedHighlight: Color,
     bookmarkedKeys: Set<Pair<Int, Int>>,
@@ -754,10 +743,32 @@ private fun MushafContinuousAyahParagraph(
     val haptic = LocalHapticFeedback.current
     var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
 
+    val inlineContent = remember(segment, fontSizeSp, isNightMode) {
+        segment.ayahs.associate { ayah ->
+            val id = "ayah_${ayah.surah}_${ayah.ayah}"
+            val digitsLen = MushafFormatting.toArabicIndicDigits(ayah.ayah).length
+            // Strictly bounded so the golden rosette never exceeds the verse line font size
+            val widthFactor = if (digitsLen >= 3) 1.08f else 0.98f
+            val heightFactor = 0.98f
+            id to InlineTextContent(
+                placeholder = Placeholder(
+                    width = (fontSizeSp * widthFactor).sp,
+                    height = (fontSizeSp * heightFactor).sp,
+                    placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
+                ),
+            ) {
+                MushafAyahRosetteMarker(
+                    ayahNumber = ayah.ayah,
+                    fontSizeSp = fontSizeSp,
+                    isNightMode = isNightMode,
+                )
+            }
+        }
+    }
+
     val annotatedParagraph = remember(
         segment,
         inkColor,
-        markerColor,
         bookmarkHighlight,
         selectedHighlight,
         bookmarkedKeys,
@@ -780,17 +791,12 @@ private fun MushafContinuousAyahParagraph(
                 )
                 withStyle(SpanStyle(color = inkColor, background = highlightBg)) {
                     append(ayah.text)
-                }
-                withStyle(
-                    SpanStyle(
-                        color = markerColor,
-                        fontWeight = FontWeight.Bold,
-                        background = highlightBg,
-                    ),
-                ) {
                     append("\u00A0")
-                    append(MushafFormatting.ayahEndMarker(ayah.ayah))
                 }
+                appendInlineContent(
+                    id = "ayah_${ayah.surah}_${ayah.ayah}",
+                    alternateText = MushafFormatting.ayahEndMarker(ayah.ayah),
+                )
                 pop()
 
                 if (index < segment.ayahs.lastIndex) {
@@ -806,10 +812,11 @@ private fun MushafContinuousAyahParagraph(
 
     BasicText(
         text = annotatedParagraph,
+        inlineContent = inlineContent,
         style = TextStyle(
             fontFamily = AmiriFontFamily,
             fontSize = fontSizeSp.sp,
-            lineHeight = (fontSizeSp * 1.95f).sp,
+            lineHeight = (fontSizeSp * 1.98f).sp,
             color = inkColor,
             textDirection = TextDirection.Rtl,
             textAlign = if (centeredLayout) TextAlign.Center else TextAlign.Justify,

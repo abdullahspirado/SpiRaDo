@@ -1402,9 +1402,9 @@ class NoorViewModel(
             preferencesRepository.setNextPrayerNotificationEnabled(enabled)
             postAdhanFeedback(
                 if (enabled) {
-                    "تم تفعيل إشعار الصلاة الجاية الدائم في شريط الإشعارات."
+                    "تم تفعيل إشعار الصلاة القادمة الدائم في شريط الإشعارات."
                 } else {
-                    "تم إيقاف إشعار الصلاة الجاية الدائم."
+                    "تم إيقاف إشعار الصلاة القادمة الدائم."
                 },
             )
         }

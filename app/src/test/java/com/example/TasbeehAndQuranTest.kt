@@ -274,12 +274,17 @@ class TasbeehAndQuranTest {
         composeTestRule.onNodeWithTag("mushaf_page_1").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mushaf_header_surah").assertTextContains("الفاتحة", substring = true)
         composeTestRule.onNodeWithTag("mushaf_header_juz").assertTextContains("١", substring = true)
+        composeTestRule.onNodeWithTag("mushaf_page_juz_margin_1", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("mushaf_surah_header_1").assertIsDisplayed()
         composeTestRule.onNodeWithTag("mushaf_basmalah_1").assertDoesNotExist()
         composeTestRule.onNodeWithTag("mushaf_page_number_1").assertTextContains("١", substring = true)
 
-        // Increase font size & toggle Night Mode
-        composeTestRule.onNodeWithTag("mushaf_font_increase").performClick()
+        // Check smallest font size (16sp) renders cleanly without clipping, then increase font size & toggle Night Mode
+        repeat(4) { composeTestRule.onNodeWithTag("mushaf_font_decrease").performClick() }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("mushaf_page_1").assertIsDisplayed()
+        assertEquals(16f, currentFontSize, 0.01f)
+        repeat(4) { composeTestRule.onNodeWithTag("mushaf_font_increase").performClick() }
         composeTestRule.onNodeWithTag("mushaf_night_mode_toggle").performClick()
         composeTestRule.waitForIdle()
         assertEquals(24f, currentFontSize, 0.01f)

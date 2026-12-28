@@ -35,7 +35,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Lightweight silent foreground service (`specialUse`) that keeps an ongoing notification titled
- * `"الصلاة الجاية"` in the system notification shade displaying the upcoming prayer name and
+ * `"الصلاة القادمة"` in the system notification shade displaying the upcoming prayer name and
  * remaining time in pure Arabic, updated once every minute. Tapping opens the Prayer Times tab.
  */
 class NextPrayerForegroundService : Service() {

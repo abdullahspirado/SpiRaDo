@@ -49,4 +49,16 @@ object HodaColors {
     val WarningAmber = Color(0xFFB45309)
     val WarningAmberDark = Color(0xFFF5B041)
     val CompassNorthAccent = Color(0xFFD94A4A)
+
+    // Printed Mushaf Tokens
+    val MushafOuterBgLight = Color(0xFFF2ECE0)
+    val MushafPaper = Color(0xFFFBF7EA)
+    val MushafPaperDark = Color(0xFF0F1915)
+    val MushafBannerLight = Color(0xFFF3ECD6)
+    val MushafBannerDark = Color(0xFF152922)
+    val MushafInkLight = Color(0xFF1D170F)
+    val MushafInkDark = Color(0xFFF3EEE1)
+    val MushafRosetteTextLight = Color(0xFF4A330B)
+    val MushafTopBarLight = Color(0xFFFAF3E3)
+    val MushafMetaLight = Color(0xFF6B5326)
 }

@@ -7,7 +7,7 @@ import com.example.domain.prayer.NextPrayerInfo
 import com.example.domain.prayer.PrayerTimeCalculator
 
 /**
- * Pure deterministic formatter & timing calculator for the ongoing silent "الصلاة الجاية"
+ * Pure deterministic formatter & timing calculator for the ongoing silent "الصلاة القادمة"
  * notification body, e.g. `"متبقي على صلاة العصر: ساعة و٢٣ دقيقة"`.
  * Uses pure Arabic words and Arabic-Indic digits with zero Latin characters.
  */

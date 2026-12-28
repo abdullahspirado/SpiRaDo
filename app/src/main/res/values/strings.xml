@@ -375,7 +375,7 @@
     <string name="adhan_exact_alarm_warning">إذن المنبهات الدقيقة غير مفعّل؛ قد يتأخر الأذان عن وقته الفعلي أثناء سكون الهاتف.</string>
     <string name="adhan_exact_alarm_button">تفعيل المنبهات الدقيقة للأذان</string>
     <string name="adhan_battery_title">العمل في الخلفية (استثناء البطارية)</string>
-    <string name="adhan_battery_explanation">استثناء التطبيق من تحسين البطارية ضروري حتى يشتغل الأذان في وقته ولا يوقفه النظام في الخلفية.</string>
+    <string name="adhan_battery_explanation">استثناء التطبيق من تحسين البطارية ضروري حتى يعمل الأذان في وقته ولا يوقفه النظام في الخلفية.</string>
     <string name="adhan_battery_button">السماح بالعمل في الخلفية</string>
     <string name="adhan_battery_enabled_badge">مسموح بالعمل في الخلفية بدون قيود</string>
     <string name="adhan_test_one_minute_button">تجربة الأذان بعد دقيقة</string>
@@ -387,8 +387,8 @@
     <string name="adhan_notif_status_disabled">الإشعارات غير مفعلة</string>
     <string name="adhan_notif_permanently_denied_message">تم رفض إذن الإشعارات نهائيًا؛ يحتاج الأذان إلى تفعيل الإشعارات من إعدادات التطبيق في النظام ليظهر في شريط الإشعارات.</string>
     <string name="adhan_open_app_settings_button">فتح إعدادات التطبيق</string>
-    <string name="next_prayer_notif_title">الصلاة الجاية</string>
-    <string name="next_prayer_notif_toggle_title">إشعار الصلاة الجاية الدائم</string>
+    <string name="next_prayer_notif_title">الصلاة القادمة</string>
+    <string name="next_prayer_notif_toggle_title">إشعار الصلاة القادمة الدائم</string>
     <string name="next_prayer_notif_toggle_desc">يعرض اسم الصلاة القادمة والوقت المتبقي لها في شريط الإشعارات ويتحدث كل دقيقة، والضغط عليه يفتح شاشة المواقيت.</string>
     <string name="next_prayer_channel_name">الوقت المتبقي للصلاة القادمة</string>
     <string name="next_prayer_channel_desc">إشعار هادئ ثابت بدون صوت يعرض الصلاة القادمة والوقت المتبقي لها</string>
@@ -403,7 +403,7 @@
     <string name="app_health_status_missing">غير ممنوح</string>
     <string name="app_health_notif_title">إذن الإشعارات</string>
     <string name="app_health_notif_desc">ضروري لإظهار شريط الصلاة القادمة وإشعارات الأذان.</string>
-    <string name="app_health_notif_closed_warning">الإشعارات مقفولة حاليًا، لذلك لن يعمل شريط الصلاة القادمة أو إشعار الأذان حتى يتم تفعيلها.</string>
+    <string name="app_health_notif_closed_warning">الإشعارات مغلقة حاليًا، لذلك لن يعمل شريط الصلاة القادمة أو إشعار الأذان حتى يتم تفعيلها.</string>
     <string name="app_health_notif_granted_feedback">تم تفعيل إذن الإشعارات بنجاح.</string>
     <string name="app_health_notif_denied_feedback">لم يتم منح إذن الإشعارات. يمكنك تفعيله من إعدادات النظام.</string>
     <string name="app_health_fix_now">تفعيل الآن</string>
@@ -416,7 +416,7 @@
     <string name="app_health_exact_alarm_desc">يضمن انطلاق الأذان في موعده الدقيق حتى أثناء سكون الهاتف.</string>
     <string name="app_health_open_exact_alarm_settings">فتح شاشة السماح بالمنبهات الدقيقة</string>
     <string name="app_health_service_title">خدمة شريط الصلاة القادمة</string>
-    <string name="app_health_service_running">شغالة الآن</string>
+    <string name="app_health_service_running">تعمل الآن</string>
     <string name="app_health_service_stopped">متوقفة حاليًا</string>
     <string name="app_health_service_desc">تعمل في الخلفية لتحديث العداد كل دقيقة وتبقى قيد التشغيل مع حارس تلقائي كل ١٥ دقيقة.</string>
     <string name="app_health_restart_service_button">إعادة تشغيل الخدمة</string>
@@ -459,7 +459,7 @@
     <string name="floating_tasbeeh_perm_open">فتح الإعدادات</string>
     <string name="floating_tasbeeh_perm_cancel">إلغاء</string>
     <string name="app_health_floating_title">المسبحة العائمة وصلاحية الظهور</string>
-    <string name="app_health_floating_running">شغالة الآن</string>
+    <string name="app_health_floating_running">تعمل الآن</string>
     <string name="app_health_floating_stopped">متوقفة</string>
     <string name="app_health_floating_desc">تحتاج إلى صلاحية الظهور فوق التطبيقات لتعمل المسبحة العائمة بحباتها بعد الخروج من التطبيق.</string>
     <string name="app_health_floating_open_perm">فتح شاشة السماح بالظهور</string>
@@ -476,6 +476,7 @@
     <string name="home_shortcut_dua">الدعاء</string>
     <string name="home_shortcut_goals">الأهداف</string>
     <string name="home_shortcut_ruqyah">الرقية</string>
+    <string name="home_shortcut_ruqyah_tile_two_lines">الرقية\nالشرعية</string>
     <string name="home_shortcut_prayer_times">أوقات الصلاة</string>
     <string name="home_continue_quran_title">أكمل قراءة القرآن</string>
     <string name="home_continue_quran_subtitle_page">صفحة %1$d</string>
@@ -509,7 +510,7 @@
     <string name="more_tools_title">الأدوات والخدمات</string>
 
     <!-- Floating Tasbeeh Completion -->
-    <string name="floating_tasbeeh_group_done">خلصت أذكارك</string>
+    <string name="floating_tasbeeh_group_done">أتممت أذكارك</string>
     <string name="floating_tasbeeh_restart">ابدأ من جديد</string>
 
     <!-- Good Deeds Monthly Goals ("وقفة مع النفس") -->
@@ -523,7 +524,7 @@
     <string name="good_deeds_today_section">هدفا اليوم</string>
     <string name="good_deeds_done_button">تم</string>
     <string name="good_deeds_undo_button">تراجع</string>
-    <string name="good_deeds_note_label">اكتب حصل إيه</string>
+    <string name="good_deeds_note_label">اكتب ما حدث</string>
     <string name="good_deeds_note_hint">اكتب سطرًا اختياريًا عما فعلته…</string>
     <string name="good_deeds_note_saved_prefix">ما حدث: %1$s</string>
     <string name="good_deeds_note_save_cd">حفظ الملاحظة</string>
@@ -544,5 +545,5 @@
     <string name="good_deeds_reminder_toggle_title">تذكير أهداف الأعمال الصالحة</string>
     <string name="good_deeds_reminder_toggle_desc">تذكير هادئ واحد يوميًا بعد صلاة العشاء بهدفَي اليوم</string>
     <string name="good_deeds_reminder_notif_title">وقفة مع النفس</string>
-    <string name="good_deeds_reminder_notif_body">فيه هدفين خير مستنيينك النهارده قبل ما اليوم يخلص.</string>
+    <string name="good_deeds_reminder_notif_body">هناك هدفا خير ينتظرانك اليوم قبل نهايته.</string>
 </resources>

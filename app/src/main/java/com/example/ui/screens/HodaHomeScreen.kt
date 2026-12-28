@@ -2,10 +2,12 @@ package com.example.ui.screens
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -43,10 +45,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,7 +72,7 @@ import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaOrnamentDivider
 import com.example.ui.theme.hoda.HodaTheme
 import com.example.ui.theme.hoda.SafeDrawableImage
-import com.example.ui.theme.hoda.resolveSafeCalligraphyFontFamily
+import com.example.ui.theme.hoda.resolveSafeAmiriBoldFontFamily
 import kotlinx.coroutines.delay
 
 /**
@@ -355,18 +362,20 @@ private fun HomeNextPrayerHeroCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(spacing.xl),
+                .padding(horizontal = spacing.xl, vertical = spacing.md),
         ) {
+            // Subtle dome kept tucked at top-end so the area directly behind the Kaaba stays pure emerald gradient
             HomeHeroDomeDecoration(
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .size(spacing.heroDomeSize)
-                    .alpha(0.24f),
+                    .align(Alignment.TopEnd)
+                    .size(72.dp)
+                    .alpha(0.14f),
             )
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -409,14 +418,18 @@ private fun HomeNextPrayerHeroCard(
                     },
                     style = MaterialTheme.typography.headlineMedium,
                     color = HodaTheme.colors.OnEmerald,
-                    modifier = Modifier.testTag("home_next_prayer_name"),
+                    modifier = Modifier
+                        .align(Alignment.Start)
+                        .testTag("home_next_prayer_name"),
                 )
 
                 Text(
                     text = countdownText,
-                    style = MaterialTheme.typography.displayLarge,
+                    style = MaterialTheme.typography.displaySmall,
                     color = HodaTheme.colors.OnEmerald,
-                    modifier = Modifier.testTag("home_next_prayer_countdown"),
+                    modifier = Modifier
+                        .align(Alignment.Start)
+                        .testTag("home_next_prayer_countdown"),
                 )
 
                 // Ornamental calm gold divider
@@ -430,9 +443,26 @@ private fun HomeNextPrayerHeroCard(
                         text = prayerTimeText,
                         style = MaterialTheme.typography.titleMedium,
                         color = HodaTheme.colors.OnEmeraldMuted,
-                        modifier = Modifier.testTag("home_next_prayer_time"),
+                        modifier = Modifier
+                            .align(Alignment.Start)
+                            .testTag("home_next_prayer_time"),
                     )
                 }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                // Transparent Kaaba 3D resting directly on the emerald gradient (~45% of card height)
+                Image(
+                    painter = painterResource(id = R.drawable.kaaba_3d),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(114.dp)
+                        .testTag("home_hero_kaaba_image"),
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
             }
         }
     }
@@ -640,8 +670,9 @@ private fun HomeShortcutTile(
 ) {
     val spacing = HodaTheme.spacing
     val context = LocalContext.current
-    val calligraphyFont = remember(context) {
-        resolveSafeCalligraphyFontFamily(context)
+    val density = LocalDensity.current
+    val ruqyahBoldFont = remember(context) {
+        resolveSafeAmiriBoldFontFamily(context)
     }
     val tileBackground = if (HodaTheme.isDark) {
         HodaTheme.colors.DarkShortcutTile
@@ -667,13 +698,13 @@ private fun HomeShortcutTile(
             diamondSize = 5.dp,
             borderGap = 2.5.dp,
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(spacing.md),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (item.iconRes != null) {
+            if (item.iconRes != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(spacing.md),
+                    contentAlignment = Alignment.Center,
+                ) {
                     SafeDrawableImage(
                         resId = item.iconRes,
                         contentDescription = stringResource(item.labelRes),
@@ -683,17 +714,56 @@ private fun HomeShortcutTile(
                             .fillMaxSize()
                             .testTag("${item.testTag}_image"),
                     )
-                } else {
-                    // Ruqyah tile renders pure Arabic calligraphy word in calm gold (#C5A45D)
-                    // with no image and no drawn religious symbol.
+                }
+            } else {
+                // Ruqyah tile renders pure bold two-line Arabic typography ("الرقية\nالشرعية")
+                // in calm gold (#C5A45D) with reinforced stroke weight for clear legibility on cream,
+                // filling the square tile with no image and no religious symbol.
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val minSideDp = minOf(maxWidth, maxHeight).value
+                    val computedFontSp = (minSideDp * 0.255f).coerceIn(15f, 26f)
+                    val lineHeightSp = computedFontSp * 1.18f
+                    val strokeWidthPx = with(density) { 0.85.dp.toPx() }
+                    val edgeContrastColor = if (HodaTheme.isDark) {
+                        HodaTheme.colors.MutedGold
+                    } else {
+                        HodaTheme.colors.MutedGoldDeep.copy(alpha = 0.45f)
+                    }
+                    val calligraphyText = stringResource(R.string.home_shortcut_ruqyah_tile_two_lines)
+
+                    // Subtle thick stroke backing gives heavy calligraphy presence & crisp edge contrast
                     Text(
-                        text = stringResource(item.labelRes),
-                        fontFamily = calligraphyFont,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 19.sp,
-                        color = HodaTheme.colors.MutedGold,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
+                        text = calligraphyText,
+                        style = TextStyle(
+                            fontFamily = ruqyahBoldFont,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = computedFontSp.sp,
+                            lineHeight = lineHeightSp.sp,
+                            color = edgeContrastColor,
+                            textAlign = TextAlign.Center,
+                            drawStyle = Stroke(
+                                width = strokeWidthPx,
+                                join = StrokeJoin.Round,
+                            ),
+                        ),
+                        maxLines = 2,
+                    )
+                    Text(
+                        text = calligraphyText,
+                        style = TextStyle(
+                            fontFamily = ruqyahBoldFont,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = computedFontSp.sp,
+                            lineHeight = lineHeightSp.sp,
+                            color = HodaTheme.colors.MutedGold,
+                            textAlign = TextAlign.Center,
+                        ),
+                        maxLines = 2,
                         modifier = Modifier.testTag("${item.testTag}_calligraphy_text"),
                     )
                 }
