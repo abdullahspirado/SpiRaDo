@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -62,7 +61,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +71,7 @@ import com.example.domain.gooddeeds.GoodDeedsFormatters
 import com.example.domain.gooddeeds.GoodDeedsPlanner
 import com.example.domain.gooddeeds.MonthlyGoodDeedGoal
 import com.example.ui.theme.hoda.HodaTheme
+import com.example.ui.theme.hoda.SafeDrawableImage
 
 /**
  * Transformed «وقفة مع النفس» screen: monthly good deeds goals powered by `assets/hoda_good_deeds.json`.
@@ -258,10 +257,11 @@ private fun GoodDeedsHeader(
             modifier = Modifier.size(spacing.minTouchTarget),
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Image(
-                    painter = painterResource(id = R.drawable.goals_3d),
+                SafeDrawableImage(
+                    resId = R.drawable.goals_3d,
                     contentDescription = stringResource(R.string.good_deeds_cd_goals_icon),
                     contentScale = ContentScale.Fit,
+                    maxDimensionPx = 256,
                     modifier = Modifier
                         .size(spacing.minTouchTarget - spacing.sm)
                         .testTag("good_deeds_header_icon"),

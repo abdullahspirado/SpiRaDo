@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -92,7 +93,6 @@ import com.example.ui.screens.SmartTasbeehRoute
 import com.example.ui.screens.TasbeehScreen
 import com.example.ui.screens.ZakatCalculatorScreen
 import com.example.ui.theme.NoorGold
-import com.example.ui.theme.NoorTheme
 import com.example.ui.theme.hoda.HodaTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -108,12 +108,13 @@ fun NoorApp(
     onConsumeOpenPrayerTabTrigger: () -> Unit = {},
     openSelfReflectionTrigger: Boolean = false,
     onConsumeOpenSelfReflectionTrigger: () -> Unit = {},
+    wrapWithTheme: Boolean = true,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val activeTheme = when (val state = uiState) {
         is NoorUiState.Ready -> state.preferences.themeMode
-        NoorUiState.Loading -> AppThemeMode.DARK
+        NoorUiState.Loading -> AppThemeMode.SYSTEM
     }
 
     val isDark = when (activeTheme) {
@@ -134,14 +135,18 @@ fun NoorApp(
                     android.graphics.Color.TRANSPARENT,
                 )
             }
-            activity.enableEdgeToEdge(
-                statusBarStyle = barStyle,
-                navigationBarStyle = barStyle,
-            )
+            runCatching {
+                activity.enableEdgeToEdge(
+                    statusBarStyle = barStyle,
+                    navigationBarStyle = barStyle,
+                )
+            }.onFailure { err ->
+                Log.w("NoorApp", "enableEdgeToEdge failed safely", err)
+            }
         }
     }
 
-    NoorTheme(themeMode = activeTheme) {
+    val appContent: @Composable () -> Unit = {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
@@ -211,6 +216,14 @@ fun NoorApp(
             }
         }
     }
+
+    if (wrapWithTheme) {
+        HodaTheme(themeMode = activeTheme) {
+            appContent()
+        }
+    } else {
+        appContent()
+    }
 }
 
 private tailrec fun Context.findComponentActivity(): ComponentActivity? = when (this) {
@@ -264,18 +277,26 @@ private fun NoorMainShell(
         if (runCatching { AppCrashLogger.consumeRecoveryNoticePending(shellContext) }.getOrDefault(false)) {
             showCrashRecoveryDialog = true
         }
-        PrayerAlertScheduler(shellContext).ensureNotificationChannels()
-        if (!AdhanSystemStatusHelper.hasNotificationPermission(shellContext)) {
-            val activity = shellContext.findComponentActivity()
-            if (AdhanSystemStatusHelper.isNotificationPermissionPermanentlyDenied(shellContext, activity)) {
-                showPermanentlyDeniedDialog = true
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                !hasRequestedNotificationPermission
-            ) {
-                hasRequestedNotificationPermission = true
-                AdhanSystemStatusHelper.markNotificationPermissionRequested(shellContext)
-                startupNotificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        runCatching {
+            PrayerAlertScheduler(shellContext).ensureNotificationChannels()
+        }.onFailure { err ->
+            Log.w("NoorApp", "ensureNotificationChannels failed safely", err)
+        }
+        runCatching {
+            if (!AdhanSystemStatusHelper.hasNotificationPermission(shellContext)) {
+                val activity = shellContext.findComponentActivity()
+                if (AdhanSystemStatusHelper.isNotificationPermissionPermanentlyDenied(shellContext, activity)) {
+                    showPermanentlyDeniedDialog = true
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    !hasRequestedNotificationPermission
+                ) {
+                    hasRequestedNotificationPermission = true
+                    AdhanSystemStatusHelper.markNotificationPermissionRequested(shellContext)
+                    startupNotificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
             }
+        }.onFailure { err ->
+            Log.w("NoorApp", "Startup notification permission check failed safely", err)
         }
     }
 
@@ -568,7 +589,11 @@ private fun NoorNavHost(
         CalendarDate.tryParseIso(state.todayDateIso) ?: CalendarDate.todayIn(state.preferences.timeZoneId)
     }
     LaunchedEffect(todayCalendarDate) {
-        goodDeedsStore.ensurePlanForDate(todayCalendarDate)
+        runCatching {
+            goodDeedsStore.ensurePlanForDate(todayCalendarDate)
+        }.onFailure { err ->
+            Log.e("NoorApp", "Failed to ensure monthly good deeds plan safely", err)
+        }
     }
     val currentGoodDeedsPlan by goodDeedsStore.currentPlanFlow.collectAsStateWithLifecycle(initialValue = null)
     val archivedGoodDeedsMonths by goodDeedsStore.archiveMonthsFlow.collectAsStateWithLifecycle(initialValue = emptyList())

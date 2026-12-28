@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,7 +40,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,6 +48,7 @@ import com.example.R
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.SafeDrawableImage
 
 @Composable
 fun AboutScreen(
@@ -110,10 +109,11 @@ fun AboutScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_noor_logo_1795975610992),
+                        SafeDrawableImage(
+                            resId = R.drawable.ic_noor_logo_1795975610992,
                             contentDescription = stringResource(R.string.cd_app_logo),
                             contentScale = ContentScale.Crop,
+                            maxDimensionPx = 256,
                             modifier = Modifier
                                 .size(56.dp)
                                 .clip(CircleShape),

@@ -13,7 +13,7 @@
     android:paddingEnd="14dp"
     android:paddingBottom="10dp">
 
-    <View
+    <FrameLayout
         android:layout_width="3dp"
         android:layout_height="36dp"
         android:layout_marginEnd="10dp"
@@ -54,6 +54,5 @@
         android:layout_height="40dp"
         android:layout_marginStart="8dp"
         android:contentDescription="@string/next_prayer_notif_title"
-        android:scaleType="fitCenter"
-        android:src="@drawable/ornament_dome_3d" />
+        android:scaleType="fitCenter" />
 </LinearLayout>

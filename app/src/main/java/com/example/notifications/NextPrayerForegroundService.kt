@@ -6,9 +6,10 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
+import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -20,6 +21,7 @@ import com.example.R
 import com.example.data.local.entities.PrayerTime
 import com.example.domain.model.UserPreferences
 import com.example.domain.prayer.CalendarDate
+import com.example.ui.theme.hoda.HodaSafeResources
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,10 +61,16 @@ class NextPrayerForegroundService : Service() {
                 }
 
                 val app = applicationContext as? NoorApplication
-                val initialNotification = buildNotification(
-                    context = applicationContext,
-                    bodyAr = getString(R.string.prayer_open_full_schedule),
-                )
+                val initialNotification = runCatching {
+                    buildNotification(
+                        context = applicationContext,
+                        bodyAr = getString(R.string.prayer_open_full_schedule),
+                    )
+                }.getOrElse { err ->
+                    Log.e(TAG, "Failed to build initial notification; stopping service safely", err)
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
                 val promoted = runCatching {
                     promoteToForeground(initialNotification)
                     true
@@ -98,10 +106,12 @@ class NextPrayerForegroundService : Service() {
                             val bodyAr = resolveCurrentBody(container = container, prefs = prefs, nowMs = nowMs)
                             if (bodyAr != null && bodyAr != lastBody) {
                                 lastBody = bodyAr
-                                val updated = buildNotification(applicationContext, bodyAr)
                                 runCatching {
+                                    val updated = buildNotification(applicationContext, bodyAr)
                                     NotificationManagerCompat.from(applicationContext)
                                         .notify(NOTIFICATION_ID, updated)
+                                }.onFailure { err ->
+                                    Log.w(TAG, "Failed to update next-prayer notification", err)
                                 }
                             }
 
@@ -192,6 +202,9 @@ class NextPrayerForegroundService : Service() {
     }
 
     companion object {
+        private const val TAG = "NextPrayerService"
+        private const val MAX_DOME_BITMAP_PX = 96
+
         const val ACTION_START_OR_UPDATE = "com.example.hoda.ACTION_NEXT_PRAYER_START"
         const val ACTION_STOP = "com.example.hoda.ACTION_NEXT_PRAYER_STOP"
         const val EXTRA_OPEN_PRAYER_TAB = "extra_open_prayer_tab"
@@ -221,34 +234,65 @@ class NextPrayerForegroundService : Service() {
 
             val titleText = appContext.getString(R.string.next_prayer_notif_title)
             val bgColor = ContextCompat.getColor(appContext, R.color.hoda_notification_bg)
-            val remoteViews = RemoteViews(appContext.packageName, R.layout.notification_next_prayer).apply {
-                setTextViewText(R.id.notif_next_prayer_title, titleText)
-                setTextViewText(R.id.notif_next_prayer_body, bodyAr)
-                setImageViewResource(R.id.notif_next_prayer_dome, R.drawable.ornament_dome_3d)
-            }
-            val domeBitmap = runCatching {
-                BitmapFactory.decodeResource(appContext.resources, R.drawable.ornament_dome_3d)
-            }.getOrNull()
+            // Downsample strictly to <= 96px (~36 KB) so the Notification Binder IPC payload stays tiny.
+            val domeBitmap = HodaSafeResources.decodeSafeSampledBitmap(
+                context = appContext,
+                resId = R.drawable.ornament_dome_3d,
+                maxDimensionPx = MAX_DOME_BITMAP_PX,
+            )
 
-            return NotificationCompat.Builder(appContext, PrayerAlertScheduler.CHANNEL_NEXT_PRAYER_ONGOING)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle(titleText)
-                .setContentText(bodyAr)
-                .setLargeIcon(domeBitmap)
-                .setColor(bgColor)
-                .setColorized(true)
-                .setCustomContentView(remoteViews)
-                .setCustomBigContentView(remoteViews)
-                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-                .setContentIntent(openPendingIntent)
-                .setOngoing(true)
-                .setOnlyAlertOnce(true)
-                .setSilent(true)
-                .setPriority(NotificationCompat.PRIORITY_LOW)
-                .setCategory(NotificationCompat.CATEGORY_STATUS)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setShowWhen(false)
-                .build()
+            return runCatching {
+                val remoteViews = RemoteViews(appContext.packageName, R.layout.notification_next_prayer).apply {
+                    setTextViewText(R.id.notif_next_prayer_title, titleText)
+                    setTextViewText(R.id.notif_next_prayer_body, bodyAr)
+                    if (domeBitmap != null && !domeBitmap.isRecycled) {
+                        setViewVisibility(R.id.notif_next_prayer_dome, View.VISIBLE)
+                        setImageViewBitmap(R.id.notif_next_prayer_dome, domeBitmap)
+                    } else {
+                        setViewVisibility(R.id.notif_next_prayer_dome, View.GONE)
+                    }
+                }
+
+                NotificationCompat.Builder(appContext, PrayerAlertScheduler.CHANNEL_NEXT_PRAYER_ONGOING)
+                    .setSmallIcon(R.drawable.ic_launcher_foreground)
+                    .setContentTitle(titleText)
+                    .setContentText(bodyAr)
+                    .apply {
+                        if (domeBitmap != null && !domeBitmap.isRecycled) {
+                            setLargeIcon(domeBitmap)
+                        }
+                    }
+                    .setColor(bgColor)
+                    .setColorized(true)
+                    .setCustomContentView(remoteViews)
+                    .setCustomBigContentView(remoteViews)
+                    .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                    .setContentIntent(openPendingIntent)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setSilent(true)
+                    .setPriority(NotificationCompat.PRIORITY_LOW)
+                    .setCategory(NotificationCompat.CATEGORY_STATUS)
+                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                    .setShowWhen(false)
+                    .build()
+            }.getOrElse { err ->
+                Log.w(TAG, "Custom RemoteViews notification failed; falling back to plain notification", err)
+                NotificationCompat.Builder(appContext, PrayerAlertScheduler.CHANNEL_NEXT_PRAYER_ONGOING)
+                    .setSmallIcon(R.drawable.ic_launcher_foreground)
+                    .setContentTitle(titleText)
+                    .setContentText(bodyAr)
+                    .setColor(bgColor)
+                    .setContentIntent(openPendingIntent)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setSilent(true)
+                    .setPriority(NotificationCompat.PRIORITY_LOW)
+                    .setCategory(NotificationCompat.CATEGORY_STATUS)
+                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                    .setShowWhen(false)
+                    .build()
+            }
         }
 
         fun sync(

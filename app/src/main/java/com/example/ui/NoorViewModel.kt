@@ -1,6 +1,7 @@
 package com.example.ui
 
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -194,8 +195,10 @@ class NoorViewModel(
 
     init {
         viewModelScope.launch {
-            localRepository.initializeDefaults()
-            prayerRepository.ensureDefaultAlertConfigs()
+            runCatching { localRepository.initializeDefaults() }
+                .onFailure { err -> Log.e("NoorViewModel", "initializeDefaults failed safely", err) }
+            runCatching { prayerRepository.ensureDefaultAlertConfigs() }
+                .onFailure { err -> Log.e("NoorViewModel", "ensureDefaultAlertConfigs failed safely", err) }
         }
 
         loadMushafSafe()
@@ -237,7 +240,8 @@ class NoorViewModel(
                 .collectLatest {
                     _isRecalculatingPrayerTimes.value = true
                     try {
-                        prayerRepository.recalculateActiveSchedule(daysAhead = 30)
+                        runCatching { prayerRepository.recalculateActiveSchedule(daysAhead = 30) }
+                            .onFailure { err -> Log.e("NoorViewModel", "recalculateActiveSchedule failed safely", err) }
                     } finally {
                         _isRecalculatingPrayerTimes.value = false
                     }
@@ -254,12 +258,16 @@ class NoorViewModel(
                 ) { (today, tomorrow), configs, prefs ->
                     Triple(today to tomorrow, configs, prefs)
                 }.collectLatest { (schedules, configs, prefs) ->
-                    prayerAlertScheduler.scheduleUpcomingAlerts(
-                        today = schedules.first,
-                        tomorrow = schedules.second,
-                        alertConfigs = configs,
-                        preferences = prefs,
-                    )
+                    runCatching {
+                        prayerAlertScheduler.scheduleUpcomingAlerts(
+                            today = schedules.first,
+                            tomorrow = schedules.second,
+                            alertConfigs = configs,
+                            preferences = prefs,
+                        )
+                    }.onFailure { err ->
+                        Log.w("NoorViewModel", "scheduleUpcomingAlerts failed safely", err)
+                    }
                 }
             }
         }
@@ -280,7 +288,8 @@ class NoorViewModel(
                     activeTodayDateFlow,
                 ) { prefs, _ -> prefs }
                     .collectLatest { prefs ->
-                        fastingReminderScheduler.syncSchedule(prefs)
+                        runCatching { fastingReminderScheduler.syncSchedule(prefs) }
+                            .onFailure { err -> Log.w("NoorViewModel", "fastingReminderScheduler sync failed safely", err) }
                     }
             }
         }
@@ -303,11 +312,15 @@ class NoorViewModel(
                 ) { prefs, (today, tomorrow) ->
                     Triple(prefs, today, tomorrow)
                 }.collectLatest { (prefs, today, tomorrow) ->
-                    salawatReminderScheduler.syncSchedule(
-                        preferences = prefs,
-                        todayPrayerTime = today,
-                        tomorrowPrayerTime = tomorrow,
-                    )
+                    runCatching {
+                        salawatReminderScheduler.syncSchedule(
+                            preferences = prefs,
+                            todayPrayerTime = today,
+                            tomorrowPrayerTime = tomorrow,
+                        )
+                    }.onFailure { err ->
+                        Log.w("NoorViewModel", "salawatReminderScheduler sync failed safely", err)
+                    }
                 }
             }
         }
@@ -330,12 +343,16 @@ class NoorViewModel(
                 ) { prefs, (today, tomorrow) ->
                     Triple(prefs, today, tomorrow)
                 }.collectLatest { (prefs, today, tomorrow) ->
-                    nextPrayerSyncHandler.invoke(
-                        prefs.nextPrayerNotificationEnabled,
-                        prefs,
-                        today,
-                        tomorrow,
-                    )
+                    runCatching {
+                        nextPrayerSyncHandler.invoke(
+                            prefs.nextPrayerNotificationEnabled,
+                            prefs,
+                            today,
+                            tomorrow,
+                        )
+                    }.onFailure { err ->
+                        Log.w("NoorViewModel", "nextPrayerSyncHandler failed safely", err)
+                    }
                 }
             }
         }
@@ -358,11 +375,15 @@ class NoorViewModel(
                 ) { prefs, (today, tomorrow) ->
                     Triple(prefs, today, tomorrow)
                 }.collectLatest { (prefs, today, tomorrow) ->
-                    goodDeedsReminderScheduler.syncSchedule(
-                        preferences = prefs,
-                        todayPrayerTime = today,
-                        tomorrowPrayerTime = tomorrow,
-                    )
+                    runCatching {
+                        goodDeedsReminderScheduler.syncSchedule(
+                            preferences = prefs,
+                            todayPrayerTime = today,
+                            tomorrowPrayerTime = tomorrow,
+                        )
+                    }.onFailure { err ->
+                        Log.w("NoorViewModel", "goodDeedsReminderScheduler sync failed safely", err)
+                    }
                 }
             }
         }
@@ -382,22 +403,26 @@ class NoorViewModel(
     private fun syncNextPrayerNotificationNow() {
         val handler = nextPrayerSyncHandler ?: return
         viewModelScope.launch(Dispatchers.IO) {
-            val prefs = preferencesRepository.preferencesFlow.first()
-            val todayDate = CalendarDate.todayIn(prefs.timeZoneId)
-            val tomorrowDate = todayDate.plusDays(1)
-            val today = prayerRepository.getPrayerTimeForDate(
-                dateIso = todayDate.toIsoString(),
-                cityId = prefs.cityId,
-                calculationMethod = prefs.calculationMethod,
-                asrMadhab = prefs.asrMadhab,
-            )
-            val tomorrow = prayerRepository.getPrayerTimeForDate(
-                dateIso = tomorrowDate.toIsoString(),
-                cityId = prefs.cityId,
-                calculationMethod = prefs.calculationMethod,
-                asrMadhab = prefs.asrMadhab,
-            )
-            handler.invoke(prefs.nextPrayerNotificationEnabled, prefs, today, tomorrow)
+            runCatching {
+                val prefs = preferencesRepository.preferencesFlow.first()
+                val todayDate = CalendarDate.todayIn(prefs.timeZoneId)
+                val tomorrowDate = todayDate.plusDays(1)
+                val today = prayerRepository.getPrayerTimeForDate(
+                    dateIso = todayDate.toIsoString(),
+                    cityId = prefs.cityId,
+                    calculationMethod = prefs.calculationMethod,
+                    asrMadhab = prefs.asrMadhab,
+                )
+                val tomorrow = prayerRepository.getPrayerTimeForDate(
+                    dateIso = tomorrowDate.toIsoString(),
+                    cityId = prefs.cityId,
+                    calculationMethod = prefs.calculationMethod,
+                    asrMadhab = prefs.asrMadhab,
+                )
+                handler.invoke(prefs.nextPrayerNotificationEnabled, prefs, today, tomorrow)
+            }.onFailure { err ->
+                Log.w("NoorViewModel", "syncNextPrayerNotificationNow failed safely", err)
+            }
         }
     }
 

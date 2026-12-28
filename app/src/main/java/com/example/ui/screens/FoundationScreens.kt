@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +49,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,6 +57,7 @@ import com.example.data.local.entities.PrayerTime
 import com.example.domain.model.AppThemeMode
 import com.example.domain.model.UserPreferences
 import com.example.ui.theme.hoda.HodaTheme
+import com.example.ui.theme.hoda.SafeDrawableImage
 
 @Composable
 fun HomeFoundationScreen(
@@ -123,10 +122,11 @@ fun HomeBrandHeroCard(
                 .fillMaxWidth()
                 .height(spacing.heroDomeSize * 2 - spacing.xl),
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.img_noor_hero_bg_1795975610212),
+            SafeDrawableImage(
+                resId = R.drawable.img_noor_hero_bg_1795975610212,
                 contentDescription = stringResource(R.string.cd_hero_background),
                 contentScale = ContentScale.Crop,
+                maxDimensionPx = 768,
                 modifier = Modifier.fillMaxSize(),
             )
             Box(
@@ -157,10 +157,11 @@ fun HomeBrandHeroCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(spacing.md),
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_noor_logo_1795975610992),
+                        SafeDrawableImage(
+                            resId = R.drawable.ic_noor_logo_1795975610992,
                             contentDescription = stringResource(R.string.cd_app_logo),
                             contentScale = ContentScale.Crop,
+                            maxDimensionPx = 256,
                             modifier = Modifier
                                 .size(spacing.minTouchTarget - spacing.xs)
                                 .clip(HodaTheme.shapes.circle),

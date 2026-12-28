@@ -14,15 +14,19 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.di.LocalAppContainer
+import com.example.domain.model.AppThemeMode
 import com.example.notifications.GoodDeedsReminderScheduler
 import com.example.notifications.NextPrayerForegroundService
 import com.example.notifications.SalawatForegroundService
 import com.example.smarttasbeeh.SmartTasbeehController
 import com.example.smarttasbeeh.SmartTasbeehForegroundService
 import com.example.ui.NoorApp
+import com.example.ui.NoorUiState
 import com.example.ui.NoorViewModel
+import com.example.ui.theme.hoda.HodaTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -92,17 +96,26 @@ class MainActivity : ComponentActivity() {
                     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
 
-                NoorApp(
-                    viewModel = viewModel,
-                    openSmartTasbeehTrigger = openSmartTasbeehFromNotification,
-                    onConsumeOpenSmartTasbeehTrigger = { openSmartTasbeehFromNotification = false },
-                    openSalawatTrigger = openSalawatFromNotification,
-                    onConsumeOpenSalawatTrigger = { openSalawatFromNotification = false },
-                    openPrayerTabTrigger = openPrayerTabFromNotification,
-                    onConsumeOpenPrayerTabTrigger = { openPrayerTabFromNotification = false },
-                    openSelfReflectionTrigger = openSelfReflectionFromNotification,
-                    onConsumeOpenSelfReflectionTrigger = { openSelfReflectionFromNotification = false },
-                )
+                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                val activeTheme = when (val state = uiState) {
+                    is NoorUiState.Ready -> state.preferences.themeMode
+                    NoorUiState.Loading -> AppThemeMode.SYSTEM
+                }
+
+                HodaTheme(themeMode = activeTheme) {
+                    NoorApp(
+                        viewModel = viewModel,
+                        openSmartTasbeehTrigger = openSmartTasbeehFromNotification,
+                        onConsumeOpenSmartTasbeehTrigger = { openSmartTasbeehFromNotification = false },
+                        openSalawatTrigger = openSalawatFromNotification,
+                        onConsumeOpenSalawatTrigger = { openSalawatFromNotification = false },
+                        openPrayerTabTrigger = openPrayerTabFromNotification,
+                        onConsumeOpenPrayerTabTrigger = { openPrayerTabFromNotification = false },
+                        openSelfReflectionTrigger = openSelfReflectionFromNotification,
+                        onConsumeOpenSelfReflectionTrigger = { openSelfReflectionFromNotification = false },
+                        wrapWithTheme = false,
+                    )
+                }
             }
         }
     }

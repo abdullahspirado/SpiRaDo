@@ -2,7 +2,6 @@ package com.example.ui.screens
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +45,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -60,6 +58,7 @@ import com.example.domain.prayer.NextPrayerInfo
 import com.example.domain.prayer.PrayerTimeCalculator
 import com.example.domain.prayer.PrayerType
 import com.example.ui.theme.hoda.HodaTheme
+import com.example.ui.theme.hoda.SafeDrawableImage
 import kotlinx.coroutines.delay
 
 /**
@@ -418,10 +417,11 @@ private fun HomeNextPrayerHeroCard(
 
 @Composable
 private fun HomeHeroDomeDecoration(modifier: Modifier = Modifier) {
-    Image(
-        painter = painterResource(id = R.drawable.ornament_dome_3d),
+    SafeDrawableImage(
+        resId = R.drawable.ornament_dome_3d,
         contentDescription = null,
         contentScale = ContentScale.Fit,
+        maxDimensionPx = 256,
         modifier = modifier.testTag("home_hero_ornament_dome"),
     )
 }
@@ -642,10 +642,11 @@ private fun HomeShortcutTile(
                 contentAlignment = Alignment.Center,
             ) {
                 if (item.iconRes != null) {
-                    Image(
-                        painter = painterResource(id = item.iconRes),
+                    SafeDrawableImage(
+                        resId = item.iconRes,
                         contentDescription = stringResource(item.labelRes),
                         contentScale = ContentScale.Fit,
+                        maxDimensionPx = 256,
                         modifier = Modifier
                             .fillMaxSize()
                             .testTag("${item.testTag}_image"),
@@ -701,10 +702,11 @@ private fun HomeSelfReflectionCard(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.goals_3d),
+                SafeDrawableImage(
+                    resId = R.drawable.goals_3d,
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
+                    maxDimensionPx = 256,
                     modifier = Modifier.size(spacing.minTouchTarget - spacing.sm),
                 )
             }

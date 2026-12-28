@@ -3,7 +3,6 @@ package com.example.ui.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +45,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,6 +54,7 @@ import com.example.domain.gooddeeds.ArchivedGoodDeedsMonth
 import com.example.domain.gooddeeds.GoodDeedsArchiveEntry
 import com.example.domain.gooddeeds.GoodDeedsFormatters
 import com.example.ui.theme.hoda.HodaTheme
+import com.example.ui.theme.hoda.SafeDrawableImage
 
 /**
  * Archive screen displaying completion ratios for the current month and previous months,
@@ -113,10 +112,11 @@ fun GoodDeedsArchiveScreen(
                             modifier = Modifier.size(spacing.minTouchTarget),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.goals_3d),
+                                SafeDrawableImage(
+                                    resId = R.drawable.goals_3d,
                                     contentDescription = stringResource(R.string.good_deeds_cd_goals_icon),
                                     contentScale = ContentScale.Fit,
+                                    maxDimensionPx = 256,
                                     modifier = Modifier.size(spacing.minTouchTarget - spacing.sm),
                                 )
                             }

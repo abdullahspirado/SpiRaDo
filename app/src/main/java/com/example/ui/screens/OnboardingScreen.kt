@@ -2,7 +2,6 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +58,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -78,6 +76,7 @@ import com.example.domain.model.CitiesCatalog
 import com.example.domain.model.CityInfo
 import com.example.ui.LocationSyncState
 import com.example.ui.components.LocationFeedbackBanner
+import com.example.ui.theme.hoda.SafeDrawableImage
 import com.example.ui.components.LocationPermissionRationaleDialog
 import com.example.ui.components.hasAnyLocationPermission
 import com.example.ui.theme.NoorGold
@@ -492,10 +491,11 @@ private fun OnboardingHeroHeader(
             .fillMaxWidth()
             .height(210.dp),
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.img_noor_hero_bg_1795975610212),
+        SafeDrawableImage(
+            resId = R.drawable.img_noor_hero_bg_1795975610212,
             contentDescription = stringResource(R.string.cd_hero_background),
             contentScale = ContentScale.Crop,
+            maxDimensionPx = 768,
             modifier = Modifier.fillMaxSize(),
         )
         Box(
@@ -532,10 +532,11 @@ private fun OnboardingHeroHeader(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_noor_logo_1795975610992),
+            SafeDrawableImage(
+                resId = R.drawable.ic_noor_logo_1795975610992,
                 contentDescription = stringResource(R.string.cd_app_logo),
                 contentScale = ContentScale.Crop,
+                maxDimensionPx = 256,
                 modifier = Modifier
                     .size(64.dp)
                     .clip(CircleShape),

@@ -7,7 +7,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import com.example.domain.model.AppThemeMode
@@ -86,6 +88,11 @@ fun HodaTheme(
     }
 
     val colorScheme = if (isDark) HodaDarkColorScheme else HodaLightColorScheme
+    val context = LocalContext.current
+    val safeTypography = remember(context) {
+        runCatching { resolveHodaTypography(context) }
+            .getOrDefault(buildHodaTypography(androidx.compose.ui.text.font.FontFamily.Default))
+    }
 
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
@@ -94,7 +101,7 @@ fun HodaTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = HodaTypography,
+            typography = safeTypography,
             shapes = HodaShapes,
             content = content,
         )
