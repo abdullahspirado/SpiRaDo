@@ -42,7 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeJoin
@@ -78,7 +77,7 @@ import kotlinx.coroutines.delay
 /**
  * Redesigned Hoda Home Screen built strictly on [HodaTheme] tokens:
  * 1. Top bar: city + location icon, single-source Hijri date, settings icon.
- * 2. Hero next-prayer card: calm emerald gradient, subtle ornament_dome_3d accent, largest countdown,
+ * 2. Hero next-prayer card: calm emerald gradient, transparent Kaaba 3D illustration, largest countdown,
  *    one thin gold hairline divider, and prayer time below.
  * 3. Five-prayer horizontal row: upcoming prayer in soft emerald capsule, passed prayers checked.
  * 4. Eight square shortcuts grid in 2 rows of 4: القبلة، الأذكار، المسبحة، المصحف، الدعاء، الأهداف، الرقية، أوقات الصلاة.
@@ -362,16 +361,8 @@ private fun HomeNextPrayerHeroCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = spacing.xl, vertical = spacing.sm + 2.dp),
+                .padding(horizontal = spacing.xl, vertical = spacing.md),
         ) {
-            // Subtle dome kept tucked at top-end so the area directly behind the Kaaba stays pure emerald gradient
-            HomeHeroDomeDecoration(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .size(72.dp)
-                    .alpha(0.14f),
-            )
-
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -469,17 +460,6 @@ private fun HomeNextPrayerHeroCard(
 }
 
 @Composable
-private fun HomeHeroDomeDecoration(modifier: Modifier = Modifier) {
-    SafeDrawableImage(
-        resId = R.drawable.ornament_dome_3d,
-        contentDescription = null,
-        contentScale = ContentScale.Fit,
-        maxDimensionPx = 256,
-        modifier = modifier.testTag("home_hero_ornament_dome"),
-    )
-}
-
-@Composable
 private fun HomeFivePrayersRow(
     todayPrayerTime: PrayerTime?,
     nextPrayer: NextPrayerInfo?,
@@ -523,82 +503,98 @@ private fun HomeFivePrayersRow(
                 )
             }
         } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = spacing.sm, vertical = spacing.md),
-                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                fivePrayers.forEach { (prayerType, epochMs) ->
-                    val isNext = nextPrayer != null &&
-                        !nextPrayer.isTomorrow &&
-                        nextPrayer.prayerType == prayerType
-                    val hasPassed = epochMs <= nowEpochMs && !isNext
-                    val timeLabel = remember(epochMs, todayPrayerTime?.timeZoneId) {
-                        PrayerTimeCalculator.formatTimeArabic12h(
-                            epochMs = epochMs,
-                            timeZoneId = todayPrayerTime?.timeZoneId ?: java.util.TimeZone.getDefault().id,
-                        )
-                    }
-                    val itemTag = "today_prayer_item_${prayerType.key.lowercase(java.util.Locale.US)}"
-                    val timeTag = "today_prayer_time_${prayerType.key.lowercase(java.util.Locale.US)}"
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val isUltraCompact = maxWidth < 340.dp
+                val nameFontSp = if (isUltraCompact) 10.sp else 11.sp
+                val timeFontSp = if (isUltraCompact) 9.sp else 10.sp
+                val checkIconSize = if (isUltraCompact) 8.dp else 9.dp
 
-                    Surface(
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag(itemTag),
-                        shape = HodaTheme.shapes.chip,
-                        color = if (isNext) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surface
-                        },
-                    ) {
-                        Column(
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = spacing.xs, vertical = spacing.md),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    fivePrayers.forEach { (prayerType, epochMs) ->
+                        val isNext = nextPrayer != null &&
+                            !nextPrayer.isTomorrow &&
+                            nextPrayer.prayerType == prayerType
+                        val hasPassed = epochMs <= nowEpochMs && !isNext
+                        val timeLabel = remember(epochMs, todayPrayerTime?.timeZoneId) {
+                            PrayerTimeCalculator.formatTimeArabic12h(
+                                epochMs = epochMs,
+                                timeZoneId = todayPrayerTime?.timeZoneId ?: java.util.TimeZone.getDefault().id,
+                            )
+                        }
+                        val itemTag = "today_prayer_item_${prayerType.key.lowercase(java.util.Locale.US)}"
+                        val timeTag = "today_prayer_time_${prayerType.key.lowercase(java.util.Locale.US)}"
+
+                        Surface(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = spacing.xs, vertical = spacing.sm),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                                .weight(1f)
+                                .testTag(itemTag),
+                            shape = HodaTheme.shapes.chip,
+                            color = if (isNext) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            },
                         ) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                                verticalAlignment = Alignment.CenterVertically,
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 2.dp, vertical = spacing.sm),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(spacing.xs),
                             ) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = prayerType.displayNameAr,
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontSize = nameFontSp,
+                                            lineHeight = (nameFontSp.value + 3f).sp,
+                                        ),
+                                        fontWeight = if (isNext) FontWeight.Bold else FontWeight.Medium,
+                                        color = when {
+                                            isNext -> MaterialTheme.colorScheme.onPrimaryContainer
+                                            hasPassed -> MaterialTheme.colorScheme.onSurfaceVariant
+                                            else -> MaterialTheme.colorScheme.onSurface
+                                        },
+                                        softWrap = true,
+                                        overflow = TextOverflow.Visible,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    if (hasPassed) {
+                                        Icon(
+                                            imageVector = Icons.Filled.CheckCircle,
+                                            contentDescription = stringResource(R.string.home_prayer_passed_cd),
+                                            tint = HodaTheme.colors.MutedGold,
+                                            modifier = Modifier.size(checkIconSize),
+                                        )
+                                    }
+                                }
                                 Text(
-                                    text = prayerType.displayNameAr,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (isNext) FontWeight.Bold else FontWeight.Medium,
+                                    text = timeLabel,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = timeFontSp,
+                                        lineHeight = (timeFontSp.value + 3f).sp,
+                                    ),
+                                    fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal,
                                     color = when {
                                         isNext -> MaterialTheme.colorScheme.onPrimaryContainer
                                         hasPassed -> MaterialTheme.colorScheme.onSurfaceVariant
                                         else -> MaterialTheme.colorScheme.onSurface
                                     },
-                                    maxLines = 1,
+                                    softWrap = true,
+                                    overflow = TextOverflow.Visible,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.testTag(timeTag),
                                 )
-                                if (hasPassed) {
-                                    Icon(
-                                        imageVector = Icons.Filled.CheckCircle,
-                                        contentDescription = stringResource(R.string.home_prayer_passed_cd),
-                                        tint = HodaTheme.colors.MutedGold,
-                                        modifier = Modifier.size(spacing.md),
-                                    )
-                                }
                             }
-                            Text(
-                                text = timeLabel,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = if (isNext) FontWeight.Bold else FontWeight.Normal,
-                                color = when {
-                                    isNext -> MaterialTheme.colorScheme.onPrimaryContainer
-                                    hasPassed -> MaterialTheme.colorScheme.onSurfaceVariant
-                                    else -> MaterialTheme.colorScheme.onSurface
-                                },
-                                maxLines = 1,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.testTag(timeTag),
-                            )
                         }
                     }
                 }

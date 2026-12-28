@@ -223,39 +223,116 @@ class PrayerWidgetAndImsakiyahTest {
     }
 
     @Test
-    fun mushafScreen_rendersMultipleSurahsAndFontSizesWithoutCrash() {
+    fun mushafScreen_rendersFatihahBaqarahMaidahAtMinAndMaxFontSizes_withNativeU06DDMarker() {
         val app = context as NoorApplication
         val mushaf = runBlocking { app.appContainer.quranRepository.loadMushaf() }
+        val fatihah = mushaf.surahByNumber(1)!!
+        val baqarah = mushaf.surahByNumber(2)!!
         val maidah = mushaf.surahByNumber(5)!!
         assertEquals("المائدة", maidah.nameAr)
         assertEquals("مدنية", maidah.revelationTypeAr)
 
+        // Verify centralized U+06DD formatting
+        assertEquals(
+            "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ \u06DD٢",
+            com.example.domain.quran.MushafFormatting.formatAyahForDisplay(
+                "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+                2,
+            ),
+        )
+
+        // Verify search normalizer excludes U+06DD and Arabic-Indic digits
+        val normalizedWithMarker = com.example.domain.quran.ArabicQuranNormalizer.normalize(
+            "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ \u06DD٢٠١",
+        )
+        val normalizedPlain = com.example.domain.quran.ArabicQuranNormalizer.normalize(
+            "الحمد لله رب العالمين",
+        )
+        assertEquals(normalizedPlain, normalizedWithMarker)
+
+        // Verify full Amiri Quran TTF asset size and real Arabic glyphs
+        val fontFile = listOf(
+            File("src/main/res/font/amiri_quran.ttf"),
+            File("app/src/main/res/font/amiri_quran.ttf"),
+        ).first { it.exists() }
+        assertTrue("Expected full Amiri Quran font (>100KB), got ${fontFile.length()}", fontFile.length() > 100_000L)
+
         var fontSizeState by mutableStateOf(16f)
-        val targetPage = maidah.startPage
+        var pageState by mutableStateOf(fatihah.startPage)
         composeTestRule.setContent {
             HodaTheme(themeMode = AppThemeMode.LIGHT) {
-                QuranScreen(
-                    mushaf = mushaf,
-                    lastQuranPage = targetPage,
-                    bookmarks = emptyList(),
-                    fontSizeSp = fontSizeState,
-                    themeMode = AppThemeMode.LIGHT,
-                    actionFeedback = null,
-                    onClearFeedback = {},
-                    onLastPageChanged = {},
-                    onFontSizeChange = { fontSizeState = it },
-                    onToggleNightMode = {},
-                    onToggleAyahBookmark = { _, _, _, _ -> },
-                    onAddAyahToDailyWird = { _, _, _, _ -> },
-                    onRemoveBookmark = {},
-                    onOpenAbout = {},
+                androidx.compose.runtime.key(pageState) {
+                    QuranScreen(
+                        mushaf = mushaf,
+                        lastQuranPage = pageState,
+                        bookmarks = emptyList(),
+                        fontSizeSp = fontSizeState,
+                        themeMode = AppThemeMode.LIGHT,
+                        actionFeedback = null,
+                        onClearFeedback = {},
+                        onLastPageChanged = {},
+                        onFontSizeChange = { fontSizeState = it },
+                        onToggleNightMode = {},
+                        onToggleAyahBookmark = { _, _, _, _ -> },
+                        onAddAyahToDailyWird = { _, _, _, _ -> },
+                        onRemoveBookmark = {},
+                        onOpenAbout = {},
+                    )
+                }
+            }
+        }
+        listOf(fatihah.startPage, baqarah.startPage, maidah.startPage).forEach { targetPage ->
+            listOf(16f, 36f).forEach { sizeSp ->
+                composeTestRule.runOnUiThread {
+                    pageState = targetPage
+                    fontSizeState = sizeSp
+                }
+                composeTestRule.waitForIdle()
+                composeTestRule.onNodeWithTag("mushaf_page_$targetPage").assertIsDisplayed()
+            }
+        }
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w320dp-h640dp-mdpi")
+    fun homeFivePrayersRow_displaysAllFullArabicNamesOnNarrow320dpScreen() {
+        val nowMs = Calendar.getInstance(TimeZone.getTimeZone(westernTestPrefs.timeZoneId)).apply {
+            set(2026, Calendar.DECEMBER, 28, 13, 0, 0)
+        }.timeInMillis
+        val todaySchedule = com.example.domain.prayer.PrayerTimeCalculator().calculateForPreferences(
+            date = CalendarDate(2026, 12, 28),
+            preferences = westernTestPrefs,
+            computedAtEpochMs = nowMs,
+        )
+        composeTestRule.setContent {
+            HodaTheme(themeMode = AppThemeMode.LIGHT) {
+                com.example.ui.screens.HodaHomeScreen(
+                    preferences = westernTestPrefs,
+                    todayPrayerTime = todaySchedule,
+                    tomorrowPrayerTime = null,
+                    todayDateIso = "2026-12-28",
+                    hasSavedTodayReflection = false,
+                    lastQuranPage = 1,
+                    lastQuranSurahNameAr = null,
+                    hasQuranBookmarks = false,
+                    onOpenCitySetup = {},
+                    onOpenSettings = {},
+                    onOpenHijriSettings = {},
+                    onNavigateToPrayer = {},
+                    onNavigateToQibla = {},
+                    onNavigateToAdhkar = {},
+                    onNavigateToTasbeeh = {},
+                    onNavigateToQuran = {},
+                    onNavigateToDua = {},
+                    onNavigateToRuqyah = {},
+                    onNavigateToSelfReflection = {},
                 )
             }
         }
-        listOf(16f, 22f, 36f).forEach { sizeSp ->
-            composeTestRule.runOnUiThread { fontSizeState = sizeSp }
-            composeTestRule.waitForIdle()
-            composeTestRule.onNodeWithTag("mushaf_page_$targetPage").assertIsDisplayed()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("today_prayer_times_card").assertIsDisplayed()
+        listOf("fajr", "dhuhr", "asr", "maghrib", "isha").forEach { key ->
+            composeTestRule.onNodeWithTag("today_prayer_item_$key", useUnmergedTree = true).assertIsDisplayed()
         }
     }
 }

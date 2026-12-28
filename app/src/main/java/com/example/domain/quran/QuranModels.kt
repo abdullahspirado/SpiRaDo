@@ -105,7 +105,17 @@ object MushafFormatting {
         }.joinToString("")
     }
 
-    fun ayahEndMarker(ayahNumber: Int): String = "﴿${toArabicIndicDigits(ayahNumber)}﴾"
+    /** Unicode End-of-Ayah ornamental sign rendered natively by Amiri Quran around Arabic-Indic digits. */
+    const val END_OF_AYAH_MARK: Char = '\u06DD'
+
+    fun ayahEndMarker(ayahNumber: Int): String = "$END_OF_AYAH_MARK${toArabicIndicDigits(ayahNumber)}"
+
+    /**
+     * Single centralized formatter for displaying any Quran ayah across the entire app:
+     * appends a space + U+06DD + Arabic-Indic ayah number (e.g. "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ \u06DD٢").
+     */
+    fun formatAyahForDisplay(ayahText: String, ayahNumber: Int): String =
+        "${ayahText.trimEnd()} ${ayahEndMarker(ayahNumber)}"
 
     /**
      * Displays the static Basmalah header before ayah 1 of every Surah except:

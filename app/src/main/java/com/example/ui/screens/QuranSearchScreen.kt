@@ -71,7 +71,7 @@ import com.example.domain.quran.MushafFormatting
 import com.example.domain.quran.QuranSearchIndex
 import com.example.domain.quran.QuranSearchMatch
 import com.example.domain.quran.QuranSearchResponse
-import com.example.ui.theme.AmiriFontFamily
+import com.example.ui.theme.hoda.AmiriQuranFontFamily
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldDeep
 import com.example.ui.theme.NoorGoldLight
@@ -402,13 +402,15 @@ private fun QuranSearchResultCard(
     highlightFg: Color,
     onClick: () -> Unit,
 ) {
-    val highlightedText = remember(match.snippetText, match.snippetHighlights, primaryText, highlightBg, highlightFg) {
+    val highlightedText = remember(match.snippetText, match.snippetHighlights, match.ayahNumber, primaryText, highlightBg, highlightFg) {
+        val appendEndMarker = !match.snippetText.endsWith("…")
         buildHighlightedSnippet(
             snippet = match.snippetText,
             ranges = match.snippetHighlights,
             baseColor = primaryText,
             highlightBg = highlightBg,
             highlightFg = highlightFg,
+            ayahNumberSuffix = if (appendEndMarker) MushafFormatting.ayahEndMarker(match.ayahNumber) else null,
         )
     }
 
@@ -458,9 +460,10 @@ private fun QuranSearchResultCard(
 
             Text(
                 text = highlightedText,
-                fontFamily = AmiriFontFamily,
+                fontFamily = AmiriQuranFontFamily,
+                fontWeight = FontWeight.Normal,
                 fontSize = 20.sp,
-                lineHeight = 35.sp,
+                lineHeight = 38.sp,
                 style = MaterialTheme.typography.bodyLarge.copy(
                     textDirection = TextDirection.Rtl,
                 ),
@@ -478,10 +481,15 @@ private fun buildHighlightedSnippet(
     baseColor: Color,
     highlightBg: Color,
     highlightFg: Color,
+    ayahNumberSuffix: String? = null,
 ) = buildAnnotatedString {
     if (ranges.isEmpty()) {
         withStyle(SpanStyle(color = baseColor)) {
             append(snippet)
+            if (ayahNumberSuffix != null) {
+                append(' ')
+                append(ayahNumberSuffix)
+            }
         }
         return@buildAnnotatedString
     }
@@ -510,6 +518,12 @@ private fun buildHighlightedSnippet(
     if (cursor < snippet.length) {
         withStyle(SpanStyle(color = baseColor)) {
             append(snippet.substring(cursor))
+        }
+    }
+    if (ayahNumberSuffix != null) {
+        withStyle(SpanStyle(color = baseColor)) {
+            append(' ')
+            append(ayahNumberSuffix)
         }
     }
 }

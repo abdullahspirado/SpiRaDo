@@ -151,7 +151,7 @@ class HodaThemeAndHomeTest {
 
         composeTestRule.onNodeWithTag("home_top_bar").assertIsDisplayed()
         composeTestRule.onNodeWithTag("home_next_prayer_card").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("home_hero_ornament_dome", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("home_hero_ornament_dome", useUnmergedTree = true).assertDoesNotExist()
         composeTestRule.onNodeWithTag("home_hero_kaaba_image", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("home_next_prayer_countdown", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("today_prayer_times_card").assertIsDisplayed()

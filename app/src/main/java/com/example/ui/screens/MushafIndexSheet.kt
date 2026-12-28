@@ -74,7 +74,7 @@ import com.example.domain.quran.MushafAyah
 import com.example.domain.quran.MushafDocument
 import com.example.domain.quran.MushafFormatting
 import com.example.domain.quran.MushafSurah
-import com.example.ui.theme.AmiriFontFamily
+import com.example.ui.theme.hoda.AmiriQuranFontFamily
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
@@ -230,10 +230,10 @@ fun MushafIndexSheet(
                                     ) {
                                         Text(
                                             text = "سورة ${surah.nameAr}",
-                                            fontFamily = AmiriFontFamily,
+                                            fontFamily = AmiriQuranFontFamily,
                                             style = MaterialTheme.typography.titleMedium,
                                             color = MaterialTheme.colorScheme.onSurface,
-                                            fontWeight = FontWeight.Bold,
+                                            fontWeight = FontWeight.Normal,
                                         )
                                         Text(
                                             text = "${surah.revelationTypeAr} • ${MushafFormatting.toArabicIndicDigits(surah.ayahCount)} آية • ${surah.nameEn}",
@@ -553,10 +553,11 @@ fun MushafAyahActionSheet(
                 border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.45f)),
             ) {
                 Text(
-                    text = "${ayah.text} ${MushafFormatting.ayahEndMarker(ayah.ayah)}",
-                    fontFamily = AmiriFontFamily,
+                    text = MushafFormatting.formatAyahForDisplay(ayah.text, ayah.ayah),
+                    fontFamily = AmiriQuranFontFamily,
+                    fontWeight = FontWeight.Normal,
                     fontSize = 21.sp,
-                    lineHeight = 36.sp,
+                    lineHeight = 38.sp,
                     color = MaterialTheme.colorScheme.onBackground,
                     textAlign = TextAlign.Center,
                     modifier = Modifier

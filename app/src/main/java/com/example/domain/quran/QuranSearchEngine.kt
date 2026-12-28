@@ -72,6 +72,9 @@ object ArabicQuranNormalizer {
     fun isIgnorableArabicMark(ch: Char): Boolean {
         val code = ch.code
         return when {
+            code == 0x06DD -> true // End of Ayah ornamental mark (۝)
+            code in 0x0660..0x0669 -> true // Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩)
+            code in 0x06F0..0x06F9 -> true // Extended Arabic-Indic digits (۰۱۲۳۴۵۶۷۸۹)
             code == 0x0640 -> true // Tatweel / Kashida (ـ)
             code == 0x0670 -> true // Superscript / Dagger Alef (ٰ)
             code in 0x0610..0x061A -> true // Honorific & small signs

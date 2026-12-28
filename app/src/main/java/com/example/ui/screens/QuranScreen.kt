@@ -22,8 +22,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -57,8 +55,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -79,11 +75,10 @@ import com.example.domain.quran.MushafFormatting
 import com.example.domain.quran.MushafPage
 import com.example.domain.quran.MushafSurah
 import com.example.domain.quran.QuranSearchIndex
-import com.example.ui.components.MushafAyahRosetteMarker
 import com.example.ui.components.MushafPageMarginHeader
 import com.example.ui.components.MushafPrintedPageFrame
 import com.example.ui.components.MushafSurahHeaderBanner
-import com.example.ui.theme.AmiriFontFamily
+import com.example.ui.theme.hoda.AmiriQuranFontFamily
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldDeep
 import com.example.ui.theme.NoorGoldLight
@@ -403,7 +398,7 @@ private fun MushafTopBar(
             ) {
                 Text(
                     text = surahTitle,
-                    fontFamily = AmiriFontFamily,
+                    fontFamily = AmiriQuranFontFamily,
                     style = MaterialTheme.typography.titleMedium,
                     color = primaryText,
                     fontWeight = FontWeight.Bold,
@@ -651,10 +646,10 @@ private fun MushafPageView(
                             if (MushafFormatting.shouldShowStaticBasmalah(surahInfo.number, 1)) {
                                 Text(
                                     text = MushafFormatting.STATIC_BASMALAH,
-                                    fontFamily = AmiriFontFamily,
+                                    fontFamily = AmiriQuranFontFamily,
                                     fontSize = (fontSizeSp * 1.02f).sp,
-                                    lineHeight = (fontSizeSp * 1.75f).sp,
-                                    fontWeight = FontWeight.Bold,
+                                    lineHeight = (fontSizeSp * 1.80f).sp,
+                                    fontWeight = FontWeight.Normal,
                                     color = ayahMarkerColor,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier
@@ -710,10 +705,10 @@ private fun MushafPageView(
                     ) {
                         Text(
                             text = MushafFormatting.toArabicIndicDigits(page.page),
-                            fontFamily = AmiriFontFamily,
+                            fontFamily = AmiriQuranFontFamily,
                             style = MaterialTheme.typography.titleMedium,
                             color = ayahMarkerColor,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.Normal,
                             modifier = Modifier
                                 .padding(horizontal = 12.dp, vertical = 2.dp)
                                 .testTag("mushaf_page_number_${page.page}"),
@@ -743,29 +738,6 @@ private fun MushafContinuousAyahParagraph(
     val haptic = LocalHapticFeedback.current
     var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
 
-    val inlineContent = remember(segment, fontSizeSp, isNightMode) {
-        segment.ayahs.associate { ayah ->
-            val id = "ayah_${ayah.surah}_${ayah.ayah}"
-            val digitsLen = MushafFormatting.toArabicIndicDigits(ayah.ayah).length
-            // Inline rosette sized to the line height and vertically centered with Arabic text
-            val widthFactor = if (digitsLen >= 3) 1.34f else 1.22f
-            val heightFactor = 1.16f
-            id to InlineTextContent(
-                placeholder = Placeholder(
-                    width = (fontSizeSp * widthFactor).sp,
-                    height = (fontSizeSp * heightFactor).sp,
-                    placeholderVerticalAlign = PlaceholderVerticalAlign.Center,
-                ),
-            ) {
-                MushafAyahRosetteMarker(
-                    ayahNumber = ayah.ayah,
-                    fontSizeSp = fontSizeSp,
-                    isNightMode = isNightMode,
-                )
-            }
-        }
-    }
-
     val annotatedParagraph = remember(
         segment,
         inkColor,
@@ -790,13 +762,8 @@ private fun MushafContinuousAyahParagraph(
                     annotation = "${ayah.surah}:${ayah.ayah}",
                 )
                 withStyle(SpanStyle(color = inkColor, background = highlightBg)) {
-                    append(ayah.text)
-                    append("\u00A0")
+                    append(MushafFormatting.formatAyahForDisplay(ayah.text, ayah.ayah))
                 }
-                appendInlineContent(
-                    id = "ayah_${ayah.surah}_${ayah.ayah}",
-                    alternateText = MushafFormatting.ayahEndMarker(ayah.ayah),
-                )
                 pop()
 
                 if (index < segment.ayahs.lastIndex) {
@@ -812,11 +779,11 @@ private fun MushafContinuousAyahParagraph(
 
     BasicText(
         text = annotatedParagraph,
-        inlineContent = inlineContent,
         style = TextStyle(
-            fontFamily = AmiriFontFamily,
+            fontFamily = AmiriQuranFontFamily,
+            fontWeight = FontWeight.Normal,
             fontSize = fontSizeSp.sp,
-            lineHeight = (fontSizeSp * 1.98f).sp,
+            lineHeight = (fontSizeSp * 2.05f).sp,
             color = inkColor,
             textDirection = TextDirection.Rtl,
             textAlign = if (centeredLayout) TextAlign.Center else TextAlign.Justify,
