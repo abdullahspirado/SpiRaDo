@@ -325,7 +325,7 @@ class NoorViewModel(
             }
         }
 
-        // Automatically sync the ongoing silent "الصلاة الجاية" notification service
+        // Automatically sync the ongoing silent "الصلاة القادمة" notification service
         if (nextPrayerSyncHandler != null) {
             viewModelScope.launch {
                 combine(
@@ -334,9 +334,15 @@ class NoorViewModel(
                             prefs.nextPrayerNotificationEnabled,
                             prefs.timeZoneId,
                             prefs.cityId,
+                            prefs.cityNameAr,
+                            prefs.latitude,
+                            prefs.longitude,
                             prefs.calculationMethod,
                             prefs.asrMadhab,
                             prefs.adjustments,
+                            prefs.hijriOffsetDays,
+                            prefs.onboardingCompleted,
+                            prefs.locationMode,
                         )
                     },
                     activeTodayTomorrowFlow,

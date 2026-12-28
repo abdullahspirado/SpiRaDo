@@ -666,18 +666,27 @@ private fun NoorNavHost(
             )
         }
         composable(NoorRoutes.PRAYER) {
-            PrayerTimesScreen(
-                preferences = state.preferences,
-                todayPrayerTime = state.todayPrayerTime,
-                tomorrowPrayerTime = state.tomorrowPrayerTime,
-                locationSyncState = state.locationSyncState,
-                onRequestGpsUpdate = viewModel::refreshPrayerTimesFromGps,
-                onLocationPermissionDenied = viewModel::onLocationPermissionDenied,
-                onOpenCitySetup = onOpenCitySetup,
-                onOpenPrayerSettings = onOpenPrayerSettings,
-                openQiblaTrigger = openQiblaTrigger,
-                onConsumeOpenQiblaTrigger = onConsumeOpenQibla,
-            )
+            var showImsakiyah by rememberSaveable { mutableStateOf(false) }
+            if (showImsakiyah) {
+                com.example.ui.screens.ImsakiyahScreen(
+                    preferences = state.preferences,
+                    onBack = { showImsakiyah = false },
+                )
+            } else {
+                PrayerTimesScreen(
+                    preferences = state.preferences,
+                    todayPrayerTime = state.todayPrayerTime,
+                    tomorrowPrayerTime = state.tomorrowPrayerTime,
+                    locationSyncState = state.locationSyncState,
+                    onRequestGpsUpdate = viewModel::refreshPrayerTimesFromGps,
+                    onLocationPermissionDenied = viewModel::onLocationPermissionDenied,
+                    onOpenCitySetup = onOpenCitySetup,
+                    onOpenPrayerSettings = onOpenPrayerSettings,
+                    onOpenImsakiyah = { showImsakiyah = true },
+                    openQiblaTrigger = openQiblaTrigger,
+                    onConsumeOpenQiblaTrigger = onConsumeOpenQibla,
+                )
+            }
         }
         composable(NoorRoutes.QURAN) {
             QuranScreen(

@@ -21,7 +21,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LocationOn
@@ -103,6 +105,7 @@ fun PrayerTimesScreen(
     onLocationPermissionDenied: () -> Unit,
     onOpenCitySetup: () -> Unit,
     onOpenPrayerSettings: () -> Unit = {},
+    onOpenImsakiyah: () -> Unit = {},
     openQiblaTrigger: Boolean = false,
     onConsumeOpenQiblaTrigger: () -> Unit = {},
 ) {
@@ -577,6 +580,62 @@ fun PrayerTimesScreen(
                     }
                 }
             }
+
+                item {
+                    HodaIslamicCardFrame(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("prayer_open_imsakiyah_card"),
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        elevation = HodaTheme.spacing.cardElevation,
+                        onClick = onOpenImsakiyah,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 18.dp, vertical = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.CalendarMonth,
+                                    contentDescription = null,
+                                    tint = HodaTheme.colors.MutedGoldDeep,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.imsakiyah_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = stringResource(R.string.imsakiyah_card_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
 
                 item {
                     CalculationDetailsCard(

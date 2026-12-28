@@ -576,37 +576,39 @@ fun MushafAyahRosetteMarker(
     val innerFill = if (isNightMode) HodaColors.MushafPaperDark else HodaColors.MushafPaper
     val textColor = if (isNightMode) HodaColors.MutedGoldSoft else HodaColors.MushafRosetteTextLight
     val digitScale = when {
-        digits.length >= 3 -> 0.33f
-        digits.length == 2 -> 0.40f
-        else -> 0.46f
+        digits.length >= 3 -> 0.37f
+        digits.length == 2 -> 0.44f
+        else -> 0.50f
     }
 
     Box(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 1.dp),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val center = Offset(size.width / 2f, size.height / 2f)
-            val maxR = size.minDimension * 0.48f
-            // Delicate 8-petal scalloped rosette ring
+            val maxR = size.minDimension * 0.46f
+            // Crisp 8-petal golden rosette ring
             drawEightPointStar(
                 center = center,
                 outerRadius = maxR,
                 innerRadius = maxR * 0.78f,
                 color = goldColor,
             )
-            // Soft warm paper inner medallion
+            // Warm paper inner medallion for clear figure-ground contrast
             drawCircle(
                 color = innerFill,
-                radius = maxR * 0.70f,
+                radius = maxR * 0.72f,
                 center = center,
             )
-            // Crisp fine inner golden circle
+            // Fine inner golden circle
             drawCircle(
-                color = goldColor.copy(alpha = 0.80f),
-                radius = maxR * 0.66f,
+                color = goldColor.copy(alpha = 0.85f),
+                radius = maxR * 0.68f,
                 center = center,
-                style = Stroke(width = 0.65.dp.toPx()),
+                style = Stroke(width = 0.75.dp.toPx()),
             )
         }
         Text(
@@ -617,6 +619,7 @@ fun MushafAyahRosetteMarker(
             lineHeight = (fontSizeSp * digitScale).sp,
             color = textColor,
             maxLines = 1,
+            softWrap = false,
             textAlign = TextAlign.Center,
         )
     }

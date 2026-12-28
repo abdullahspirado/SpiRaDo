@@ -615,7 +615,7 @@ private fun MushafPageView(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 // Printed Mushaf alternating margin header with Juz badge & current Surah
                 MushafPageMarginHeader(
@@ -747,14 +747,14 @@ private fun MushafContinuousAyahParagraph(
         segment.ayahs.associate { ayah ->
             val id = "ayah_${ayah.surah}_${ayah.ayah}"
             val digitsLen = MushafFormatting.toArabicIndicDigits(ayah.ayah).length
-            // Strictly bounded so the golden rosette never exceeds the verse line font size
-            val widthFactor = if (digitsLen >= 3) 1.08f else 0.98f
-            val heightFactor = 0.98f
+            // Inline rosette sized to the line height and vertically centered with Arabic text
+            val widthFactor = if (digitsLen >= 3) 1.34f else 1.22f
+            val heightFactor = 1.16f
             id to InlineTextContent(
                 placeholder = Placeholder(
                     width = (fontSizeSp * widthFactor).sp,
                     height = (fontSizeSp * heightFactor).sp,
-                    placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
+                    placeholderVerticalAlign = PlaceholderVerticalAlign.Center,
                 ),
             ) {
                 MushafAyahRosetteMarker(

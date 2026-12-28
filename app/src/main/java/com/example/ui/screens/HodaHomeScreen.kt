@@ -362,7 +362,7 @@ private fun HomeNextPrayerHeroCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = spacing.xl, vertical = spacing.md),
+                .padding(horizontal = spacing.xl, vertical = spacing.sm + 2.dp),
         ) {
             // Subtle dome kept tucked at top-end so the area directly behind the Kaaba stays pure emerald gradient
             HomeHeroDomeDecoration(
@@ -449,20 +449,20 @@ private fun HomeNextPrayerHeroCard(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(2.dp))
 
-                // Transparent Kaaba 3D resting directly on the emerald gradient (~45% of card height)
+                // Transparent Kaaba 3D resting directly on the emerald gradient (~50% of card height)
                 Image(
                     painter = painterResource(id = R.drawable.kaaba_3d),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(114.dp)
+                        .height(130.dp)
                         .testTag("home_hero_kaaba_image"),
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(2.dp))
             }
         }
     }
@@ -726,8 +726,8 @@ private fun HomeShortcutTile(
                     contentAlignment = Alignment.Center,
                 ) {
                     val minSideDp = minOf(maxWidth, maxHeight).value
-                    val computedFontSp = (minSideDp * 0.255f).coerceIn(15f, 26f)
-                    val lineHeightSp = computedFontSp * 1.18f
+                    val computedFontSp = (minSideDp * 0.27f).coerceIn(16f, 28f)
+                    val lineHeightSp = computedFontSp * 1.15f
                     val strokeWidthPx = with(density) { 0.85.dp.toPx() }
                     val edgeContrastColor = if (HodaTheme.isDark) {
                         HodaTheme.colors.MutedGold

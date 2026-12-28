@@ -80,6 +80,10 @@ class MainActivity : ComponentActivity() {
                                 today = today,
                                 tomorrow = tomorrow,
                             )
+                            com.example.widget.PrayerTimesWidgetProvider.updateAllWidgetsAsync(
+                                context = applicationContext,
+                                explicitPreferences = prefs,
+                            )
                         },
                         goodDeedsReminderScheduler = container.goodDeedsReminderScheduler,
                     ),

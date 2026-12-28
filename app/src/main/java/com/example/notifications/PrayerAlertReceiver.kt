@@ -368,6 +368,13 @@ class PrayerBootReceiver : BroadcastReceiver() {
             tomorrow = tomorrowSchedule,
             nowEpochMs = nowEpochMs,
         )
+        runCatching {
+            com.example.widget.PrayerTimesWidgetProvider.updateAllWidgetsNow(
+                context = appContext,
+                explicitPreferences = prefs,
+                nowEpochMs = nowEpochMs,
+            )
+        }
         PrayerKeepAliveWorker.schedulePeriodicWatchdog(appContext)
     }
 

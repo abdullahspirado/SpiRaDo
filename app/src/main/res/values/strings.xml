@@ -546,4 +546,33 @@
     <string name="good_deeds_reminder_toggle_desc">تذكير هادئ واحد يوميًا بعد صلاة العشاء بهدفَي اليوم</string>
     <string name="good_deeds_reminder_notif_title">وقفة مع النفس</string>
     <string name="good_deeds_reminder_notif_body">هناك هدفا خير ينتظرانك اليوم قبل نهايته.</string>
+
+    <!-- Prayer Times 4x2 App Widget -->
+    <string name="widget_prayer_times_label">مواقيت الصلاة</string>
+    <string name="widget_prayer_times_desc">يعرض التاريخ الهجري والميلادي ومواقيت الصلاة الستة اليوم بتصميم هادئ.</string>
+    <string name="widget_prayer_open_to_set_location">افتح التطبيق لتحديد الموقع</string>
+
+    <!-- Monthly Imsakiyah (إمساكية الصلاة) -->
+    <string name="imsakiyah_title">إمساكية الصلاة</string>
+    <string name="imsakiyah_card_subtitle">جدول المواقيت الشهري والإمساك والإفطار مع إمكانية المشاركة كصورة</string>
+    <string name="imsakiyah_share_button">مشاركة</string>
+    <string name="imsakiyah_share_cd">مشاركة جدول الإمساكية كصورة</string>
+    <string name="imsakiyah_share_error">تعذر تجهيز صورة الإمساكية للمشاركة. يرجى المحاولة مجددًا.</string>
+    <string name="imsakiyah_share_chooser_title">مشاركة إمساكية الصلاة</string>
+    <string name="imsakiyah_prev_month_cd">الشهر السابق</string>
+    <string name="imsakiyah_next_month_cd">الشهر التالي</string>
+    <string name="imsakiyah_back_cd">العودة من إمساكية الصلاة</string>
+    <string name="imsakiyah_year_label">السنة: %1$d</string>
+    <string name="imsakiyah_col_day">اليوم</string>
+    <string name="imsakiyah_col_hijri">الهجري</string>
+    <string name="imsakiyah_col_imsak">الإمساك</string>
+    <string name="imsakiyah_col_fajr">الفجر</string>
+    <string name="imsakiyah_col_sunrise">الشروق</string>
+    <string name="imsakiyah_col_dhuhr">الظهر</string>
+    <string name="imsakiyah_col_asr">العصر</string>
+    <string name="imsakiyah_col_maghrib">المغرب\n(الإفطار)</string>
+    <string name="imsakiyah_col_isha">العشاء</string>
+    <string name="imsakiyah_ramadan_legend">أيام شهر رمضان المبارك</string>
+    <string name="imsakiyah_today_legend">اليوم</string>
+    <string name="imsakiyah_imsak_note">الإمساك قبل الفجر بـ 10 دقائق</string>
 </resources>

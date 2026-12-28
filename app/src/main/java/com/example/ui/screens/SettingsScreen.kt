@@ -182,7 +182,7 @@ fun SettingsScreen(
                 )
             }
 
-            // 2. الأذان والأصوات (بدون تكرار إشعار الصلاة الجاية)
+            // 2. الأذان والأصوات (بدون تكرار إشعار الصلاة القادمة)
             item {
                 SettingsSectionHeader(
                     title = stringResource(R.string.settings_section_adhan_audio),
