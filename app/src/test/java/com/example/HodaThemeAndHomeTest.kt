@@ -27,10 +27,13 @@ import com.example.ui.components.HodaBottomNavigationBar
 import com.example.ui.navigation.NoorTab
 import com.example.ui.screens.HodaHomeScreen
 import com.example.ui.screens.RuqyahScreen
+import com.example.ui.isMainTabSwipeEnabled
 import com.example.ui.theme.hoda.HodaColors
 import com.example.ui.theme.hoda.HodaSpacing
 import com.example.ui.theme.hoda.HodaTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -297,5 +300,22 @@ class HodaThemeAndHomeTest {
         composeTestRule.onNodeWithTag("ruqyah_read_list")
             .performScrollToNode(hasTestTag("ruqyah_section_healing"))
         composeTestRule.onNodeWithTag("ruqyah_section_healing").assertIsDisplayed()
+    }
+
+    @Test
+    fun mainTabSwipePolicy_disablesOuterSwipeOnlyOnHorizontallyScrollableScreens() {
+        assertTrue(isMainTabSwipeEnabled(NoorTab.HOME, isImsakiyahOpen = false, isAdhkarReaderOpen = false))
+        assertTrue(isMainTabSwipeEnabled(NoorTab.MORE, isImsakiyahOpen = false, isAdhkarReaderOpen = false))
+        assertTrue(isMainTabSwipeEnabled(NoorTab.PRAYER, isImsakiyahOpen = false, isAdhkarReaderOpen = false))
+        assertTrue(isMainTabSwipeEnabled(NoorTab.ADHKAR, isImsakiyahOpen = false, isAdhkarReaderOpen = false))
+
+        // Disabled on Mushaf, Imsakiyah table, and Hisn Al-Muslim reader
+        assertFalse(isMainTabSwipeEnabled(NoorTab.QURAN, isImsakiyahOpen = false, isAdhkarReaderOpen = false))
+        assertFalse(isMainTabSwipeEnabled(NoorTab.PRAYER, isImsakiyahOpen = true, isAdhkarReaderOpen = false))
+        assertFalse(isMainTabSwipeEnabled(NoorTab.ADHKAR, isImsakiyahOpen = false, isAdhkarReaderOpen = true))
+
+        // Opening Imsakiyah or Adhkar reader must not break swiping on other tabs
+        assertTrue(isMainTabSwipeEnabled(NoorTab.HOME, isImsakiyahOpen = true, isAdhkarReaderOpen = true))
+        assertTrue(isMainTabSwipeEnabled(NoorTab.MORE, isImsakiyahOpen = true, isAdhkarReaderOpen = true))
     }
 }

@@ -501,4 +501,107 @@ class SmartTasbeehTest {
             activityController.pause().stop().destroy()
         }
     }
+
+    @Test
+    fun engine_stopsAtTargetAndIgnoresAllInputsUntilReset() {
+        val engine = SmartTasbeehEngine()
+        var state = SmartTasbeehState(
+            currentCount = 32,
+            goal = SmartTasbeehGoal.THIRTY_THREE,
+            settings = SmartTasbeehSettings(
+                volumeButtonEnabled = true,
+                shakeEnabled = true,
+                autoAdvanceEnabled = false,
+            ),
+        )
+
+        val reached = engine.increment(state, 4, CountInputSource.SCREEN_TAP, nowMs = 1_000L)
+        assertTrue(reached.accepted)
+        assertTrue(reached.reachedGoal)
+        assertEquals(33, reached.state.currentCount)
+        assertTrue(reached.state.isGoalReached)
+        state = reached.state
+
+        // Tap, volume key, and shake are all ignored once target is reached
+        val extraTap = engine.increment(state, 4, CountInputSource.SCREEN_TAP, nowMs = 2_000L)
+        assertFalse(extraTap.accepted)
+        assertFalse(extraTap.reachedGoal)
+        assertEquals(33, extraTap.state.currentCount)
+
+        val extraVolume = engine.increment(state, 4, CountInputSource.VOLUME_KEY, nowMs = 3_000L)
+        assertFalse(extraVolume.accepted)
+        assertFalse(extraVolume.reachedGoal)
+        assertEquals(33, extraVolume.state.currentCount)
+
+        val extraShake = engine.increment(state, 4, CountInputSource.SHAKE, nowMs = 4_000L)
+        assertFalse(extraShake.accepted)
+        assertFalse(extraShake.reachedGoal)
+        assertEquals(33, extraShake.state.currentCount)
+
+        // Reset clears completion and lets counting resume
+        state = engine.resetCount(state)
+        assertEquals(0, state.currentCount)
+        assertFalse(state.isGoalReached)
+
+        val afterReset = engine.increment(state, 4, CountInputSource.SCREEN_TAP, nowMs = 5_000L)
+        assertTrue(afterReset.accepted)
+        assertEquals(1, afterReset.state.currentCount)
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w412dp-h915dp-xxhdpi")
+    fun smartTasbeehScreen_showsDoneBadgeAndStopsCountingAtTargetUntilReset() {
+        val phrases = listOf("سبحان الله", "الحمد لله")
+        val engine = SmartTasbeehEngine()
+
+        composeTestRule.setContent {
+            var state by remember {
+                mutableStateOf(
+                    SmartTasbeehState(
+                        currentCount = 32,
+                        goal = SmartTasbeehGoal.THIRTY_THREE,
+                    ),
+                )
+            }
+            NoorTheme {
+                SmartTasbeehScreenContent(
+                    uiState = SmartTasbeehUiState(
+                        isLoaded = true,
+                        state = state,
+                        dhikrPhrases = phrases,
+                    ),
+                    onBack = {},
+                    onTapAnywhere = {
+                        state = engine.increment(state, phrases.size, CountInputSource.SCREEN_TAP, 1L).state
+                    },
+                    onSelectGoal = { goal -> state = engine.selectGoal(state, goal) },
+                    onNextDhikr = { state = engine.moveToNextDhikr(state, phrases.size) },
+                    onPreviousDhikr = { state = engine.moveToPreviousDhikr(state, phrases.size) },
+                    onResetCount = { state = engine.resetCount(state) },
+                    onOpenSettings = {},
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        // Hit target 33
+        composeTestRule.onNodeWithTag("smart_tasbeeh_tap_surface").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("smart_tasbeeh_count_text", useUnmergedTree = true)
+            .assertTextContains("33")
+        composeTestRule.onNodeWithTag("smart_tasbeeh_goal_reached_badge", useUnmergedTree = true)
+            .assertIsDisplayed()
+
+        // Extra tap must stay at 33
+        composeTestRule.onNodeWithTag("smart_tasbeeh_tap_surface").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("smart_tasbeeh_count_text", useUnmergedTree = true)
+            .assertTextContains("33")
+
+        // Reset returns to 0 and hides completion badge
+        composeTestRule.onNodeWithTag("smart_tasbeeh_reset_button").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("smart_tasbeeh_count_text", useUnmergedTree = true)
+            .assertTextContains("0")
+    }
 }

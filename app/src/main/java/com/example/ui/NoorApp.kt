@@ -7,6 +7,7 @@ import android.os.Build
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,6 +20,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -55,7 +59,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -232,6 +235,21 @@ private tailrec fun Context.findComponentActivity(): ComponentActivity? = when (
     else -> null
 }
 
+/**
+ * Disables tab-level HorizontalPager swiping on screens that already handle horizontal gestures
+ * (Mushaf pages, Imsakiyah table, and Hisn Al-Muslim category reader).
+ */
+internal fun isMainTabSwipeEnabled(
+    activeTab: NoorTab,
+    isImsakiyahOpen: Boolean,
+    isAdhkarReaderOpen: Boolean,
+): Boolean = when (activeTab) {
+    NoorTab.QURAN -> false
+    NoorTab.PRAYER -> !isImsakiyahOpen
+    NoorTab.ADHKAR -> !isAdhkarReaderOpen
+    NoorTab.HOME, NoorTab.MORE -> true
+}
+
 @Composable
 private fun NoorMainShell(
     state: NoorUiState.Ready,
@@ -256,6 +274,17 @@ private fun NoorMainShell(
     var showPermanentlyDeniedDialog by rememberSaveable { mutableStateOf(false) }
     var showCrashRecoveryDialog by rememberSaveable { mutableStateOf(false) }
     var openQiblaFromHome by rememberSaveable { mutableStateOf(false) }
+    var isImsakiyahOpen by rememberSaveable { mutableStateOf(false) }
+    var isAdhkarReaderOpen by rememberSaveable { mutableStateOf(false) }
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { NoorTab.entries.size })
+    val shellScope = rememberCoroutineScope()
+    val isOnRootTabs = currentRoute == NoorRoutes.HOME
+    val activeTab = NoorTab.entries[pagerState.currentPage.coerceIn(0, NoorTab.entries.lastIndex)]
+    val isTabSwipeEnabled = isMainTabSwipeEnabled(
+        activeTab = activeTab,
+        isImsakiyahOpen = isImsakiyahOpen,
+        isAdhkarReaderOpen = isAdhkarReaderOpen,
+    )
 
     val startupNotificationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -348,16 +377,14 @@ private fun NoorMainShell(
         }
     }
 
-    fun isTabSelected(tab: NoorTab): Boolean = when (tab) {
-        NoorTab.HOME -> currentRoute == NoorRoutes.HOME ||
-            currentRoute == NoorRoutes.SELF_REFLECTION ||
+    fun isTabSelected(tab: NoorTab): Boolean = when {
+        isOnRootTabs -> activeTab == tab
+        tab == NoorTab.HOME -> currentRoute == NoorRoutes.SELF_REFLECTION ||
             currentRoute == NoorRoutes.GOOD_DEEDS_ARCHIVE ||
             currentRoute == NoorRoutes.RUQYAH
-        NoorTab.ADHKAR -> currentRoute == NoorRoutes.ADHKAR ||
-            currentRoute == NoorRoutes.TASBEEH ||
+        tab == NoorTab.ADHKAR -> currentRoute == NoorRoutes.TASBEEH ||
             currentRoute == NoorRoutes.SMART_TASBEEH
-        NoorTab.MORE -> currentRoute == NoorRoutes.MORE ||
-            currentRoute == NoorRoutes.SETTINGS ||
+        tab == NoorTab.MORE -> currentRoute == NoorRoutes.SETTINGS ||
             currentRoute == NoorRoutes.ABOUT ||
             currentRoute == NoorRoutes.ZAKAT_CALCULATOR ||
             currentRoute == NoorRoutes.SALAWAT_SETTINGS ||
@@ -367,15 +394,14 @@ private fun NoorMainShell(
     }
 
     fun navigateToTab(route: String) {
-        if (currentRoute == route) return
-        val poppedToRoot = navController.popBackStack(route, inclusive = false)
-        if (!poppedToRoot) {
-            navController.navigate(route) {
-                popUpTo(navController.graph.findStartDestination().id) {
-                    saveState = true
-                }
-                launchSingleTop = true
-                restoreState = true
+        val targetIndex = NoorTab.entries.indexOfFirst { it.route == route }
+        if (targetIndex < 0) return
+        if (!isOnRootTabs) {
+            navController.popBackStack(NoorRoutes.HOME, inclusive = false)
+        }
+        if (pagerState.currentPage != targetIndex) {
+            shellScope.launch {
+                pagerState.animateScrollToPage(targetIndex)
             }
         }
     }
@@ -427,6 +453,11 @@ private fun NoorMainShell(
 
                     NoorNavHost(
                         navController = navController,
+                        pagerState = pagerState,
+                        isTabSwipeEnabled = isTabSwipeEnabled,
+                        isImsakiyahOpen = isImsakiyahOpen,
+                        onImsakiyahOpenChanged = { isImsakiyahOpen = it },
+                        onAdhkarReaderOpenChanged = { isAdhkarReaderOpen = it },
                         state = state,
                         viewModel = viewModel,
                         onOpenCitySetup = onOpenCitySetup,
@@ -454,6 +485,11 @@ private fun NoorMainShell(
             ) { innerPadding ->
                 NoorNavHost(
                     navController = navController,
+                    pagerState = pagerState,
+                    isTabSwipeEnabled = isTabSwipeEnabled,
+                    isImsakiyahOpen = isImsakiyahOpen,
+                    onImsakiyahOpenChanged = { isImsakiyahOpen = it },
+                    onAdhkarReaderOpenChanged = { isAdhkarReaderOpen = it },
                     state = state,
                     viewModel = viewModel,
                     onOpenCitySetup = onOpenCitySetup,
@@ -573,6 +609,11 @@ private fun NoorMainShell(
 @Composable
 private fun NoorNavHost(
     navController: androidx.navigation.NavHostController,
+    pagerState: PagerState,
+    isTabSwipeEnabled: Boolean,
+    isImsakiyahOpen: Boolean,
+    onImsakiyahOpenChanged: (Boolean) -> Unit,
+    onAdhkarReaderOpenChanged: (Boolean) -> Unit,
     state: NoorUiState.Ready,
     viewModel: NoorViewModel,
     onOpenCitySetup: () -> Unit,
@@ -623,134 +664,190 @@ private fun NoorNavHost(
         modifier = modifier,
     ) {
         composable(NoorRoutes.HOME) {
-            HomeFoundationScreen(
-                preferences = state.preferences,
-                todayPrayerTime = state.todayPrayerTime,
-                tomorrowPrayerTime = state.tomorrowPrayerTime,
-                hasSavedTodayReflection = (goodDeedsSnapshot?.completedTodayCount ?: 0) >= GoodDeedsPlanner.DAILY_GOAL_COUNT,
-                onOpenCitySetup = onOpenCitySetup,
-                onNavigateToPrayer = { onNavigateToTab(NoorRoutes.PRAYER) },
-                onNavigateToAdhkar = { onNavigateToTab(NoorRoutes.ADHKAR) },
-                onNavigateToTasbeeh = {
-                    navController.navigate(NoorRoutes.TASBEEH) {
-                        launchSingleTop = true
-                    }
-                },
-                onNavigateToSelfReflection = {
-                    navController.navigate(NoorRoutes.SELF_REFLECTION) {
-                        launchSingleTop = true
-                    }
-                },
-                todayDateIso = state.todayDateIso,
-                onOpenHijriSettings = {
-                    navController.navigate(NoorRoutes.SETTINGS) {
-                        launchSingleTop = true
-                    }
-                },
-                onNavigateToRuqyah = {
-                    navController.navigate(NoorRoutes.RUQYAH) {
-                        launchSingleTop = true
-                    }
-                },
-                lastQuranPage = state.preferences.lastQuranPage,
-                lastQuranSurahNameAr = lastQuranSurahNameAr,
-                hasQuranBookmarks = state.quranBookmarks.isNotEmpty(),
-                onNavigateToQibla = onRequestOpenQibla,
-                onNavigateToQuran = { onNavigateToTab(NoorRoutes.QURAN) },
-                onNavigateToDua = { onNavigateToTab(NoorRoutes.ADHKAR) },
-                onOpenSettings = {
-                    navController.navigate(NoorRoutes.SETTINGS) {
-                        launchSingleTop = true
-                    }
-                },
-            )
-        }
-        composable(NoorRoutes.PRAYER) {
-            var showImsakiyah by rememberSaveable { mutableStateOf(false) }
-            if (showImsakiyah) {
-                com.example.ui.screens.ImsakiyahScreen(
-                    preferences = state.preferences,
-                    onBack = { showImsakiyah = false },
-                )
-            } else {
-                PrayerTimesScreen(
-                    preferences = state.preferences,
-                    todayPrayerTime = state.todayPrayerTime,
-                    tomorrowPrayerTime = state.tomorrowPrayerTime,
-                    locationSyncState = state.locationSyncState,
-                    onRequestGpsUpdate = viewModel::refreshPrayerTimesFromGps,
-                    onLocationPermissionDenied = viewModel::onLocationPermissionDenied,
-                    onOpenCitySetup = onOpenCitySetup,
-                    onOpenPrayerSettings = onOpenPrayerSettings,
-                    onOpenImsakiyah = { showImsakiyah = true },
-                    openQiblaTrigger = openQiblaTrigger,
-                    onConsumeOpenQiblaTrigger = onConsumeOpenQibla,
-                )
+            BackHandler(enabled = pagerState.currentPage != 0) {
+                goodDeedsScope.launch {
+                    pagerState.animateScrollToPage(0)
+                }
             }
-        }
-        composable(NoorRoutes.QURAN) {
-            QuranScreen(
-                mushaf = state.mushafDocument,
-                lastQuranPage = state.preferences.lastQuranPage,
-                bookmarks = state.quranBookmarks,
-                fontSizeSp = state.preferences.quranFontSizeSp,
-                themeMode = state.preferences.themeMode,
-                actionFeedback = state.quranActionFeedback,
-                onClearFeedback = viewModel::clearQuranFeedback,
-                onLastPageChanged = viewModel::setLastQuranPage,
-                onFontSizeChange = viewModel::setQuranFontSizeSp,
-                onToggleNightMode = viewModel::toggleNightMode,
-                onToggleAyahBookmark = viewModel::toggleAyahBookmark,
-                onAddAyahToDailyWird = viewModel::addAyahToDailyWird,
-                onRemoveBookmark = viewModel::removeQuranBookmark,
-                onOpenAbout = {
-                    navController.navigate(NoorRoutes.ABOUT) {
-                        launchSingleTop = true
+            HorizontalPager(
+                state = pagerState,
+                userScrollEnabled = isTabSwipeEnabled,
+                beyondViewportPageCount = 1,
+                key = { page -> NoorTab.entries[page].route },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .testTag("main_tabs_pager"),
+            ) { page ->
+                when (NoorTab.entries[page]) {
+                    NoorTab.HOME -> {
+                        HomeFoundationScreen(
+                            preferences = state.preferences,
+                            todayPrayerTime = state.todayPrayerTime,
+                            tomorrowPrayerTime = state.tomorrowPrayerTime,
+                            hasSavedTodayReflection = (goodDeedsSnapshot?.completedTodayCount ?: 0) >= GoodDeedsPlanner.DAILY_GOAL_COUNT,
+                            onOpenCitySetup = onOpenCitySetup,
+                            onNavigateToPrayer = { onNavigateToTab(NoorRoutes.PRAYER) },
+                            onNavigateToAdhkar = { onNavigateToTab(NoorRoutes.ADHKAR) },
+                            onNavigateToTasbeeh = {
+                                navController.navigate(NoorRoutes.TASBEEH) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onNavigateToSelfReflection = {
+                                navController.navigate(NoorRoutes.SELF_REFLECTION) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            todayDateIso = state.todayDateIso,
+                            onOpenHijriSettings = {
+                                navController.navigate(NoorRoutes.SETTINGS) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onNavigateToRuqyah = {
+                                navController.navigate(NoorRoutes.RUQYAH) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            lastQuranPage = state.preferences.lastQuranPage,
+                            lastQuranSurahNameAr = lastQuranSurahNameAr,
+                            hasQuranBookmarks = state.quranBookmarks.isNotEmpty(),
+                            onNavigateToQibla = onRequestOpenQibla,
+                            onNavigateToQuran = { onNavigateToTab(NoorRoutes.QURAN) },
+                            onNavigateToDua = { onNavigateToTab(NoorRoutes.ADHKAR) },
+                            onOpenSettings = {
+                                navController.navigate(NoorRoutes.SETTINGS) {
+                                    launchSingleTop = true
+                                }
+                            },
+                        )
                     }
-                },
-                mushafNightModeOverride = state.preferences.mushafNightMode,
-                loadError = state.mushafLoadError,
-                onRetryLoad = viewModel::retryLoadMushaf,
-                precomputedSearchIndex = state.quranSearchIndex,
-            )
-        }
-        composable(NoorRoutes.ADHKAR) {
-            AdhkarAndWirdScreen(
-                hisnDocument = state.hisnDocument,
-                hisnLoadError = state.hisnLoadError,
-                todayAthkarProgress = state.todayAthkarProgress,
-                hisnFavoriteIds = state.hisnFavoriteIds,
-                morningEveningWirdSummary = state.dailyMorningEveningWird,
-                todayDateIso = state.todayDateIso,
-                dailyWirdItems = state.wirdItems,
-                todayWirdLogs = state.todayWirdLogs,
-                wirdStreakCount = state.wirdStreakCount,
-                todayWirdCompletionPercent = state.todayWirdCompletionPercent,
-                tasbeehItems = state.tasbeehItems,
-                todayTasbeehTotal = state.tasbeehTodayTotal,
-                tasbeehRecentLogs = state.tasbeehRecentLogs,
-                hapticEnabled = state.preferences.hapticEnabled,
-                onToggleHaptic = viewModel::setHapticEnabled,
-                onSaveHisnDhikrProgress = viewModel::saveHisnDhikrProgress,
-                onToggleHisnFavorite = viewModel::toggleHisnDhikrFavorite,
-                onResetHisnCategory = viewModel::resetHisnCategory,
-                onRetryLoadHisn = viewModel::retryLoadHisnAlMuslim,
-                onUpdateWirdProgress = viewModel::updateWirdProgress,
-                onAddDailyWird = viewModel::addDailyWird,
-                onDeleteDailyWird = viewModel::deleteDailyWird,
-                onIncrementTasbeeh = viewModel::incrementTasbeehWithResult,
-                onResetTasbeeh = viewModel::resetTasbeeh,
-                onUpdateTasbeehTarget = viewModel::updateTasbeehTarget,
-                onAddCustomTasbeeh = viewModel::addCustomTasbeeh,
-                onDeleteCustomTasbeeh = viewModel::deleteCustomTasbeeh,
-                lastAddedTasbeehId = state.lastAddedTasbeehId,
-                onClearLastAddedTasbeehId = viewModel::clearLastAddedTasbeehId,
-                onOpenSmartTasbeeh = {
-                    navController.navigate(NoorRoutes.SMART_TASBEEH) {
-                        launchSingleTop = true
+                    NoorTab.PRAYER -> {
+                        if (isImsakiyahOpen) {
+                            com.example.ui.screens.ImsakiyahScreen(
+                                preferences = state.preferences,
+                                onBack = { onImsakiyahOpenChanged(false) },
+                            )
+                        } else {
+                            PrayerTimesScreen(
+                                preferences = state.preferences,
+                                todayPrayerTime = state.todayPrayerTime,
+                                tomorrowPrayerTime = state.tomorrowPrayerTime,
+                                locationSyncState = state.locationSyncState,
+                                onRequestGpsUpdate = viewModel::refreshPrayerTimesFromGps,
+                                onLocationPermissionDenied = viewModel::onLocationPermissionDenied,
+                                onOpenCitySetup = onOpenCitySetup,
+                                onOpenPrayerSettings = onOpenPrayerSettings,
+                                onOpenImsakiyah = { onImsakiyahOpenChanged(true) },
+                                openQiblaTrigger = openQiblaTrigger,
+                                onConsumeOpenQiblaTrigger = onConsumeOpenQibla,
+                            )
+                        }
                     }
-                },
-            )
+                    NoorTab.QURAN -> {
+                        QuranScreen(
+                            mushaf = state.mushafDocument,
+                            lastQuranPage = state.preferences.lastQuranPage,
+                            bookmarks = state.quranBookmarks,
+                            fontSizeSp = state.preferences.quranFontSizeSp,
+                            themeMode = state.preferences.themeMode,
+                            actionFeedback = state.quranActionFeedback,
+                            onClearFeedback = viewModel::clearQuranFeedback,
+                            onLastPageChanged = viewModel::setLastQuranPage,
+                            onFontSizeChange = viewModel::setQuranFontSizeSp,
+                            onToggleNightMode = viewModel::toggleNightMode,
+                            onToggleAyahBookmark = viewModel::toggleAyahBookmark,
+                            onAddAyahToDailyWird = viewModel::addAyahToDailyWird,
+                            onRemoveBookmark = viewModel::removeQuranBookmark,
+                            onOpenAbout = {
+                                navController.navigate(NoorRoutes.ABOUT) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            mushafNightModeOverride = state.preferences.mushafNightMode,
+                            loadError = state.mushafLoadError,
+                            onRetryLoad = viewModel::retryLoadMushaf,
+                            precomputedSearchIndex = state.quranSearchIndex,
+                        )
+                    }
+                    NoorTab.ADHKAR -> {
+                        AdhkarAndWirdScreen(
+                            hisnDocument = state.hisnDocument,
+                            hisnLoadError = state.hisnLoadError,
+                            todayAthkarProgress = state.todayAthkarProgress,
+                            hisnFavoriteIds = state.hisnFavoriteIds,
+                            morningEveningWirdSummary = state.dailyMorningEveningWird,
+                            todayDateIso = state.todayDateIso,
+                            dailyWirdItems = state.wirdItems,
+                            todayWirdLogs = state.todayWirdLogs,
+                            wirdStreakCount = state.wirdStreakCount,
+                            todayWirdCompletionPercent = state.todayWirdCompletionPercent,
+                            tasbeehItems = state.tasbeehItems,
+                            todayTasbeehTotal = state.tasbeehTodayTotal,
+                            tasbeehRecentLogs = state.tasbeehRecentLogs,
+                            hapticEnabled = state.preferences.hapticEnabled,
+                            onToggleHaptic = viewModel::setHapticEnabled,
+                            onSaveHisnDhikrProgress = viewModel::saveHisnDhikrProgress,
+                            onToggleHisnFavorite = viewModel::toggleHisnDhikrFavorite,
+                            onResetHisnCategory = viewModel::resetHisnCategory,
+                            onRetryLoadHisn = viewModel::retryLoadHisnAlMuslim,
+                            onUpdateWirdProgress = viewModel::updateWirdProgress,
+                            onAddDailyWird = viewModel::addDailyWird,
+                            onDeleteDailyWird = viewModel::deleteDailyWird,
+                            onIncrementTasbeeh = viewModel::incrementTasbeehWithResult,
+                            onResetTasbeeh = viewModel::resetTasbeeh,
+                            onUpdateTasbeehTarget = viewModel::updateTasbeehTarget,
+                            onAddCustomTasbeeh = viewModel::addCustomTasbeeh,
+                            onDeleteCustomTasbeeh = viewModel::deleteCustomTasbeeh,
+                            lastAddedTasbeehId = state.lastAddedTasbeehId,
+                            onClearLastAddedTasbeehId = viewModel::clearLastAddedTasbeehId,
+                            onOpenSmartTasbeeh = {
+                                navController.navigate(NoorRoutes.SMART_TASBEEH) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onReaderOpenChanged = onAdhkarReaderOpenChanged,
+                        )
+                    }
+                    NoorTab.MORE -> {
+                        MoreShellScreen(
+                            wirdCount = state.wirdItems.size,
+                            adhkarCount = state.hisnDocument?.totalDhikrCount ?: 0,
+                            onOpenSettings = {
+                                navController.navigate(NoorRoutes.SETTINGS) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onOpenAdhkar = { onNavigateToTab(NoorRoutes.ADHKAR) },
+                            onOpenRuqyah = {
+                                navController.navigate(NoorRoutes.RUQYAH) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onOpenSelfReflection = {
+                                navController.navigate(NoorRoutes.SELF_REFLECTION) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onOpenTasbeeh = {
+                                navController.navigate(NoorRoutes.TASBEEH) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onOpenSmartTasbeeh = {
+                                navController.navigate(NoorRoutes.SMART_TASBEEH) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onOpenZakatCalculator = {
+                                navController.navigate(NoorRoutes.ZAKAT_CALCULATOR) {
+                                    launchSingleTop = true
+                                }
+                            },
+                        )
+                    }
+                }
+            }
         }
         composable(NoorRoutes.TASBEEH) {
             val container = LocalAppContainer.current
@@ -795,43 +892,6 @@ private fun NoorNavHost(
             SmartTasbeehRoute(
                 controller = container.smartTasbeehController,
                 onBack = { navController.popBackStack() },
-            )
-        }
-        composable(NoorRoutes.MORE) {
-            MoreShellScreen(
-                wirdCount = state.wirdItems.size,
-                adhkarCount = state.hisnDocument?.totalDhikrCount ?: 0,
-                onOpenSettings = {
-                    navController.navigate(NoorRoutes.SETTINGS) {
-                        launchSingleTop = true
-                    }
-                },
-                onOpenAdhkar = { onNavigateToTab(NoorRoutes.ADHKAR) },
-                onOpenRuqyah = {
-                    navController.navigate(NoorRoutes.RUQYAH) {
-                        launchSingleTop = true
-                    }
-                },
-                onOpenSelfReflection = {
-                    navController.navigate(NoorRoutes.SELF_REFLECTION) {
-                        launchSingleTop = true
-                    }
-                },
-                onOpenTasbeeh = {
-                    navController.navigate(NoorRoutes.TASBEEH) {
-                        launchSingleTop = true
-                    }
-                },
-                onOpenSmartTasbeeh = {
-                    navController.navigate(NoorRoutes.SMART_TASBEEH) {
-                        launchSingleTop = true
-                    }
-                },
-                onOpenZakatCalculator = {
-                    navController.navigate(NoorRoutes.ZAKAT_CALCULATOR) {
-                        launchSingleTop = true
-                    }
-                },
             )
         }
         composable(NoorRoutes.SETTINGS) {

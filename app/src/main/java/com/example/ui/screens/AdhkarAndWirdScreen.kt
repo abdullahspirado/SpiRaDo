@@ -122,10 +122,16 @@ fun AdhkarAndWirdScreen(
     onClearLastAddedTasbeehId: () -> Unit = {},
     onOpenSmartTasbeeh: (() -> Unit)? = null,
     initialSegmentIndex: Int = 0,
+    onReaderOpenChanged: (Boolean) -> Unit = {},
 ) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(initialSegmentIndex.coerceIn(0, 2)) }
     var selectedCategoryKey by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedTab = AdhkarTab.entries[selectedTabIndex]
+    val isReaderOpen = selectedTab == AdhkarTab.ATHKAR && selectedCategoryKey != null
+
+    androidx.compose.runtime.LaunchedEffect(isReaderOpen) {
+        onReaderOpenChanged(isReaderOpen)
+    }
 
     fun openHisnCategoryFromWird(categoryKey: String) {
         selectedCategoryKey = categoryKey

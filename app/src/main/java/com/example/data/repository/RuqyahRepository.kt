@@ -132,8 +132,9 @@ class RuqyahRepository(
                 titleAr = spec.titleAr,
                 categoryAr = spec.categoryAr,
                 textAr = resolvedText,
-                defaultRepeats = spec.defaultRepeats,
+                defaultRepeats = spec.defaultRepeats.takeIf { it > 0 } ?: 1,
                 sourceAr = spec.sourceAr,
+                repeatStages = spec.repeatStages,
             )
         }
     }
@@ -276,6 +277,7 @@ class RuqyahRepository(
                 sourceAr = "صحيح مسلم",
                 defaultRepeats = 7,
                 fallbackTextAr = "تقول (بِسْمِ اللهِ) ثلاث مرات، ثم تقول سبع مرات: أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ.",
+                repeatStages = listOf(3, 7),
             ),
         )
     }

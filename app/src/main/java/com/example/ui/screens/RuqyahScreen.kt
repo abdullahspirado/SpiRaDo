@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.MenuBook
@@ -79,6 +80,8 @@ import com.example.data.repository.RuqyahRepository
 import com.example.domain.ruqyah.RuqyahAudioTrack
 import com.example.domain.ruqyah.RuqyahCatalogState
 import com.example.domain.ruqyah.RuqyahReadItem
+import com.example.domain.ruqyah.RuqyahRepeatStages
+import com.example.domain.ruqyah.RuqyahRepeatState
 import com.example.notifications.RuqyahPlaybackService
 import com.example.notifications.RuqyahPlaybackStatus
 import com.example.ui.theme.hoda.AmiriQuranFontFamily
@@ -110,7 +113,7 @@ fun RuqyahScreen(
     val playbackStatus = overridePlaybackStatus ?: liveStatus
 
     var selectedTab by rememberSaveable { mutableIntStateOf(0) } // 0 = مقروء, 1 = مسموع
-    val repeatProgress = remember { mutableStateMapOf<String, Int>() }
+    val repeatStates = remember { mutableStateMapOf<String, RuqyahRepeatState>() }
     var selectedReciterId by rememberSaveable { mutableStateOf<String?>(null) }
     var repeatEnabled by rememberSaveable { mutableStateOf(playbackStatus.repeatEnabled) }
 
@@ -214,14 +217,17 @@ fun RuqyahScreen(
                             items = readItems,
                             isLoading = isReadLoading,
                             fontSizeSp = fontSizeSp,
-                            repeatProgress = repeatProgress,
+                            repeatStates = repeatStates,
                             onChangeFontSizeSp = onChangeFontSizeSp,
                             onIncrementItem = { item ->
-                                val current = repeatProgress[item.id] ?: 0
-                                repeatProgress[item.id] = current + 1
+                                val stages = RuqyahRepeatStages.resolveStages(item)
+                                val current = repeatStates[item.id] ?: RuqyahRepeatState()
+                                if (!current.isCompleted) {
+                                    repeatStates[item.id] = RuqyahRepeatStages.increment(current, stages)
+                                }
                             },
                             onResetItem = { item ->
-                                repeatProgress[item.id] = 0
+                                repeatStates[item.id] = RuqyahRepeatStages.reset()
                             },
                         )
                     } else {
@@ -263,7 +269,7 @@ private fun RuqyahReadSection(
     items: List<RuqyahReadItem>,
     isLoading: Boolean,
     fontSizeSp: Int,
-    repeatProgress: Map<String, Int>,
+    repeatStates: Map<String, RuqyahRepeatState>,
     onChangeFontSizeSp: (Int) -> Unit,
     onIncrementItem: (RuqyahReadItem) -> Unit,
     onResetItem: (RuqyahReadItem) -> Unit,
@@ -381,8 +387,15 @@ private fun RuqyahReadSection(
                     )
                 }
                 items(sectionItems, key = { it.id }) { item ->
-                    val count = repeatProgress[item.id] ?: 0
-                    val completed = count >= item.defaultRepeats
+                    val stages = remember(item.id, item.defaultRepeats, item.repeatStages, item.textAr) {
+                        RuqyahRepeatStages.resolveStages(item)
+                    }
+                    val repeatState = repeatStates[item.id] ?: RuqyahRepeatState()
+                    val stageIndex = RuqyahRepeatStages.currentStageIndex(repeatState, stages)
+                    val target = RuqyahRepeatStages.currentTarget(repeatState, stages)
+                    val count = RuqyahRepeatStages.currentCount(repeatState, stages)
+                    val completed = repeatState.isCompleted
+                    val isMultiStage = stages.size > 1
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -416,7 +429,10 @@ private fun RuqyahReadSection(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                                ) {
                                     Text(
                                         text = item.titleAr,
                                         style = MaterialTheme.typography.titleMedium,
@@ -428,6 +444,40 @@ private fun RuqyahReadSection(
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
+                                    if (isMultiStage) {
+                                        Surface(
+                                            shape = HodaTheme.shapes.chip,
+                                            color = if (completed) {
+                                                MaterialTheme.colorScheme.primaryContainer
+                                            } else {
+                                                colors.MutedGold.copy(alpha = 0.16f)
+                                            },
+                                            modifier = Modifier.testTag("ruqyah_stage_badge_${item.id}"),
+                                        ) {
+                                            Text(
+                                                text = if (completed) {
+                                                    stringResource(R.string.ruqyah_all_stages_completed)
+                                                } else {
+                                                    stringResource(
+                                                        R.string.ruqyah_stage_progress,
+                                                        stageIndex + 1,
+                                                        stages.size,
+                                                    )
+                                                },
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (completed) {
+                                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                                } else {
+                                                    colors.PrimaryEmerald
+                                                },
+                                                modifier = Modifier.padding(
+                                                    horizontal = spacing.sm,
+                                                    vertical = spacing.xs,
+                                                ),
+                                            )
+                                        }
+                                    }
                                 }
                                 Surface(
                                     shape = HodaTheme.shapes.chip,
@@ -436,21 +486,35 @@ private fun RuqyahReadSection(
                                     } else {
                                         MaterialTheme.colorScheme.surfaceVariant
                                     },
+                                    modifier = Modifier.testTag("ruqyah_count_badge_${item.id}"),
                                 ) {
-                                    Text(
-                                        text = "$count / ${item.defaultRepeats}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (completed) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        },
+                                    Row(
                                         modifier = Modifier.padding(
                                             horizontal = spacing.md,
                                             vertical = spacing.xs,
                                         ),
-                                    )
+                                        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        if (completed) {
+                                            Icon(
+                                                imageVector = Icons.Filled.CheckCircle,
+                                                contentDescription = stringResource(R.string.ruqyah_completed_label),
+                                                tint = MaterialTheme.colorScheme.tertiary,
+                                                modifier = Modifier.size(spacing.lg),
+                                            )
+                                        }
+                                        Text(
+                                            text = "$count / $target",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (completed) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurface
+                                            },
+                                        )
+                                    }
                                 }
                             }
 
@@ -476,6 +540,7 @@ private fun RuqyahReadSection(
                             ) {
                                 Button(
                                     onClick = { onIncrementItem(item) },
+                                    enabled = !completed,
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(spacing.minTouchTarget)
@@ -484,15 +549,31 @@ private fun RuqyahReadSection(
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        disabledContainerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f),
+                                        disabledContentColor = MaterialTheme.colorScheme.tertiary,
                                     ),
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Add,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(spacing.lg),
-                                    )
-                                    Spacer(modifier = Modifier.size(spacing.xs))
-                                    Text(stringResource(R.string.ruqyah_count_tap))
+                                    if (completed) {
+                                        Icon(
+                                            imageVector = Icons.Filled.CheckCircle,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.tertiary,
+                                            modifier = Modifier.size(spacing.lg),
+                                        )
+                                        Spacer(modifier = Modifier.size(spacing.xs))
+                                        Text(
+                                            text = stringResource(R.string.ruqyah_completed_label),
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = Icons.Filled.Add,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(spacing.lg),
+                                        )
+                                        Spacer(modifier = Modifier.size(spacing.xs))
+                                        Text(stringResource(R.string.ruqyah_count_tap))
+                                    }
                                 }
                                 OutlinedButton(
                                     onClick = { onResetItem(item) },

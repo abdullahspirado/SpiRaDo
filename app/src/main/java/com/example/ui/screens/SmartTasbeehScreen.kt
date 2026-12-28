@@ -272,6 +272,7 @@ fun SmartTasbeehScreenContent(
                 contentDescription = "$tapHint - ${uiState.currentDhikrText}: ${state.currentCount}"
             }
             .clickable(
+                enabled = !state.isGoalReached,
                 role = Role.Button,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = ripple(bounded = true, color = NoorGold.copy(alpha = 0.28f)),

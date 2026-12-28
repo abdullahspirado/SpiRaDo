@@ -114,7 +114,7 @@
     <string name="smart_tasbeeh_goal_open">مفتوح</string>
     <string name="smart_tasbeeh_goal_open_short">مفتوح</string>
     <string name="smart_tasbeeh_goal_open_desc">مفتوح بدون هدف</string>
-    <string name="smart_tasbeeh_goal_reached">أتممت الهدف بحمد الله</string>
+    <string name="smart_tasbeeh_goal_reached">تم — أتممت الهدف بحمد الله</string>
     <string name="smart_tasbeeh_auto_advanced_notice">تم الانتقال تلقائيًا للذكر التالي</string>
     <string name="smart_tasbeeh_reset">تصفير</string>
     <string name="smart_tasbeeh_settings">إعدادات المسبحة الذكية</string>
@@ -497,6 +497,9 @@
     <string name="ruqyah_stop_cd">إيقاف</string>
     <string name="ruqyah_now_playing_status">يعمل الآن في الخلفية — %1$s</string>
     <string name="ruqyah_paused_status">متوقف مؤقتًا — %1$s</string>
+    <string name="ruqyah_completed_label">تم</string>
+    <string name="ruqyah_stage_progress">المرحلة %1$d من %2$d</string>
+    <string name="ruqyah_all_stages_completed">تم — اكتملت جميع المراحل</string>
 
     <!-- Consolidated Settings Screen -->
     <string name="settings_screen_title">الإعدادات</string>

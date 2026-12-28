@@ -112,10 +112,19 @@ class SmartTasbeehEngine(
             CountInputSource.SCREEN_TAP -> Unit
         }
 
+        val target = currentState.goal.targetCount
+        if (target != null && currentState.currentCount >= target) {
+            return CountOutcome(
+                accepted = false,
+                state = currentState,
+                reachedGoal = false,
+                autoAdvanced = false,
+            )
+        }
+
         val safeDhikrCount = dhikrCount.coerceAtLeast(1)
         val safeIndex = currentState.currentDhikrIndex.coerceIn(0, safeDhikrCount - 1)
         val nextCount = currentState.currentCount + 1
-        val target = currentState.goal.targetCount
 
         val reachedGoal = target != null && nextCount == target
         if (reachedGoal && currentState.settings.autoAdvanceEnabled) {

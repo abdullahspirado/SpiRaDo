@@ -12,6 +12,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -36,6 +38,8 @@ import com.example.domain.ruqyah.RuqyahAudioTrack
 import com.example.domain.ruqyah.RuqyahCatalogState
 import com.example.domain.ruqyah.RuqyahReadItem
 import com.example.domain.ruqyah.RuqyahReciter
+import com.example.domain.ruqyah.RuqyahRepeatStages
+import com.example.domain.ruqyah.RuqyahRepeatState
 import com.example.notifications.RuqyahPlaybackService
 import com.example.smarttasbeeh.FloatingTasbeehBeadsView
 import com.example.smarttasbeeh.FloatingTasbeehPhrase
@@ -389,5 +393,185 @@ class RuqyahFloatingAndCallsTest {
         view.draw(Canvas(bitmap))
         assertEquals(12, view.count)
         assertEquals(33, view.target)
+    }
+
+    @Test
+    fun ruqyahRepeatStages_defaultsInvalidTargetToOneAndParsesArabicMultiStageText() {
+        val zeroTargetItem = RuqyahReadItem(
+            id = "zero",
+            titleAr = "ذكر",
+            categoryAr = RuqyahRepository.SECTION_HEALING,
+            textAr = "دعاء بدون عدد",
+            defaultRepeats = 0,
+            sourceAr = "المصدر",
+        )
+        assertEquals(listOf(1), RuqyahRepeatStages.resolveStages(zeroTargetItem))
+
+        val negativeTargetItem = zeroTargetItem.copy(id = "neg", defaultRepeats = -5)
+        assertEquals(listOf(1), RuqyahRepeatStages.resolveStages(negativeTargetItem))
+
+        val multiStageFromText = RuqyahReadItem(
+            id = "parsed",
+            titleAr = "دعاء موضع الألم",
+            categoryAr = RuqyahRepository.SECTION_HEALING,
+            textAr = "تقول (بِسْمِ اللهِ) ثلاث مرات، ثم تقول سبع مرات: أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ.",
+            defaultRepeats = 7,
+            sourceAr = "صحيح مسلم",
+        )
+        assertEquals(listOf(3, 7), RuqyahRepeatStages.resolveStages(multiStageFromText))
+
+        var state = RuqyahRepeatState()
+        val stages = listOf(3, 7)
+        repeat(3) { state = RuqyahRepeatStages.increment(state, stages) }
+        assertEquals(1, state.stageIndex)
+        assertEquals(0, state.countInStage)
+        assertFalse(state.isCompleted)
+
+        repeat(7) { state = RuqyahRepeatStages.increment(state, stages) }
+        assertEquals(1, state.stageIndex)
+        assertEquals(7, state.countInStage)
+        assertTrue(state.isCompleted)
+
+        // Extra increment is ignored once completed
+        val extra = RuqyahRepeatStages.increment(state, stages)
+        assertEquals(state, extra)
+
+        val reset = RuqyahRepeatStages.reset()
+        assertEquals(0, reset.stageIndex)
+        assertEquals(0, reset.countInStage)
+        assertFalse(reset.isCompleted)
+    }
+
+    @Test
+    fun ruqyahRepeatCounter_stopsAtTargetShowsDoneAndResetsCleanly() {
+        val item = RuqyahReadItem(
+            id = "ayat_kursi",
+            titleAr = "آية الكرسي",
+            categoryAr = RuqyahRepository.SECTION_VERSES,
+            textAr = "نص للاختبار",
+            defaultRepeats = 3,
+            sourceAr = "البقرة (٢٥٥)",
+        )
+        composeTestRule.setContent {
+            HodaTheme {
+                RuqyahScreen(
+                    readItems = listOf(item),
+                    isReadLoading = false,
+                    audioCatalog = RuqyahCatalogState(),
+                    fontSizeSp = 22,
+                    onChangeFontSizeSp = {},
+                    onBack = {},
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        val repeatBtn = composeTestRule.onNodeWithTag("ruqyah_repeat_btn_ayat_kursi")
+        repeatBtn.assertIsEnabled()
+        repeat(3) { repeatBtn.performClick() }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNode(
+            hasText("3 / 3", substring = true) and hasAnyAncestor(hasTestTag("ruqyah_count_badge_ayat_kursi")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+        composeTestRule.onNode(
+            hasText("تم") and hasAnyAncestor(hasTestTag("ruqyah_repeat_btn_ayat_kursi")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+        repeatBtn.assertIsNotEnabled()
+
+        // Extra click attempt must not exceed 3 / 3
+        repeatBtn.performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNode(
+            hasText("3 / 3", substring = true) and hasAnyAncestor(hasTestTag("ruqyah_count_badge_ayat_kursi")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+
+        // Reset returns to 0 / 3 and re-enables button
+        composeTestRule.onNodeWithTag("ruqyah_reset_btn_ayat_kursi").performClick()
+        composeTestRule.waitForIdle()
+        repeatBtn.assertIsEnabled()
+        composeTestRule.onNode(
+            hasText("0 / 3", substring = true) and hasAnyAncestor(hasTestTag("ruqyah_count_badge_ayat_kursi")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "w412dp-h915dp-xxhdpi")
+    fun ruqyahRepeatCounter_advancesAcrossMultiStageAndCapsAtCompletion() {
+        val multiItem = RuqyahReadItem(
+            id = "dua_alam_waja",
+            titleAr = "دعاء موضع الألم",
+            categoryAr = RuqyahRepository.SECTION_HEALING,
+            textAr = "تقول (بِسْمِ اللهِ) ثلاث مرات، ثم تقول سبع مرات: أَعُوذُ بِاللَّهِ.",
+            defaultRepeats = 7,
+            sourceAr = "صحيح مسلم",
+            repeatStages = listOf(3, 7),
+        )
+        composeTestRule.setContent {
+            HodaTheme {
+                RuqyahScreen(
+                    readItems = listOf(multiItem),
+                    isReadLoading = false,
+                    audioCatalog = RuqyahCatalogState(),
+                    fontSizeSp = 22,
+                    onChangeFontSizeSp = {},
+                    onBack = {},
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+
+        // Starts at Stage 1 of 2 with 0 / 3
+        composeTestRule.onNodeWithTag("ruqyah_stage_badge_dua_alam_waja", useUnmergedTree = true)
+            .assertIsDisplayed()
+        composeTestRule.onNode(
+            hasText("المرحلة 1 من 2", substring = true) and hasAnyAncestor(hasTestTag("ruqyah_stage_badge_dua_alam_waja")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+        composeTestRule.onNode(
+            hasText("0 / 3", substring = true) and hasAnyAncestor(hasTestTag("ruqyah_count_badge_dua_alam_waja")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+
+        val repeatBtn = composeTestRule.onNodeWithTag("ruqyah_repeat_btn_dua_alam_waja")
+        repeat(3) { repeatBtn.performClick() }
+        composeTestRule.waitForIdle()
+
+        // Automatically advances to Stage 2 of 2 with 0 / 7
+        composeTestRule.onNode(
+            hasText("المرحلة 2 من 2", substring = true) and hasAnyAncestor(hasTestTag("ruqyah_stage_badge_dua_alam_waja")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+        composeTestRule.onNode(
+            hasText("0 / 7", substring = true) and hasAnyAncestor(hasTestTag("ruqyah_count_badge_dua_alam_waja")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+
+        repeat(7) { repeatBtn.performClick() }
+        composeTestRule.waitForIdle()
+
+        // Completed after stage 2 finishes
+        composeTestRule.onNode(
+            hasText("7 / 7", substring = true) and hasAnyAncestor(hasTestTag("ruqyah_count_badge_dua_alam_waja")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+        repeatBtn.assertIsNotEnabled()
+
+        // Reset goes back to Stage 1 of 2 with 0 / 3
+        composeTestRule.onNodeWithTag("ruqyah_reset_btn_dua_alam_waja").performClick()
+        composeTestRule.waitForIdle()
+        repeatBtn.assertIsEnabled()
+        composeTestRule.onNode(
+            hasText("المرحلة 1 من 2", substring = true) and hasAnyAncestor(hasTestTag("ruqyah_stage_badge_dua_alam_waja")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+        composeTestRule.onNode(
+            hasText("0 / 3", substring = true) and hasAnyAncestor(hasTestTag("ruqyah_count_badge_dua_alam_waja")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
     }
 }
