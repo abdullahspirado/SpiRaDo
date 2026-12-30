@@ -84,6 +84,7 @@ fun HomeFoundationScreen(
     onNavigateToQibla: () -> Unit = onNavigateToPrayer,
     onNavigateToQuran: () -> Unit = {},
     onNavigateToDua: () -> Unit = onNavigateToAdhkar,
+    onNavigateToStories: () -> Unit = {},
     onOpenSettings: () -> Unit = onOpenHijriSettings,
     onNavigateToSalawat: () -> Unit = {},
 ) {
@@ -105,6 +106,7 @@ fun HomeFoundationScreen(
         onNavigateToTasbeeh = onNavigateToTasbeeh,
         onNavigateToQuran = onNavigateToQuran,
         onNavigateToDua = onNavigateToDua,
+        onNavigateToStories = onNavigateToStories,
         onNavigateToRuqyah = onNavigateToRuqyah,
         onNavigateToSelfReflection = onNavigateToSelfReflection,
         onNavigateToSalawat = onNavigateToSalawat,

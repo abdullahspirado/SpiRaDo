@@ -75,6 +75,13 @@ class AdhanPlaybackService : Service() {
                 return START_NOT_STICKY
             }
 
+            ACTION_LOWER_VOLUME -> {
+                runCatching {
+                    mediaPlayer?.setVolume(LOWERED_VOLUME_SCALE, LOWERED_VOLUME_SCALE)
+                }
+                return START_NOT_STICKY
+            }
+
             ACTION_PLAY_ADHAN, null -> {
                 val prayerKey = intent?.getStringExtra(EXTRA_PRAYER_KEY) ?: PrayerType.DHUHR.key
                 val prayerNameAr = intent?.getStringExtra(EXTRA_PRAYER_NAME_AR) ?: "الصلاة"
@@ -419,7 +426,7 @@ class AdhanPlaybackService : Service() {
             }
         }
 
-        val builder = NotificationCompat.Builder(this, PrayerAlertScheduler.CHANNEL_ADHAN_HEADSUP_V3)
+        val builder = NotificationCompat.Builder(this, PrayerAlertScheduler.CHANNEL_ADHAN_PLAYBACK)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(title)
             .setContentText(contentText)
@@ -446,6 +453,7 @@ class AdhanPlaybackService : Service() {
     companion object {
         const val ACTION_PLAY_ADHAN = "com.example.hoda.ACTION_PLAY_ADHAN"
         const val ACTION_STOP_ADHAN = "com.example.hoda.ACTION_STOP_ADHAN"
+        const val ACTION_LOWER_VOLUME = "com.example.hoda.ACTION_LOWER_VOLUME"
         const val EXTRA_PRAYER_KEY = "extra_prayer_key"
         const val EXTRA_PRAYER_NAME_AR = "extra_prayer_name_ar"
         const val EXTRA_CITY_NAME_AR = "extra_city_name_ar"
@@ -456,6 +464,7 @@ class AdhanPlaybackService : Service() {
         private const val STOP_REQUEST_CODE = 7402
         private const val FULLSCREEN_REQUEST_CODE = 7403
         private const val MAX_WAKE_LOCK_MS = 6 * 60_000L
+        private const val LOWERED_VOLUME_SCALE = 0.2f
 
         fun startAdhan(
             context: Context,
@@ -473,7 +482,18 @@ class AdhanPlaybackService : Service() {
                 putExtra(EXTRA_VOLUME_SCALE, volumeScale)
                 putExtra(EXTRA_IS_TEST_ADHAN, isTestAdhan)
             }
-            ContextCompat.startForegroundService(context.applicationContext, intent)
+            runCatching {
+                ContextCompat.startForegroundService(context.applicationContext, intent)
+            }
+        }
+
+        fun lowerVolume(context: Context) {
+            val intent = Intent(context.applicationContext, AdhanPlaybackService::class.java).apply {
+                action = ACTION_LOWER_VOLUME
+            }
+            runCatching {
+                context.applicationContext.startService(intent)
+            }
         }
 
         fun stopAdhan(context: Context) {

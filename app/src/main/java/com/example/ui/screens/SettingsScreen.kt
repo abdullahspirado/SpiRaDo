@@ -115,6 +115,7 @@ fun SettingsScreen(
     onOpenAppHealth: () -> Unit,
     onOpenAbout: () -> Unit,
     onToggleGoodDeedsReminder: (Boolean) -> Unit = {},
+    onToggleSunriseAlert: (Boolean) -> Unit = {},
     todayPrayerTime: PrayerTime? = null,
 ) {
     BackHandler(onBack = onBack)
@@ -199,6 +200,16 @@ fun SettingsScreen(
                     nextPrayerNotificationEnabled = preferences.nextPrayerNotificationEnabled,
                     onToggleNextPrayerNotification = onToggleNextPrayerNotification,
                     onNotificationPermissionGranted = onNotificationPermissionGranted,
+                )
+            }
+            item {
+                SettingsToggleRowCard(
+                    title = stringResource(R.string.settings_sunrise_alert_title),
+                    subtitle = stringResource(R.string.settings_sunrise_alert_desc),
+                    checked = preferences.sunriseAlertEnabled,
+                    onCheckedChange = onToggleSunriseAlert,
+                    cardTestTag = "settings_sunrise_alert_card",
+                    switchTestTag = "settings_sunrise_alert_switch",
                 )
             }
             item {

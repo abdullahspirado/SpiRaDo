@@ -26,12 +26,14 @@ import com.example.data.repository.PrayerRepository
 import com.example.data.repository.QuranRepository
 import com.example.data.repository.RuqyahRepository
 import com.example.data.repository.SelfReflectionRepository
+import com.example.data.repository.StoriesRepository
 import com.example.domain.prayer.PrayerCalculatorService
 import com.example.domain.prayer.PrayerTimeCalculator
 import com.example.notifications.FastingReminderScheduler
 import com.example.notifications.GoodDeedsReminderScheduler
 import com.example.notifications.PrayerAlertScheduler
 import com.example.notifications.SalawatReminderScheduler
+import com.example.notifications.SunriseReminderScheduler
 import com.example.smarttasbeeh.SmartTasbeehController
 
 /**
@@ -55,6 +57,7 @@ interface AppContainer {
     val prayerRepository: PrayerRepository
     val quranRepository: QuranRepository
     val ruqyahRepository: RuqyahRepository
+    val storiesRepository: StoriesRepository
     val hisnAlMuslimRepository: HisnAlMuslimRepository
     val localRepository: NoorLocalRepository
     val selfReflectionRepository: SelfReflectionRepository
@@ -68,6 +71,7 @@ interface AppContainer {
     val adhanAudioManager: AdhanAudioManager
     val salawatAudioPlayer: SalawatAudioPlayer
     val salawatReminderScheduler: SalawatReminderScheduler
+    val sunriseReminderScheduler: SunriseReminderScheduler
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -152,6 +156,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
         )
     }
 
+    override val storiesRepository: StoriesRepository by lazy {
+        StoriesRepository(context = appContext)
+    }
+
     override val hisnAlMuslimRepository: HisnAlMuslimRepository by lazy {
         HisnAlMuslimRepository(
             context = appContext,
@@ -221,6 +229,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val salawatReminderScheduler: SalawatReminderScheduler by lazy {
         SalawatReminderScheduler(appContext)
+    }
+
+    override val sunriseReminderScheduler: SunriseReminderScheduler by lazy {
+        SunriseReminderScheduler(appContext)
     }
 }
 

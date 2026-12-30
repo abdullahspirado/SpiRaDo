@@ -17,6 +17,7 @@ object HodaColors {
 
     // Calm Gold — accents only (icons, thin hairline divider, highlighted element; never thick card borders)
     val MutedGold = Color(0xFFC5A45D)
+    val HeroCountdownGold = Color(0xFFE2C788)
     val MutedGoldSoft = Color(0xFFE4D1A5)
     val MutedGoldDeep = Color(0xFF8E7234)
     val MutedGoldContainerLight = Color(0xFFF3EEE1)

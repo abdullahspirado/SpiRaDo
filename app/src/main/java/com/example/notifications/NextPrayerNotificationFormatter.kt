@@ -5,20 +5,27 @@ import com.example.domain.model.UserPreferences
 import com.example.domain.prayer.CalendarDate
 import com.example.domain.prayer.NextPrayerInfo
 import com.example.domain.prayer.PrayerTimeCalculator
+import com.example.domain.prayer.PrayerType
+
+data class NextPrayerNotificationContent(
+    val titleAr: String,
+    val bodyAr: String,
+    val adhanTargetPrayer: PrayerType,
+)
 
 /**
- * Pure deterministic formatter & timing calculator for the ongoing silent "الصلاة القادمة"
- * notification body, e.g. `"متبقي على صلاة العصر: ساعة و٢٣ دقيقة"`.
+ * Pure deterministic formatter & timing calculator for the ongoing silent notification body,
+ * e.g. `"متبقي على صلاة العصر: ساعة و٢٣ دقيقة"` or `"متبقي على الشروق: ٤٥ دقيقة"` after Fajr.
  * Uses pure Arabic words and Arabic-Indic digits with zero Latin characters.
  */
 object NextPrayerNotificationFormatter {
 
-    fun formatForSchedule(
+    fun formatContentForSchedule(
         today: PrayerTime?,
         tomorrow: PrayerTime?,
         preferences: UserPreferences? = null,
         nowEpochMs: Long = System.currentTimeMillis(),
-    ): String? {
+    ): NextPrayerNotificationContent? {
         val resolvedToday: PrayerTime
         val resolvedTomorrow: PrayerTime?
         if (today != null) {
@@ -37,13 +44,57 @@ object NextPrayerNotificationFormatter {
             today = resolvedToday,
             tomorrow = resolvedTomorrow,
             nowEpochMs = nowEpochMs,
-            includeSunrise = false,
+            includeSunrise = true,
         ) ?: return null
 
-        return format(nextPrayer)
+        val isSunrise = nextPrayer.prayerType == PrayerType.SUNRISE
+        val titleAr = if (isSunrise) "متبقي على الشروق" else "الصلاة القادمة"
+        val bodyAr = format(nextPrayer)
+        val adhanTarget = resolveMostRecentEnteredObligatoryPrayer(resolvedToday, nowEpochMs)
+        return NextPrayerNotificationContent(
+            titleAr = titleAr,
+            bodyAr = bodyAr,
+            adhanTargetPrayer = adhanTarget,
+        )
+    }
+
+    fun formatForSchedule(
+        today: PrayerTime?,
+        tomorrow: PrayerTime?,
+        preferences: UserPreferences? = null,
+        nowEpochMs: Long = System.currentTimeMillis(),
+    ): String? = formatContentForSchedule(
+        today = today,
+        tomorrow = tomorrow,
+        preferences = preferences,
+        nowEpochMs = nowEpochMs,
+    )?.bodyAr
+
+    /**
+     * Resolves the obligatory prayer whose time most recently entered so the "شغّل الأذان"
+     * action on the ongoing notification replays the missed prayer's Adhan.
+     */
+    fun resolveMostRecentEnteredObligatoryPrayer(
+        today: PrayerTime,
+        nowEpochMs: Long,
+    ): PrayerType {
+        val ordered = listOf(
+            PrayerType.ISHA to today.ishaEpochMs,
+            PrayerType.MAGHRIB to today.maghribEpochMs,
+            PrayerType.ASR to today.asrEpochMs,
+            PrayerType.DHUHR to today.dhuhrEpochMs,
+            PrayerType.FAJR to today.fajrEpochMs,
+        )
+        return ordered.firstOrNull { (_, epoch) -> epoch <= nowEpochMs }?.first ?: PrayerType.ISHA
     }
 
     fun format(nextPrayer: NextPrayerInfo): String {
+        if (nextPrayer.prayerType == PrayerType.SUNRISE) {
+            if (nextPrayer.remainingMs <= 0L) {
+                return "حان وقت الشروق الآن"
+            }
+            return "متبقي على الشروق: ${formatDurationArabic(nextPrayer.remainingMs)}"
+        }
         val prayerName = nextPrayer.prayerType.displayNameAr
         if (nextPrayer.remainingMs <= 0L) {
             return "حان وقت صلاة $prayerName الآن"

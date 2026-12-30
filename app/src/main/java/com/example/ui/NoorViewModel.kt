@@ -148,6 +148,7 @@ class NoorViewModel(
     private val salawatReminderScheduler: SalawatReminderScheduler? = null,
     private val nextPrayerSyncHandler: ((Boolean, UserPreferences, PrayerTime?, PrayerTime?) -> Unit)? = null,
     private val goodDeedsReminderScheduler: com.example.notifications.GoodDeedsReminderScheduler? = null,
+    private val sunriseReminderScheduler: com.example.notifications.SunriseReminderScheduler? = null,
 ) : ViewModel() {
 
     private val _dateRefreshTick = MutableStateFlow(0L)
@@ -389,6 +390,37 @@ class NoorViewModel(
                         )
                     }.onFailure { err ->
                         Log.w("NoorViewModel", "goodDeedsReminderScheduler sync failed safely", err)
+                    }
+                }
+            }
+        }
+
+        // Automatically sync the daily once-per-day Sunrise ("وقت صلاة الضحى") alert
+        if (sunriseReminderScheduler != null) {
+            viewModelScope.launch {
+                combine(
+                    preferencesRepository.preferencesFlow.distinctUntilChangedBy { prefs ->
+                        listOf(
+                            prefs.sunriseAlertEnabled,
+                            prefs.timeZoneId,
+                            prefs.cityId,
+                            prefs.calculationMethod,
+                            prefs.asrMadhab,
+                            prefs.adjustments,
+                        )
+                    },
+                    activeTodayTomorrowFlow,
+                ) { prefs, (today, tomorrow) ->
+                    Triple(prefs, today, tomorrow)
+                }.collectLatest { (prefs, today, tomorrow) ->
+                    runCatching {
+                        sunriseReminderScheduler.syncSchedule(
+                            preferences = prefs,
+                            todayPrayerTime = today,
+                            tomorrowPrayerTime = tomorrow,
+                        )
+                    }.onFailure { err ->
+                        Log.w("NoorViewModel", "sunriseReminderScheduler sync failed safely", err)
                     }
                 }
             }
@@ -1422,6 +1454,12 @@ class NoorViewModel(
         }
     }
 
+    fun setSunriseAlertEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setSunriseAlertEnabled(enabled)
+        }
+    }
+
     private fun millisUntilNextMidnight(timeZoneId: String): Long {
         val tz = CalendarDate.resolveSafeTimeZone(timeZoneId)
         val now = Calendar.getInstance(tz)
@@ -1520,6 +1558,7 @@ class NoorViewModel(
             salawatReminderScheduler: SalawatReminderScheduler? = null,
             nextPrayerSyncHandler: ((Boolean, UserPreferences, PrayerTime?, PrayerTime?) -> Unit)? = null,
             goodDeedsReminderScheduler: com.example.notifications.GoodDeedsReminderScheduler? = null,
+            sunriseReminderScheduler: com.example.notifications.SunriseReminderScheduler? = null,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -1539,6 +1578,7 @@ class NoorViewModel(
                     salawatReminderScheduler = salawatReminderScheduler,
                     nextPrayerSyncHandler = nextPrayerSyncHandler,
                     goodDeedsReminderScheduler = goodDeedsReminderScheduler,
+                    sunriseReminderScheduler = sunriseReminderScheduler,
                 ) as T
             }
         }

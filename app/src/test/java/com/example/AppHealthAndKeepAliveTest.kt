@@ -307,10 +307,8 @@ class AppHealthAndKeepAliveTest {
         composeTestRule.onNode(hasScrollAction())
             .performScrollToNode(hasTestTag("home_shortcuts_grid"))
         composeTestRule.onNodeWithTag("home_shortcuts_grid").assertIsDisplayed()
-
-        composeTestRule.onNode(hasScrollAction())
-            .performScrollToNode(hasTestTag("home_self_reflection_card"))
-        composeTestRule.onNodeWithTag("home_self_reflection_card").assertIsDisplayed()
+        assertEquals(0, composeTestRule.onAllNodesWithTag("home_self_reflection_card").fetchSemanticsNodes().size)
+        composeTestRule.onNodeWithTag("home_shortcut_goals").assertIsDisplayed()
     }
 
     @Test

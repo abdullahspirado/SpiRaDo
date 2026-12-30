@@ -21,11 +21,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import android.widget.Toast
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Explore
@@ -33,6 +36,7 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.WbTwilight
@@ -59,8 +63,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -85,6 +91,7 @@ import com.example.domain.model.LocationMode
 import com.example.domain.model.UserPreferences
 import com.example.domain.prayer.PrayerTimeCalculator
 import com.example.domain.prayer.PrayerType
+import com.example.notifications.AdhanPlaybackService
 import com.example.notifications.AdhanSystemStatusHelper
 import com.example.notifications.PrayerAlertScheduler
 import com.example.ui.LocationSyncState
@@ -141,6 +148,8 @@ fun PrayerTimesScreen(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
     var selectedMode by rememberSaveable { mutableIntStateOf(0) }
     var showLocationRationale by rememberSaveable { mutableStateOf(false) }
     var nowEpochMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -246,6 +255,7 @@ fun PrayerTimesScreen(
         contentAlignment = Alignment.TopCenter,
     ) {
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 680.dp)
@@ -376,6 +386,46 @@ fun PrayerTimesScreen(
                                 maxLines = 1,
                             )
                         }
+                    }
+                }
+
+                item {
+                    Button(
+                        onClick = {
+                            coroutineScope.launch {
+                                val targetIndex = listState.layoutInfo.totalItemsCount - 3
+                                val soundIndex = listState.layoutInfo.visibleItemsInfo
+                                    .firstOrNull { it.key == "adhan_sound_section" }?.index
+                                val fallbackIndex = if (scheduleRows.isEmpty()) 5 else 5 + scheduleRows.size + 1
+                                runCatching {
+                                    listState.animateScrollToItem(
+                                        (soundIndex ?: fallbackIndex).coerceIn(0, targetIndex.coerceAtLeast(0)),
+                                    )
+                                }
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp)
+                            .testTag("prayer_top_adhan_sound_button"),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = HodaTheme.colors.PrimaryEmerald,
+                            contentColor = HodaTheme.colors.OnEmerald,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                            contentDescription = null,
+                            tint = HodaTheme.colors.HeroCountdownGold,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text(
+                            text = stringResource(R.string.adhan_sound_button_top),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
                     }
                 }
 
@@ -561,61 +611,150 @@ fun PrayerTimesScreen(
                         elevation = if (isNext) HodaTheme.spacing.heroElevation else HodaTheme.spacing.cardElevation,
                         diamondSize = 5.dp,
                     ) {
-                        Row(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 18.dp, vertical = 15.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
+                                .padding(horizontal = 18.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(40.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(
-                                            if (isNext) {
-                                                NoorGold.copy(alpha = 0.2f)
-                                            } else {
-                                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
-                                            },
-                                        ),
-                                    contentAlignment = Alignment.Center,
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Icon(
-                                        imageVector = row.icon,
-                                        contentDescription = null,
-                                        tint = if (isNext) NoorGold else MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(
-                                        text = row.type.displayNameAr,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = if (isNext) FontWeight.Bold else FontWeight.SemiBold,
-                                        color = if (isNext) Color.White else MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    if (isNext) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(
+                                                if (isNext) {
+                                                    NoorGold.copy(alpha = 0.2f)
+                                                } else {
+                                                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                                                },
+                                            ),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Icon(
+                                            imageVector = row.icon,
+                                            contentDescription = null,
+                                            tint = if (isNext) NoorGold else MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(
-                                            text = stringResource(R.string.prayer_next_label),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = NoorGoldLight,
+                                            text = row.type.displayNameAr,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = if (isNext) FontWeight.Bold else FontWeight.SemiBold,
+                                            color = if (isNext) Color.White else MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        if (isNext) {
+                                            Text(
+                                                text = stringResource(R.string.prayer_next_label),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = NoorGoldLight,
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Text(
+                                    text = formattedTime,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isNext) NoorGoldLight else MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.testTag("prayer_time_value_${row.type.key.lowercase(Locale.US)}"),
+                                )
+                            }
+
+                            if (row.type != PrayerType.SUNRISE) {
+                                val rowKey = row.type.key.lowercase(Locale.US)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            runCatching {
+                                                AdhanPlaybackService.startAdhan(
+                                                    context = context,
+                                                    prayerKey = row.type.key,
+                                                    prayerNameAr = row.type.displayNameAr,
+                                                    cityNameAr = preferences.cityNameAr,
+                                                    volumeScale = 1.0f,
+                                                    isTestAdhan = false,
+                                                )
+                                            }
+                                        },
+                                        shape = RoundedCornerShape(12.dp),
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (isNext) NoorGoldLight.copy(alpha = 0.7f) else HodaTheme.colors.MutedGold.copy(alpha = 0.7f),
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                        modifier = Modifier
+                                            .height(48.dp)
+                                            .testTag("prayer_play_adhan_$rowKey"),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.PlayArrow,
+                                            contentDescription = stringResource(R.string.prayer_play_adhan_cd, row.type.displayNameAr),
+                                            tint = if (isNext) NoorGoldLight else HodaTheme.colors.MutedGoldDeep,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Spacer(modifier = Modifier.size(4.dp))
+                                        Text(
+                                            text = "الأذان",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isNext) Color.White else MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                        )
+                                    }
+
+                                    OutlinedButton(
+                                        onClick = {
+                                            runCatching {
+                                                Toast.makeText(
+                                                    context,
+                                                    context.getString(R.string.prayer_iqamah_no_audio),
+                                                    Toast.LENGTH_LONG,
+                                                ).show()
+                                            }
+                                        },
+                                        shape = RoundedCornerShape(12.dp),
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (isNext) NoorGoldLight.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant,
+                                        ),
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                        modifier = Modifier
+                                            .height(48.dp)
+                                            .testTag("prayer_play_iqamah_$rowKey"),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Filled.PlayArrow,
+                                            contentDescription = stringResource(R.string.prayer_iqamah_play_cd, row.type.displayNameAr),
+                                            tint = if (isNext) NoorGoldLight else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Spacer(modifier = Modifier.size(4.dp))
+                                        Text(
+                                            text = stringResource(R.string.prayer_iqamah_button),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (isNext) Color.White else MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
                                         )
                                     }
                                 }
                             }
-
-                            Text(
-                                text = formattedTime,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = if (isNext) NoorGoldLight else MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.testTag("prayer_time_value_${row.type.key.lowercase(Locale.US)}"),
-                            )
                         }
                     }
                 }
@@ -641,7 +780,7 @@ fun PrayerTimesScreen(
                     )
                 }
 
-                item {
+                item(key = "adhan_sound_section") {
                     AdhanSoundSectionCard(
                         adhanPreferences = preferences.adhanSoundPreferences,
                         previewState = adhanPreviewState,

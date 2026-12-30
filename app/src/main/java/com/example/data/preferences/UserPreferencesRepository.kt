@@ -84,6 +84,8 @@ class UserPreferencesRepository(
         val SALAWAT_END_AT_FAJR = booleanPreferencesKey("salawat_end_at_fajr")
         val NEXT_PRAYER_NOTIFICATION_ENABLED = booleanPreferencesKey("next_prayer_notification_enabled")
         val GOOD_DEEDS_REMINDER_ENABLED = booleanPreferencesKey("good_deeds_reminder_enabled")
+        val SUNRISE_ALERT_ENABLED = booleanPreferencesKey("sunrise_alert_enabled")
+        val LAST_SUNRISE_ALERT_DATE_ISO = stringPreferencesKey("last_sunrise_alert_date_iso")
     }
 
     val preferencesFlow: Flow<UserPreferences> = dataStore.data
@@ -204,6 +206,7 @@ class UserPreferencesRepository(
                 ),
                 nextPrayerNotificationEnabled = prefs[Keys.NEXT_PRAYER_NOTIFICATION_ENABLED] ?: true,
                 goodDeedsReminderEnabled = prefs[Keys.GOOD_DEEDS_REMINDER_ENABLED] ?: true,
+                sunriseAlertEnabled = prefs[Keys.SUNRISE_ALERT_ENABLED] ?: true,
             )
         }
 
@@ -460,6 +463,22 @@ class UserPreferencesRepository(
 
     suspend fun setGoodDeedsReminderEnabled(enabled: Boolean) {
         dataStore.edit { it[Keys.GOOD_DEEDS_REMINDER_ENABLED] = enabled }
+    }
+
+    suspend fun setSunriseAlertEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.SUNRISE_ALERT_ENABLED] = enabled }
+    }
+
+    suspend fun markSunriseAlertFiredIfNotToday(dateIso: String): Boolean {
+        var shouldFire = false
+        dataStore.edit { prefs ->
+            val lastDate = prefs[Keys.LAST_SUNRISE_ALERT_DATE_ISO]
+            if (lastDate != dateIso) {
+                prefs[Keys.LAST_SUNRISE_ALERT_DATE_ISO] = dateIso
+                shouldFire = true
+            }
+        }
+        return shouldFire
     }
 
     private fun prayerAdhanKeyFor(prayerType: PrayerType): Preferences.Key<String>? = when (prayerType) {

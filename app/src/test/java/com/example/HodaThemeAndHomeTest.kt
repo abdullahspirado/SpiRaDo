@@ -145,6 +145,7 @@ class HodaThemeAndHomeTest {
                     onNavigateToTasbeeh = {},
                     onNavigateToQuran = {},
                     onNavigateToDua = {},
+                    onNavigateToStories = {},
                     onNavigateToRuqyah = {},
                     onNavigateToSelfReflection = {},
                 )
@@ -155,7 +156,7 @@ class HodaThemeAndHomeTest {
         composeTestRule.onNodeWithTag("home_top_bar").assertIsDisplayed()
         composeTestRule.onNodeWithTag("home_next_prayer_card").assertIsDisplayed()
         composeTestRule.onNodeWithTag("home_hero_ornament_dome", useUnmergedTree = true).assertDoesNotExist()
-        composeTestRule.onNodeWithTag("home_hero_kaaba_image", useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("home_hero_bg_image", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("home_next_prayer_countdown", useUnmergedTree = true).assertIsDisplayed()
         composeTestRule.onNodeWithTag("today_prayer_times_card").assertIsDisplayed()
         composeTestRule.onNodeWithTag("today_prayer_item_fajr", useUnmergedTree = true).assertIsDisplayed()
@@ -168,25 +169,30 @@ class HodaThemeAndHomeTest {
             "home_shortcut_adhkar",
             "home_shortcut_tasbeeh",
             "home_shortcut_quran",
-            "home_shortcut_dua",
+            "home_shortcut_stories",
             "home_shortcut_goals",
             "home_shortcut_ruqyah",
             "home_shortcut_prayer_times",
         ).forEach { tag ->
             composeTestRule.onNodeWithTag(tag).assertIsDisplayed()
         }
-        // Seven attached icons render real drawable images; missing ruqyah_shield_3d.png renders golden calligraphy word only.
+        assertEquals(0, composeTestRule.onAllNodesWithTag("home_shortcut_dua").fetchSemanticsNodes().size)
+        composeTestRule.onNode(
+            hasText("الأذكار والدعاء") and hasAnyAncestor(hasTestTag("home_shortcut_adhkar")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
         listOf(
             "home_shortcut_qibla_image",
             "home_shortcut_adhkar_image",
             "home_shortcut_tasbeeh_image",
             "home_shortcut_quran_image",
-            "home_shortcut_dua_image",
             "home_shortcut_goals_image",
             "home_shortcut_prayer_times_image",
         ).forEach { imageTag ->
             composeTestRule.onNodeWithTag(imageTag, useUnmergedTree = true).assertIsDisplayed()
         }
+        composeTestRule.onNodeWithTag("home_shortcut_stories_icon", useUnmergedTree = true)
+            .assertIsDisplayed()
         composeTestRule.onNodeWithTag("home_shortcut_ruqyah_calligraphy_text", useUnmergedTree = true)
             .assertIsDisplayed()
         composeTestRule.onNode(
@@ -198,9 +204,8 @@ class HodaThemeAndHomeTest {
         composeTestRule.onNodeWithTag("home_shortcut_qibla").performClick()
         assertEquals(true, qiblaClicked)
 
-        composeTestRule.onNodeWithTag("home_screen_list")
-            .performScrollToNode(hasTestTag("home_self_reflection_card"))
-        composeTestRule.onNodeWithTag("home_self_reflection_card").assertIsDisplayed()
+        // Duplicate «وقفة مع النفس» card removed; «الأهداف» shortcut remains as single Home entry
+        assertEquals(0, composeTestRule.onAllNodesWithTag("home_self_reflection_card").fetchSemanticsNodes().size)
 
         // Must NOT show continue Quran card when no saved progress/bookmark exists
         assertEquals(0, composeTestRule.onAllNodesWithTag("home_continue_quran_card").fetchSemanticsNodes().size)

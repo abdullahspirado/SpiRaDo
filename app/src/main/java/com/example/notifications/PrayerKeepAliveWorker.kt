@@ -118,6 +118,12 @@ class PrayerKeepAliveWorker(
                 tomorrowPrayerTime = tomorrowSchedule,
                 nowEpochMs = nowEpochMs,
             )
+            container.sunriseReminderScheduler.syncSchedule(
+                preferences = prefs,
+                todayPrayerTime = todaySchedule,
+                tomorrowPrayerTime = tomorrowSchedule,
+                nowEpochMs = nowEpochMs,
+            )
             true
         }
 

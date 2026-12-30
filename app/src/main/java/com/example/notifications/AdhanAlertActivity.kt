@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
@@ -50,6 +51,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.MainActivity
 import com.example.R
@@ -63,7 +65,8 @@ import com.example.ui.theme.NoorTheme
 
 /**
  * Full-screen lock-screen Activity triggered by the Adhan notification's `fullScreenIntent`
- * so the user immediately sees the prayer time alert and a large pure-Arabic "إيقاف الأذان" button.
+ * displaying large, clear Arabic prayer name, muezzin name, a prominent "إيقاف الأذان" button,
+ * and a "خفض الصوت" button that lowers the active Adhan volume without closing the alert.
  */
 class AdhanAlertActivity : ComponentActivity() {
 
@@ -80,6 +83,7 @@ class AdhanAlertActivity : ComponentActivity() {
         setContent {
             val isAdhanActive by AdhanPlaybackTracker.isAdhanActiveFlow.collectAsStateWithLifecycle()
             var sawActivePlayback by remember { mutableStateOf(false) }
+            var volumeLowered by remember { mutableStateOf(false) }
 
             LaunchedEffect(isAdhanActive) {
                 if (isAdhanActive) {
@@ -108,8 +112,8 @@ class AdhanAlertActivity : ComponentActivity() {
                             .widthIn(max = 520.dp)
                             .testTag("adhan_fullscreen_alert_card"),
                         shape = RoundedCornerShape(28.dp),
-                        color = NoorNavySurface.copy(alpha = 0.94f),
-                        border = BorderStroke(1.5.dp, NoorGold.copy(alpha = 0.7f)),
+                        color = NoorNavySurface.copy(alpha = 0.96f),
+                        border = BorderStroke(1.5.dp, NoorGold.copy(alpha = 0.75f)),
                     ) {
                         Column(
                             modifier = Modifier
@@ -122,14 +126,14 @@ class AdhanAlertActivity : ComponentActivity() {
                                 shape = CircleShape,
                                 color = NoorGold.copy(alpha = 0.16f),
                                 border = BorderStroke(1.5.dp, NoorGold),
-                                modifier = Modifier.size(84.dp),
+                                modifier = Modifier.size(88.dp),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Filled.NotificationsActive,
                                         contentDescription = null,
                                         tint = NoorGoldLight,
-                                        modifier = Modifier.size(42.dp),
+                                        modifier = Modifier.size(44.dp),
                                     )
                                 }
                             }
@@ -140,7 +144,7 @@ class AdhanAlertActivity : ComponentActivity() {
                                 } else {
                                     stringResource(R.string.adhan_alert_now_title)
                                 },
-                                style = MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleLarge,
                                 color = NoorGoldLight,
                                 textAlign = TextAlign.Center,
                             )
@@ -151,26 +155,32 @@ class AdhanAlertActivity : ComponentActivity() {
                                 } else {
                                     "صلاة $prayerNameAr"
                                 },
-                                style = MaterialTheme.typography.headlineLarge,
+                                style = MaterialTheme.typography.displaySmall.copy(
+                                    fontSize = 36.sp,
+                                    lineHeight = 44.sp,
+                                ),
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
                                 textAlign = TextAlign.Center,
+                                modifier = Modifier.testTag("adhan_fullscreen_prayer_name"),
                             )
 
-                            if (cityNameAr.isNotBlank() || muezzinNameAr.isNotBlank()) {
-                                val subtitle = buildString {
-                                    if (cityNameAr.isNotBlank()) append(cityNameAr)
-                                    if (cityNameAr.isNotBlank() && muezzinNameAr.isNotBlank()) {
-                                        append(" • ")
-                                    }
-                                    if (muezzinNameAr.isNotBlank()) {
-                                        append("بصوت $muezzinNameAr")
-                                    }
-                                }
+                            if (muezzinNameAr.isNotBlank()) {
                                 Text(
-                                    text = subtitle,
+                                    text = "بصوت $muezzinNameAr",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = NoorGoldLight,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.testTag("adhan_fullscreen_muezzin_name"),
+                                )
+                            }
+
+                            if (cityNameAr.isNotBlank()) {
+                                Text(
+                                    text = cityNameAr,
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = NoorGoldLight.copy(alpha = 0.9f),
+                                    color = Color.White.copy(alpha = 0.8f),
                                     textAlign = TextAlign.Center,
                                 )
                             }
@@ -179,15 +189,17 @@ class AdhanAlertActivity : ComponentActivity() {
 
                             Button(
                                 onClick = {
-                                    AdhanPlaybackService.stopAdhan(this@AdhanAlertActivity)
-                                    PrayerAlertReceiver.cancelAllPrayerNotifications(this@AdhanAlertActivity)
+                                    runCatching {
+                                        AdhanPlaybackService.stopAdhan(this@AdhanAlertActivity)
+                                        PrayerAlertReceiver.cancelAllPrayerNotifications(this@AdhanAlertActivity)
+                                    }
                                     finish()
                                 },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(56.dp)
+                                    .height(64.dp)
                                     .testTag("adhan_fullscreen_stop_button"),
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(18.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MaterialTheme.colorScheme.error,
                                     contentColor = Color.White,
@@ -196,11 +208,44 @@ class AdhanAlertActivity : ComponentActivity() {
                                 Icon(
                                     imageVector = Icons.Filled.Stop,
                                     contentDescription = null,
+                                    modifier = Modifier.size(26.dp),
+                                )
+                                Spacer(modifier = Modifier.size(10.dp))
+                                Text(
+                                    text = stringResource(R.string.adhan_stop_alarm_button),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+
+                            OutlinedButton(
+                                onClick = {
+                                    AdhanPlaybackService.lowerVolume(this@AdhanAlertActivity)
+                                    volumeLowered = true
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(54.dp)
+                                    .testTag("adhan_fullscreen_lower_volume_button"),
+                                shape = RoundedCornerShape(16.dp),
+                                border = BorderStroke(1.5.dp, NoorGold.copy(alpha = 0.85f)),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.VolumeDown,
+                                    contentDescription = null,
+                                    tint = NoorGoldLight,
                                     modifier = Modifier.size(22.dp),
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))
                                 Text(
-                                    text = stringResource(R.string.adhan_stop_alarm_button),
+                                    text = stringResource(
+                                        if (volumeLowered) {
+                                            R.string.adhan_lower_volume_done
+                                        } else {
+                                            R.string.adhan_lower_volume_button
+                                        },
+                                    ),
+                                    color = NoorGoldLight,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -208,11 +253,13 @@ class AdhanAlertActivity : ComponentActivity() {
 
                             OutlinedButton(
                                 onClick = {
-                                    startActivity(
-                                        Intent(this@AdhanAlertActivity, MainActivity::class.java).apply {
-                                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                                        },
-                                    )
+                                    runCatching {
+                                        startActivity(
+                                            Intent(this@AdhanAlertActivity, MainActivity::class.java).apply {
+                                                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                            },
+                                        )
+                                    }
                                     finish()
                                 },
                                 modifier = Modifier
@@ -220,7 +267,7 @@ class AdhanAlertActivity : ComponentActivity() {
                                     .height(48.dp)
                                     .testTag("adhan_fullscreen_open_app_button"),
                                 shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.7f)),
+                                border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.55f)),
                             ) {
                                 Text(
                                     text = stringResource(R.string.adhan_alert_open_app_button),

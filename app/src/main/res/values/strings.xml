@@ -47,6 +47,7 @@
 
     <!-- Prayer Times & Calculation -->
     <string name="prayer_next_label">الصلاة القادمة</string>
+    <string name="sunrise_remaining_label">متبقي على الشروق</string>
     <string name="prayer_remaining_label">المتبقي على الأذان</string>
     <string name="prayer_fajr">الفجر</string>
     <string name="prayer_sunrise">الشروق</string>
@@ -326,6 +327,14 @@
     <string name="adhan_delete_confirm_title">حذف التسجيل المخصص؟</string>
     <string name="adhan_delete_confirm_body">سيتم حذف هذا الملف الصوتي نهائيًا من ذاكرة التطبيق والرجوع للاختيار العام عند اللزوم.</string>
     <string name="adhan_stop_alarm_button">إيقاف الأذان</string>
+    <string name="adhan_lower_volume_button">خفض الصوت</string>
+    <string name="adhan_lower_volume_done">تم خفض الصوت</string>
+    <string name="adhan_play_now_button">شغّل الأذان</string>
+    <string name="adhan_sound_button_top">صوت الأذان</string>
+    <string name="prayer_play_adhan_cd">تشغيل أذان %1$s</string>
+    <string name="prayer_iqamah_button">الإقامة</string>
+    <string name="prayer_iqamah_play_cd">تشغيل الإقامة لصلاة %1$s</string>
+    <string name="prayer_iqamah_no_audio">صوت الإقامة غير مدمج حاليًا، وسيعمل فور إضافة ملف صوت الإقامة</string>
 
     <!-- Quran Search (البحث في القرآن الكريم) -->
     <string name="quran_search_button">بحث</string>
@@ -390,6 +399,10 @@
     <string name="adhan_notif_permanently_denied_message">تم رفض إذن الإشعارات نهائيًا؛ يحتاج الأذان إلى تفعيل الإشعارات من إعدادات التطبيق في النظام ليظهر في شريط الإشعارات.</string>
     <string name="adhan_open_app_settings_button">فتح إعدادات التطبيق</string>
     <string name="next_prayer_notif_title">الصلاة القادمة</string>
+    <string name="sunrise_notif_title">الشروق</string>
+    <string name="sunrise_notif_body">وقت صلاة الضحى</string>
+    <string name="settings_sunrise_alert_title">تنبيه الشروق</string>
+    <string name="settings_sunrise_alert_desc">إشعار هادئ بنغمة قصيرة عند دخول وقت الشروق (مرة واحدة يوميًا)</string>
     <string name="next_prayer_notif_toggle_title">إشعار الصلاة القادمة الدائم</string>
     <string name="next_prayer_notif_toggle_desc">يعرض اسم الصلاة القادمة والوقت المتبقي لها في شريط الإشعارات ويتحدث كل دقيقة، والضغط عليه يفتح شاشة المواقيت.</string>
     <string name="next_prayer_channel_name">الوقت المتبقي للصلاة القادمة</string>
@@ -472,9 +485,10 @@
 
     <!-- Hoda Unified Design System — Home Screen -->
     <string name="home_shortcut_qibla">القبلة</string>
-    <string name="home_shortcut_adhkar">الأذكار</string>
+    <string name="home_shortcut_adhkar">الأذكار والدعاء</string>
     <string name="home_shortcut_tasbeeh">المسبحة</string>
     <string name="home_shortcut_quran">المصحف</string>
+    <string name="home_shortcut_stories">القصص</string>
     <string name="home_shortcut_dua">الدعاء</string>
     <string name="home_shortcut_goals">الأهداف</string>
     <string name="home_shortcut_ruqyah">الرقية</string>
@@ -596,4 +610,21 @@
     <string name="crash_report_share_chooser_title">إرسال تقرير مشكلة — هدى</string>
     <string name="crash_report_share_subject">تقرير مشكلة — تطبيق هدى</string>
     <string name="crash_report_share_error">تعذر تجهيز ملف التقرير للمشاركة حاليًا.</string>
+    <!-- Stories Library (القصص) -->
+    <string name="stories_screen_title">القصص</string>
+    <string name="stories_tab_prophets">قصص الأنبياء</string>
+    <string name="stories_tab_companions">الصحابة</string>
+    <string name="stories_section_quran">من القرآن</string>
+    <string name="stories_quran_surahs_label">السور:</string>
+    <string name="stories_quran_ayahs_label">الآيات:</string>
+    <string name="stories_section_hadith">من السنة</string>
+    <string name="stories_section_sira">من السيرة</string>
+    <string name="stories_section_lessons">دروس من القصة</string>
+    <string name="stories_section_death">وفاته</string>
+    <string name="stories_watch_video_button">شوف الفيديو</string>
+    <string name="stories_video_open_error">تعذر فتح رابط الفيديو حاليًا.</string>
+    <string name="stories_loading">جارٍ فتح مكتبة القصص…</string>
+    <string name="stories_empty_error">لا توجد قصص</string>
+    <string name="stories_retry_button">إعادة المحاولة</string>
+    <string name="cd_stories_back">العودة من شاشة القصص</string>
 </resources>

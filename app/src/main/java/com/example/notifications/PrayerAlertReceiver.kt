@@ -111,7 +111,7 @@ class PrayerAlertReceiver : BroadcastReceiver() {
                 val channelId = when {
                     isSilentMeeting -> PrayerAlertScheduler.CHANNEL_MEETING_SILENT
                     isQuietMeeting -> PrayerAlertScheduler.CHANNEL_MEETING_QUIET
-                    shouldPlayAdhanAudio -> PrayerAlertScheduler.CHANNEL_ADHAN_HEADSUP_V3
+                    shouldPlayAdhanAudio -> PrayerAlertScheduler.CHANNEL_ADHAN_PLAYBACK
                     else -> PrayerAlertScheduler.CHANNEL_NORMAL
                 }
 
@@ -355,6 +355,12 @@ class PrayerBootReceiver : BroadcastReceiver() {
             nowEpochMs = nowEpochMs,
         )
         container.salawatReminderScheduler.syncSchedule(
+            preferences = prefs,
+            todayPrayerTime = todaySchedule,
+            tomorrowPrayerTime = tomorrowSchedule,
+            nowEpochMs = nowEpochMs,
+        )
+        container.sunriseReminderScheduler.syncSchedule(
             preferences = prefs,
             todayPrayerTime = todaySchedule,
             tomorrowPrayerTime = tomorrowSchedule,

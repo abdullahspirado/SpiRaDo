@@ -32,6 +32,7 @@ object NoorRoutes {
     const val APP_HEALTH = "app_health"
     const val APP_ERROR_LOGS = "app_error_logs"
     const val RUQYAH = "ruqyah"
+    const val STORIES = "stories"
 }
 
 enum class NoorTab(

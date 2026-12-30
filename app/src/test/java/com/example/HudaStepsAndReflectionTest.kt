@@ -298,9 +298,10 @@ class HudaStepsAndReflectionTest {
         composeTestRule.waitForIdle()
 
         assertEquals(0, composeTestRule.onAllNodesWithTag("home_huda_steps_card").fetchSemanticsNodes().size)
+        assertEquals(0, composeTestRule.onAllNodesWithTag("home_self_reflection_card").fetchSemanticsNodes().size)
         composeTestRule.onNodeWithTag("home_screen_list")
-            .performScrollToNode(hasTestTag("home_self_reflection_card"))
-        composeTestRule.onNodeWithTag("home_self_reflection_card").assertIsDisplayed()
+            .performScrollToNode(hasTestTag("home_shortcuts_grid"))
+        composeTestRule.onNodeWithTag("home_shortcut_goals").assertIsDisplayed()
 
         composeTestRule.onNodeWithText(secretNote, substring = true).assertDoesNotExist()
         composeTestRule.onNodeWithText("هدف خاص سري", substring = true).assertDoesNotExist()

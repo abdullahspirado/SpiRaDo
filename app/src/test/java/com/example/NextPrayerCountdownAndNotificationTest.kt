@@ -177,7 +177,10 @@ class NextPrayerCountdownAndNotificationTest {
 
         val posted = shadowNotif.getNotification(AdhanPlaybackService.NOTIFICATION_ID)
         assertNotNull("Test Adhan must post notification using shared AdhanPlaybackService.NOTIFICATION_ID", posted)
-        assertEquals(PrayerAlertScheduler.CHANNEL_ADHAN_HEADSUP_V3, posted!!.channelId)
+        assertEquals(PrayerAlertScheduler.CHANNEL_ADHAN_PLAYBACK, posted!!.channelId)
+        val playbackChannel = notifManager.getNotificationChannel(PrayerAlertScheduler.CHANNEL_ADHAN_PLAYBACK)
+        assertNotNull(playbackChannel)
+        assertNull("Adhan playback notification channel must be silent so no ding plays over Adhan", playbackChannel.sound)
         assertTrue((posted.flags and Notification.FLAG_ONGOING_EVENT) != 0)
         assertNotNull(posted.fullScreenIntent)
         assertTrue(posted.actions?.any { it.title?.toString() == "إيقاف الأذان" } == true)
@@ -206,6 +209,10 @@ class NextPrayerCountdownAndNotificationTest {
             notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
         )
         assertNotNull("Persistent prayer notification should attach custom RemoteViews", notification.contentView)
+        assertTrue(
+            "Ongoing notification should contain Play Adhan action",
+            notification.actions?.any { it.title?.toString() == "شغّل الأذان" } == true,
+        )
         assertEquals(app.getColor(R.color.hoda_notification_bg), notification.color)
         assertTrue((notification.flags and Notification.FLAG_ONGOING_EVENT) != 0)
         assertTrue((notification.flags and Notification.FLAG_ONLY_ALERT_ONCE) != 0)
@@ -325,5 +332,75 @@ class NextPrayerCountdownAndNotificationTest {
             val value = app.getString(resId)
             assertFalse("New UI/notification string contains Latin letters: $value", latinRegex.containsMatchIn(value))
         }
+    }
+
+    @Test
+    fun sunriseBetweenFajrAndSunriseShowsRemainingOnSunriseThenReturnsToDhuhr() {
+        val prefs = UserPreferences()
+        val today = calculator.calculateForPreferences(CalendarDate(2026, 12, 3), prefs)
+        val tomorrow = calculator.calculateForPreferences(CalendarDate(2026, 12, 4), prefs)
+
+        val afterFajrBeforeSunrise = today.fajrEpochMs + 10 * 60_000L
+        val sunriseContent = NextPrayerNotificationFormatter.formatContentForSchedule(
+            today = today,
+            tomorrow = tomorrow,
+            preferences = prefs,
+            nowEpochMs = afterFajrBeforeSunrise,
+        )
+        assertNotNull(sunriseContent)
+        assertEquals("متبقي على الشروق", sunriseContent!!.titleAr)
+        assertTrue(sunriseContent.bodyAr.startsWith("متبقي على الشروق:"))
+        assertEquals(PrayerType.FAJR, sunriseContent.adhanTargetPrayer)
+
+        val afterSunrise = today.sunriseEpochMs + 5 * 60_000L
+        val dhuhrContent = NextPrayerNotificationFormatter.formatContentForSchedule(
+            today = today,
+            tomorrow = tomorrow,
+            preferences = prefs,
+            nowEpochMs = afterSunrise,
+        )
+        assertNotNull(dhuhrContent)
+        assertEquals("الصلاة القادمة", dhuhrContent!!.titleAr)
+        assertTrue(dhuhrContent.bodyAr.contains("الظهر"))
+    }
+
+    @Test
+    fun sunriseReminderDefaultsEnabledUsesBundledToneAndFiresOncePerDay() = runBlocking {
+        Shadows.shadowOf(app as Application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val repo = app.appContainer.preferencesRepository
+        assertTrue(repo.preferencesFlow.first().sunriseAlertEnabled)
+
+        val notifManager = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val shadowNotif = Shadows.shadowOf(notifManager)
+        shadowNotif.allNotifications.clear()
+
+        val scheduler = com.example.notifications.SunriseReminderScheduler(app)
+        scheduler.ensureNotificationChannel()
+        val channel = notifManager.getNotificationChannel(com.example.notifications.SunriseReminderScheduler.CHANNEL_SUNRISE_ALERT)
+        assertNotNull(channel)
+        assertTrue(
+            "Sunrise channel must use bundled offline sunrise_chime raw resource",
+            channel.sound?.toString()?.contains(R.raw.sunrise_chime.toString()) == true,
+        )
+
+        val nowMs = CalendarDate(2026, 12, 30).let {
+            calculator.calculateForPreferences(it, UserPreferences()).sunriseEpochMs
+        }
+        val receiver = com.example.notifications.SunriseReminderReceiver()
+        receiver.handleSunriseAlert(app, nowEpochMs = nowMs)
+
+        val posted = shadowNotif.getNotification(com.example.notifications.SunriseReminderScheduler.NOTIFICATION_ID)
+        assertNotNull("Expected Sunrise notification", posted)
+        assertEquals("الشروق", posted!!.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+        assertEquals("وقت صلاة الضحى", posted.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
+
+        // Second trigger on same day must NOT repost
+        notifManager.cancelAll()
+        receiver.handleSunriseAlert(app, nowEpochMs = nowMs + 60_000L)
+        assertEquals(
+            "Sunrise alert must not repeat on the same date",
+            null,
+            shadowNotif.getNotification(com.example.notifications.SunriseReminderScheduler.NOTIFICATION_ID),
+        )
     }
 }

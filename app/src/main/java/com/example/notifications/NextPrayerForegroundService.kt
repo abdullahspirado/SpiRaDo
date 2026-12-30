@@ -84,7 +84,7 @@ class NextPrayerForegroundService : Service() {
 
                 if (tickerJob?.isActive != true) {
                     tickerJob = serviceScope.launch {
-                        var lastBody = ""
+                        var lastSignature = ""
                         while (isActive) {
                             val container = app?.appContainer
                             val prefs = runCatching {
@@ -103,11 +103,19 @@ class NextPrayerForegroundService : Service() {
                             }
 
                             val nowMs = System.currentTimeMillis()
-                            val bodyAr = resolveCurrentBody(container = container, prefs = prefs, nowMs = nowMs)
-                            if (bodyAr != null && bodyAr != lastBody) {
-                                lastBody = bodyAr
+                            val content = resolveCurrentContent(container = container, prefs = prefs, nowMs = nowMs)
+                            val cityNameAr = prefs?.cityNameAr.orEmpty()
+                            val signature = content?.let { "${it.titleAr}|${it.bodyAr}|${it.adhanTargetPrayer.key}|$cityNameAr" }
+                            if (content != null && signature != null && signature != lastSignature) {
+                                lastSignature = signature
                                 runCatching {
-                                    val updated = buildNotification(applicationContext, bodyAr)
+                                    val updated = buildNotification(
+                                        context = applicationContext,
+                                        bodyAr = content.bodyAr,
+                                        titleAr = content.titleAr,
+                                        adhanTargetPrayer = content.adhanTargetPrayer,
+                                        cityNameAr = cityNameAr,
+                                    )
                                     NotificationManagerCompat.from(applicationContext)
                                         .notify(NOTIFICATION_ID, updated)
                                 }.onFailure { err ->
@@ -145,11 +153,11 @@ class NextPrayerForegroundService : Service() {
         super.onDestroy()
     }
 
-    private suspend fun resolveCurrentBody(
+    private suspend fun resolveCurrentContent(
         container: com.example.di.AppContainer?,
         prefs: UserPreferences?,
         nowMs: Long,
-    ): String? = kotlinx.coroutines.withContext(Dispatchers.IO) {
+    ): NextPrayerNotificationContent? = kotlinx.coroutines.withContext(Dispatchers.IO) {
         val resolvedPrefs = prefs ?: UserPreferences()
         val todayDate = CalendarDate.todayIn(resolvedPrefs.timeZoneId, nowMs)
         val tomorrowDate = todayDate.plusDays(1)
@@ -170,7 +178,7 @@ class NextPrayerForegroundService : Service() {
             )
         }.getOrNull()
 
-        NextPrayerNotificationFormatter.formatForSchedule(
+        NextPrayerNotificationFormatter.formatContentForSchedule(
             today = today,
             tomorrow = tomorrow,
             preferences = resolvedPrefs,
@@ -218,6 +226,7 @@ class NextPrayerForegroundService : Service() {
 
         const val NOTIFICATION_ID = 7501
         private const val OPEN_PRAYER_REQUEST_CODE = 7502
+        private const val PLAY_ADHAN_REQUEST_CODE = 7503
 
         private val isRunning = AtomicBoolean(false)
 
@@ -226,6 +235,9 @@ class NextPrayerForegroundService : Service() {
         fun buildNotification(
             context: Context,
             bodyAr: String,
+            titleAr: String? = null,
+            adhanTargetPrayer: com.example.domain.prayer.PrayerType = com.example.domain.prayer.PrayerType.DHUHR,
+            cityNameAr: String = "",
         ): Notification {
             val appContext = context.applicationContext
             val openPrayerIntent = Intent(appContext, MainActivity::class.java).apply {
@@ -239,7 +251,33 @@ class NextPrayerForegroundService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
-            val titleText = appContext.getString(R.string.next_prayer_notif_title)
+            val playAdhanIntent = Intent(appContext, AdhanPlaybackService::class.java).apply {
+                action = AdhanPlaybackService.ACTION_PLAY_ADHAN
+                putExtra(AdhanPlaybackService.EXTRA_PRAYER_KEY, adhanTargetPrayer.key)
+                putExtra(AdhanPlaybackService.EXTRA_PRAYER_NAME_AR, adhanTargetPrayer.displayNameAr)
+                putExtra(AdhanPlaybackService.EXTRA_CITY_NAME_AR, cityNameAr)
+                putExtra(AdhanPlaybackService.EXTRA_VOLUME_SCALE, 1.0f)
+                putExtra(AdhanPlaybackService.EXTRA_IS_TEST_ADHAN, false)
+            }
+            val playAdhanPendingIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                PendingIntent.getForegroundService(
+                    appContext,
+                    PLAY_ADHAN_REQUEST_CODE,
+                    playAdhanIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+            } else {
+                PendingIntent.getService(
+                    appContext,
+                    PLAY_ADHAN_REQUEST_CODE,
+                    playAdhanIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+            }
+
+            val titleText = titleAr?.takeIf { it.isNotBlank() }
+                ?: appContext.getString(R.string.next_prayer_notif_title)
+            val playAdhanLabel = appContext.getString(R.string.adhan_play_now_button)
             val bgColor = ContextCompat.getColor(appContext, R.color.hoda_notification_bg)
             // Downsample strictly to <= 96px (~36 KB) so the Notification Binder IPC payload stays tiny.
             val domeBitmap = HodaSafeResources.decodeSafeSampledBitmap(
@@ -275,6 +313,11 @@ class NextPrayerForegroundService : Service() {
                     .setCustomBigContentView(remoteViews)
                     .setStyle(NotificationCompat.DecoratedCustomViewStyle())
                     .setContentIntent(openPendingIntent)
+                    .addAction(
+                        android.R.drawable.ic_media_play,
+                        playAdhanLabel,
+                        playAdhanPendingIntent,
+                    )
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
                     .setSilent(true)
@@ -291,6 +334,11 @@ class NextPrayerForegroundService : Service() {
                     .setContentText(bodyAr)
                     .setColor(bgColor)
                     .setContentIntent(openPendingIntent)
+                    .addAction(
+                        android.R.drawable.ic_media_play,
+                        playAdhanLabel,
+                        playAdhanPendingIntent,
+                    )
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
                     .setSilent(true)
@@ -339,7 +387,7 @@ class NextPrayerForegroundService : Service() {
             }.getOrDefault(false)
 
             // Also ensure notification is immediately populated (and acts as safe fallback if FGS from boot is blocked)
-            val formattedBody = NextPrayerNotificationFormatter.formatForSchedule(
+            val content = NextPrayerNotificationFormatter.formatContentForSchedule(
                 today = today,
                 tomorrow = tomorrow,
                 preferences = preferences,
@@ -348,10 +396,18 @@ class NextPrayerForegroundService : Service() {
             if (!startedFgs) {
                 PrayerKeepAliveWorker.enqueueImmediateRecovery(appContext)
             }
-            if (formattedBody != null && (!startedFgs || isRunning.get())) {
+            if (content != null && (!startedFgs || isRunning.get())) {
                 runCatching {
-                    NotificationManagerCompat.from(appContext)
-                        .notify(NOTIFICATION_ID, buildNotification(appContext, formattedBody))
+                    NotificationManagerCompat.from(appContext).notify(
+                        NOTIFICATION_ID,
+                        buildNotification(
+                            context = appContext,
+                            bodyAr = content.bodyAr,
+                            titleAr = content.titleAr,
+                            adhanTargetPrayer = content.adhanTargetPrayer,
+                            cityNameAr = preferences?.cityNameAr.orEmpty(),
+                        ),
+                    )
                 }
             }
         }

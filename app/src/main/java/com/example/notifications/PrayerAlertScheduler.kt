@@ -159,6 +159,7 @@ class PrayerAlertScheduler(
         manager.createNotificationChannel(nextPrayerOngoingChannel)
         manager.createNotificationChannel(ruqyahPlaybackChannel)
         manager.createNotificationChannel(floatingTasbeehChannel)
+        SunriseReminderScheduler(appContext).ensureNotificationChannel()
     }
 
     /**

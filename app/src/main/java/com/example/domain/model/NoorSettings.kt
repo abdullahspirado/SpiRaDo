@@ -142,4 +142,5 @@ data class UserPreferences(
     val salawatPreferences: SalawatReminderPreferences = SalawatReminderPreferences(),
     val nextPrayerNotificationEnabled: Boolean = true,
     val goodDeedsReminderEnabled: Boolean = true,
+    val sunriseAlertEnabled: Boolean = true,
 )

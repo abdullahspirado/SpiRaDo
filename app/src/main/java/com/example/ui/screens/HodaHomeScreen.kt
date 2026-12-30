@@ -2,7 +2,7 @@ package com.example.ui.screens
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,10 +16,13 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -44,15 +47,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -104,7 +110,8 @@ fun HodaHomeScreen(
     onNavigateToAdhkar: () -> Unit,
     onNavigateToTasbeeh: () -> Unit,
     onNavigateToQuran: () -> Unit,
-    onNavigateToDua: () -> Unit,
+    onNavigateToDua: () -> Unit = onNavigateToAdhkar,
+    onNavigateToStories: () -> Unit = {},
     onNavigateToRuqyah: () -> Unit,
     onNavigateToSelfReflection: () -> Unit,
     onNavigateToSalawat: () -> Unit = {},
@@ -124,7 +131,7 @@ fun HodaHomeScreen(
             today = todayPrayerTime,
             tomorrow = tomorrowPrayerTime,
             nowEpochMs = nowEpochMs,
-            includeSunrise = false,
+            includeSunrise = true,
         )
     }
 
@@ -154,7 +161,7 @@ fun HodaHomeScreen(
                 .fillMaxSize()
                 .widthIn(max = spacing.xxl * 28)
                 .testTag("home_screen_list"),
-            contentPadding = PaddingValues(horizontal = spacing.xl, vertical = spacing.lg),
+            contentPadding = PaddingValues(horizontal = spacing.lg, vertical = spacing.lg),
             verticalArrangement = Arrangement.spacedBy(spacing.lg),
         ) {
             item {
@@ -196,7 +203,7 @@ fun HodaHomeScreen(
                     onAdhkar = onNavigateToAdhkar,
                     onTasbeeh = onNavigateToTasbeeh,
                     onQuran = onNavigateToQuran,
-                    onDua = onNavigateToDua,
+                    onStories = onNavigateToStories,
                     onGoals = onNavigateToSelfReflection,
                     onRuqyah = onNavigateToRuqyah,
                     onPrayerTimes = onNavigateToPrayer,
@@ -205,13 +212,6 @@ fun HodaHomeScreen(
 
             item {
                 HodaOrnamentDivider(horizontalPadding = spacing.lg)
-            }
-
-            item {
-                HomeSelfReflectionCard(
-                    hasSavedTodayReflection = hasSavedTodayReflection,
-                    onClick = onNavigateToSelfReflection,
-                )
             }
 
             item {
@@ -353,119 +353,210 @@ private fun HomeNextPrayerHeroCard(
         } ?: ""
     }
 
-    HodaIslamicCardFrame(
+    val cardShape = RoundedCornerShape(28.dp)
+    val prayerNameText = if (nextPrayer != null) {
+        val suffix = if (nextPrayer.isTomorrow) " (غدًا)" else ""
+        "${nextPrayer.prayerType.displayNameAr}$suffix"
+    } else {
+        stringResource(R.string.prayer_schedule_title)
+    }
+
+    Box(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 200.dp)
+            .clip(cardShape)
+            .clickable(onClick = onClick)
             .testTag("home_next_prayer_card"),
-        backgroundBrush = Brush.linearGradient(
-            colors = listOf(
-                HodaTheme.colors.PrimaryEmerald,
-                HodaTheme.colors.EmeraldGradientLight,
-            ),
-        ),
-        isOnDarkSurface = true,
-        elevation = spacing.heroElevation,
-        onClick = onClick,
     ) {
-        Box(
+        SafeDrawableImage(
+            resId = R.drawable.hero_bg,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            maxDimensionPx = 1080,
+            modifier = Modifier
+                .matchParentSize()
+                .testTag("home_hero_bg_image"),
+        )
+
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = spacing.xl, vertical = spacing.md),
+                .align(Alignment.Center)
+                .padding(horizontal = spacing.lg, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
+            HeroGoldLineWithStar(
+                color = HodaTheme.colors.MutedGold,
+            )
+
+            val isSunriseTarget = nextPrayer?.prayerType == PrayerType.SUNRISE
+            Text(
+                text = stringResource(
+                    if (isSunriseTarget) R.string.sunrise_remaining_label else R.string.prayer_next_label,
+                ),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontSize = 13.sp,
+                    lineHeight = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    platformStyle = PlatformTextStyle(includeFontPadding = false),
+                ),
+                color = Color.White.copy(alpha = 0.70f),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier.testTag("home_next_prayer_label"),
+            )
+
+            Text(
+                text = prayerNameText,
+                style = MaterialTheme.typography.displayLarge.copy(
+                    fontSize = 40.sp,
+                    lineHeight = 44.sp,
+                    fontWeight = FontWeight.Bold,
+                    platformStyle = PlatformTextStyle(includeFontPadding = false),
+                ),
+                color = Color.White,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("home_next_prayer_name"),
+            )
+
+            Text(
+                text = countdownText,
+                style = MaterialTheme.typography.displaySmall.copy(
+                    fontSize = 34.sp,
+                    lineHeight = 38.sp,
+                    fontWeight = FontWeight.Bold,
+                    platformStyle = PlatformTextStyle(includeFontPadding = false),
+                ),
+                color = HodaTheme.colors.HeroCountdownGold,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier.testTag("home_next_prayer_countdown"),
+            )
+
+            if (prayerTimeText.isNotEmpty()) {
+                Text(
+                    text = prayerTimeText,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 15.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.Medium,
+                        platformStyle = PlatformTextStyle(includeFontPadding = false),
+                    ),
+                    color = Color.White.copy(alpha = 0.80f),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.testTag("home_next_prayer_time"),
+                )
+            }
+
+            Spacer(modifier = Modifier.height(1.dp))
+
+            HeroGoldLine(
+                color = HodaTheme.colors.MutedGold,
+            )
+
+            Spacer(modifier = Modifier.height(1.dp))
+
+            if (cityNameAr.isNotBlank()) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.testTag("home_next_prayer_city_line"),
                 ) {
-                    Text(
-                        text = stringResource(R.string.prayer_next_label),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = HodaTheme.colors.OnEmeraldMuted,
+                    Icon(
+                        imageVector = Icons.Filled.LocationOn,
+                        contentDescription = null,
+                        tint = HodaTheme.colors.MutedGold,
+                        modifier = Modifier.size(13.dp),
                     )
-                    if (cityNameAr.isNotBlank()) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.testTag("home_next_prayer_city_line"),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.LocationOn,
-                                contentDescription = null,
-                                tint = HodaTheme.colors.MutedGold,
-                                modifier = Modifier.size(spacing.md + spacing.xs),
-                            )
-                            Text(
-                                text = cityNameAr,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = HodaTheme.colors.OnEmeraldMuted,
-                                maxLines = 1,
-                            )
-                        }
-                    }
-                }
-
-                Text(
-                    text = if (nextPrayer != null) {
-                        val suffix = if (nextPrayer.isTomorrow) " (غدًا)" else ""
-                        "${nextPrayer.prayerType.displayNameAr}$suffix"
-                    } else {
-                        stringResource(R.string.prayer_schedule_title)
-                    },
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = HodaTheme.colors.OnEmerald,
-                    modifier = Modifier
-                        .align(Alignment.Start)
-                        .testTag("home_next_prayer_name"),
-                )
-
-                Text(
-                    text = countdownText,
-                    style = MaterialTheme.typography.displaySmall,
-                    color = HodaTheme.colors.OnEmerald,
-                    modifier = Modifier
-                        .align(Alignment.Start)
-                        .testTag("home_next_prayer_countdown"),
-                )
-
-                // Ornamental calm gold divider
-                HodaOrnamentDivider(
-                    color = HodaTheme.colors.MutedGold.copy(alpha = 0.55f),
-                    diamondColor = HodaTheme.colors.MutedGold,
-                )
-
-                if (prayerTimeText.isNotEmpty()) {
                     Text(
-                        text = prayerTimeText,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = HodaTheme.colors.OnEmeraldMuted,
-                        modifier = Modifier
-                            .align(Alignment.Start)
-                            .testTag("home_next_prayer_time"),
+                        text = cityNameAr,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            platformStyle = PlatformTextStyle(includeFontPadding = false),
+                        ),
+                        color = Color.White.copy(alpha = 0.75f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-
-                Spacer(modifier = Modifier.height(2.dp))
-
-                // Transparent Kaaba 3D resting directly on the emerald gradient (downsampled & cached)
-                SafeDrawableImage(
-                    resId = R.drawable.kaaba_3d,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    maxDimensionPx = 512,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(130.dp)
-                        .testTag("home_hero_kaaba_image"),
-                )
-
-                Spacer(modifier = Modifier.height(2.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun HeroGoldLineWithStar(
+    color: Color,
+) {
+    Canvas(
+        modifier = Modifier
+            .width(70.dp)
+            .height(10.dp),
+    ) {
+        val midX = size.width / 2f
+        val midY = size.height / 2f
+        val starRadius = 4.dp.toPx()
+        val gap = starRadius + 3.dp.toPx()
+        val lineStroke = 1.dp.toPx()
+
+        drawLine(
+            color = color.copy(alpha = 0.85f),
+            start = Offset(0f, midY),
+            end = Offset(midX - gap, midY),
+            strokeWidth = lineStroke,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = color.copy(alpha = 0.85f),
+            start = Offset(midX + gap, midY),
+            end = Offset(size.width, midY),
+            strokeWidth = lineStroke,
+            cap = StrokeCap.Round,
+        )
+
+        val sq = starRadius * 0.72f
+        val axisSquare = Path().apply {
+            moveTo(midX - sq, midY - sq)
+            lineTo(midX + sq, midY - sq)
+            lineTo(midX + sq, midY + sq)
+            lineTo(midX - sq, midY + sq)
+            close()
+        }
+        val diamondSquare = Path().apply {
+            moveTo(midX, midY - starRadius)
+            lineTo(midX + starRadius, midY)
+            lineTo(midX, midY + starRadius)
+            lineTo(midX - starRadius, midY)
+            close()
+        }
+        drawPath(path = axisSquare, color = color)
+        drawPath(path = diamondSquare, color = color)
+    }
+}
+
+@Composable
+private fun HeroGoldLine(
+    color: Color,
+) {
+    Canvas(
+        modifier = Modifier
+            .width(70.dp)
+            .height(1.dp),
+    ) {
+        drawLine(
+            color = color.copy(alpha = 0.85f),
+            start = Offset(0f, size.height / 2f),
+            end = Offset(size.width, size.height / 2f),
+            strokeWidth = size.height,
+            cap = StrokeCap.Round,
+        )
     }
 }
 
@@ -627,20 +718,21 @@ private fun HomeShortcutsGrid(
     onAdhkar: () -> Unit,
     onTasbeeh: () -> Unit,
     onQuran: () -> Unit,
-    onDua: () -> Unit,
+    onStories: () -> Unit,
     onGoals: () -> Unit,
     onRuqyah: () -> Unit,
     onPrayerTimes: () -> Unit,
 ) {
     val spacing = HodaTheme.spacing
-    // Exact required order (2 rows x 4 square tiles). Ruqyah icon is intentionally null because
-    // ruqyah_shield_3d.png is missing from the attachments and must NOT be substituted.
+    // Exact required order (2 rows x 4 square tiles):
+    // Row 1: القبلة، الأذكار والدعاء، المسبحة، المصحف
+    // Row 2: القصص، الأهداف، الرقية، أوقات الصلاة
     val items = listOf(
         HomeShortcutItem("qibla", R.string.home_shortcut_qibla, R.drawable.qibla_compass_3d, "home_shortcut_qibla", onQibla),
         HomeShortcutItem("adhkar", R.string.home_shortcut_adhkar, R.drawable.adhkar_lantern_3d, "home_shortcut_adhkar", onAdhkar),
         HomeShortcutItem("tasbeeh", R.string.home_shortcut_tasbeeh, R.drawable.tasbeeh_3d, "home_shortcut_tasbeeh", onTasbeeh),
         HomeShortcutItem("quran", R.string.home_shortcut_quran, R.drawable.quran_3d, "home_shortcut_quran", onQuran),
-        HomeShortcutItem("dua", R.string.home_shortcut_dua, R.drawable.dua_3d, "home_shortcut_dua", onDua),
+        HomeShortcutItem("stories", R.string.home_shortcut_stories, null, "home_shortcut_stories", onStories),
         HomeShortcutItem("goals", R.string.home_shortcut_goals, R.drawable.goals_3d, "home_shortcut_goals", onGoals),
         HomeShortcutItem("ruqyah", R.string.home_shortcut_ruqyah, null, "home_shortcut_ruqyah", onRuqyah),
         HomeShortcutItem("prayer_times", R.string.home_shortcut_prayer_times, R.drawable.mosque_dome_3d, "home_shortcut_prayer_times", onPrayerTimes),
@@ -721,6 +813,22 @@ private fun HomeShortcutTile(
                             .testTag("${item.testTag}_image"),
                     )
                 }
+            } else if (item.id == "stories") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(spacing.md),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                        contentDescription = stringResource(item.labelRes),
+                        tint = HodaTheme.colors.MutedGold,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .testTag("${item.testTag}_icon"),
+                    )
+                }
             } else {
                 // Ruqyah tile renders pure bold two-line Arabic typography ("الرقية\nالشرعية")
                 // in calm gold (#C5A45D) with reinforced stroke weight for clear legibility on cream,
@@ -777,82 +885,20 @@ private fun HomeShortcutTile(
         }
         Text(
             text = stringResource(item.labelRes),
-            style = MaterialTheme.typography.labelMedium,
+            style = if (item.id == "adhkar") {
+                MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                )
+            } else {
+                MaterialTheme.typography.labelMedium
+            },
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = if (item.id == "adhkar") 2 else 1,
+            overflow = if (item.id == "adhkar") TextOverflow.Clip else TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
         )
-    }
-}
-
-@Composable
-private fun HomeSelfReflectionCard(
-    hasSavedTodayReflection: Boolean,
-    onClick: () -> Unit,
-) {
-    val spacing = HodaTheme.spacing
-    HodaIslamicCardFrame(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("home_self_reflection_card"),
-        containerColor = MaterialTheme.colorScheme.surface,
-        elevation = spacing.cardElevation,
-        onClick = onClick,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(spacing.lg),
-            horizontalArrangement = Arrangement.spacedBy(spacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(spacing.minTouchTarget)
-                    .clip(HodaTheme.shapes.iconBox)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                SafeDrawableImage(
-                    resId = R.drawable.goals_3d,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    maxDimensionPx = 256,
-                    modifier = Modifier.size(spacing.minTouchTarget - spacing.sm),
-                )
-            }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(spacing.xs),
-            ) {
-                Text(
-                    text = stringResource(R.string.reflection_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(
-                        if (hasSavedTodayReflection) {
-                            R.string.home_reflection_card_subtitle_saved
-                        } else {
-                            R.string.home_reflection_card_subtitle_idle
-                        },
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }
 

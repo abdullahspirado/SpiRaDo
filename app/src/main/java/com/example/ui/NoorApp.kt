@@ -92,7 +92,9 @@ import com.example.ui.screens.QuranScreen
 import com.example.ui.screens.RuqyahScreen
 import com.example.ui.screens.SalawatSettingsScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.domain.stories.StoriesCatalog
 import com.example.ui.screens.SmartTasbeehRoute
+import com.example.ui.screens.StoriesScreen
 import com.example.ui.screens.TasbeehScreen
 import com.example.ui.screens.ZakatCalculatorScreen
 import com.example.ui.theme.NoorGold
@@ -375,7 +377,8 @@ private fun NoorMainShell(
         isOnRootTabs -> activeTab == tab
         tab == NoorTab.HOME -> currentRoute == NoorRoutes.SELF_REFLECTION ||
             currentRoute == NoorRoutes.GOOD_DEEDS_ARCHIVE ||
-            currentRoute == NoorRoutes.RUQYAH
+            currentRoute == NoorRoutes.RUQYAH ||
+            currentRoute == NoorRoutes.STORIES
         tab == NoorTab.ADHKAR -> currentRoute == NoorRoutes.TASBEEH ||
             currentRoute == NoorRoutes.SMART_TASBEEH
         tab == NoorTab.MORE -> currentRoute == NoorRoutes.SETTINGS ||
@@ -709,6 +712,11 @@ private fun NoorNavHost(
                             onNavigateToQibla = onRequestOpenQibla,
                             onNavigateToQuran = { onNavigateToTab(NoorRoutes.QURAN) },
                             onNavigateToDua = { onNavigateToTab(NoorRoutes.ADHKAR) },
+                            onNavigateToStories = {
+                                navController.navigate(NoorRoutes.STORIES) {
+                                    launchSingleTop = true
+                                }
+                            },
                             onOpenSettings = {
                                 navController.navigate(NoorRoutes.SETTINGS) {
                                     launchSingleTop = true
@@ -969,6 +977,7 @@ private fun NoorNavHost(
                     }
                 },
                 onToggleGoodDeedsReminder = viewModel::setGoodDeedsReminderEnabled,
+                onToggleSunriseAlert = viewModel::setSunriseAlertEnabled,
                 todayPrayerTime = state.todayPrayerTime,
             )
         }
@@ -1081,6 +1090,25 @@ private fun NoorNavHost(
                     }
                 },
                 onBack = { navController.popBackStack() },
+            )
+        }
+        composable(NoorRoutes.STORIES) {
+            val container = LocalAppContainer.current
+            var storiesCatalog by remember { mutableStateOf<StoriesCatalog?>(null) }
+            var isStoriesLoading by remember { mutableStateOf(true) }
+            var retryTrigger by remember { mutableStateOf(0) }
+
+            LaunchedEffect(container, retryTrigger) {
+                isStoriesLoading = true
+                storiesCatalog = container.storiesRepository.loadCatalog()
+                isStoriesLoading = false
+            }
+
+            StoriesScreen(
+                catalog = storiesCatalog,
+                isLoading = isStoriesLoading,
+                onBack = { navController.popBackStack() },
+                onRetry = { retryTrigger++ },
             )
         }
     }
