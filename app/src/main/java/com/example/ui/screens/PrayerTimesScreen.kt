@@ -1,10 +1,14 @@
 package com.example.ui.screens
 
 import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,12 +28,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.NightsStay
-import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.WbTwilight
@@ -45,8 +48,11 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -66,25 +72,27 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.R
+import com.example.audio.AdhanPreviewState
+import com.example.audio.AdhanVoiceRecordingState
+import com.example.data.local.entities.PrayerAlertConfigEntity
 import com.example.data.local.entities.PrayerTime
 import com.example.domain.model.LocationMode
 import com.example.domain.model.UserPreferences
-import com.example.domain.prayer.HijriDate
 import com.example.domain.prayer.PrayerTimeCalculator
 import com.example.domain.prayer.PrayerType
+import com.example.notifications.AdhanSystemStatusHelper
+import com.example.notifications.PrayerAlertScheduler
 import com.example.ui.LocationSyncState
+import com.example.ui.components.AdhanSoundSectionCard
 import com.example.ui.components.LocationFeedbackBanner
 import com.example.ui.components.LocationPermissionRationaleDialog
 import com.example.ui.components.QiblaCompassSection
 import com.example.ui.components.hasAnyLocationPermission
-import android.os.Build
-import androidx.compose.runtime.DisposableEffect
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.example.notifications.AdhanSystemStatusHelper
-import com.example.notifications.PrayerAlertScheduler
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavyDeep
@@ -108,6 +116,28 @@ fun PrayerTimesScreen(
     onOpenImsakiyah: () -> Unit = {},
     openQiblaTrigger: Boolean = false,
     onConsumeOpenQiblaTrigger: () -> Unit = {},
+    prayerAlertConfigs: List<PrayerAlertConfigEntity> = emptyList(),
+    onTogglePrayerAlert: (String, Boolean) -> Unit = { _, _ -> },
+    adhanPreviewState: AdhanPreviewState = AdhanPreviewState.Idle,
+    adhanRecordingState: AdhanVoiceRecordingState = AdhanVoiceRecordingState.Idle,
+    adhanFeedback: String? = null,
+    onSetGlobalAdhanSound: (String) -> Unit = {},
+    onSetPrayerAdhanSound: (PrayerType, String?) -> Unit = { _, _ -> },
+    onToggleAdhanPreview: (String, Boolean) -> Unit = { _, _ -> },
+    onStopAdhanPreview: () -> Unit = {},
+    onStartAdhanVoiceRecording: () -> Unit = {},
+    onStopAdhanVoiceRecording: () -> Unit = {},
+    onDiscardAdhanVoiceRecording: () -> Unit = {},
+    onToggleDraftAdhanPreview: () -> Unit = {},
+    onSaveRecordedAdhan: (String, PrayerType?) -> Unit = { _, _ -> },
+    onImportCustomAdhanFile: (Uri, String, PrayerType?) -> Unit = { _, _, _ -> },
+    onDeleteCustomAdhanRecording: (String) -> Unit = {},
+    onReportAdhanMessage: (String) -> Unit = {},
+    onClearAdhanFeedback: () -> Unit = {},
+    onScheduleTestAdhan: () -> Unit = {},
+    onToggleNextPrayerNotification: (Boolean) -> Unit = {},
+    onNotificationPermissionGranted: () -> Unit = {},
+    onOpenSettings: () -> Unit = onOpenPrayerSettings,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -135,10 +165,20 @@ fun PrayerTimesScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    var pendingEnablePrayerKey by rememberSaveable { mutableStateOf<String?>(null) }
+
     val prayerNotifPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
-    ) {
+    ) { granted ->
         readinessStatus = AdhanSystemStatusHelper.snapshot(context)
+        val pendingKey = pendingEnablePrayerKey
+        pendingEnablePrayerKey = null
+        if (granted) {
+            onNotificationPermissionGranted()
+            if (pendingKey != null) {
+                onTogglePrayerAlert(pendingKey, true)
+            }
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -582,6 +622,53 @@ fun PrayerTimesScreen(
             }
 
                 item {
+                    AdhanPerPrayerTogglesCard(
+                        alertConfigs = prayerAlertConfigs,
+                        onTogglePrayerAlert = { prayerKey, shouldEnable ->
+                            if (shouldEnable && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                val granted = ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.POST_NOTIFICATIONS,
+                                ) == PackageManager.PERMISSION_GRANTED
+                                if (!granted) {
+                                    pendingEnablePrayerKey = prayerKey
+                                    prayerNotifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    return@AdhanPerPrayerTogglesCard
+                                }
+                            }
+                            onTogglePrayerAlert(prayerKey, shouldEnable)
+                        },
+                    )
+                }
+
+                item {
+                    AdhanSoundSectionCard(
+                        adhanPreferences = preferences.adhanSoundPreferences,
+                        previewState = adhanPreviewState,
+                        recordingState = adhanRecordingState,
+                        feedbackMessage = adhanFeedback,
+                        onSetGlobalSound = onSetGlobalAdhanSound,
+                        onSetPrayerSound = onSetPrayerAdhanSound,
+                        onTogglePreview = onToggleAdhanPreview,
+                        onStopPreview = onStopAdhanPreview,
+                        onStartVoiceRecording = onStartAdhanVoiceRecording,
+                        onStopVoiceRecording = onStopAdhanVoiceRecording,
+                        onDiscardVoiceRecording = onDiscardAdhanVoiceRecording,
+                        onToggleDraftRecordingPreview = onToggleDraftAdhanPreview,
+                        onSaveRecordedAdhan = onSaveRecordedAdhan,
+                        onImportCustomFile = onImportCustomAdhanFile,
+                        onDeleteCustomRecording = onDeleteCustomAdhanRecording,
+                        onReportMessage = onReportAdhanMessage,
+                        onClearFeedback = onClearAdhanFeedback,
+                        onScheduleTestAdhan = onScheduleTestAdhan,
+                        showReadinessSection = false,
+                        nextPrayerNotificationEnabled = preferences.nextPrayerNotificationEnabled,
+                        onToggleNextPrayerNotification = onToggleNextPrayerNotification,
+                        onNotificationPermissionGranted = onNotificationPermissionGranted,
+                    )
+                }
+
+                item {
                     HodaIslamicCardFrame(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -638,10 +725,32 @@ fun PrayerTimesScreen(
                 }
 
                 item {
-                    CalculationDetailsCard(
-                        preferences = preferences,
-                        todayPrayerTime = todayPrayerTime,
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(onClick = onOpenSettings)
+                            .padding(horizontal = 8.dp, vertical = 14.dp)
+                            .testTag("prayer_calc_method_link"),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.prayer_calc_method_row,
+                                preferences.calculationMethod.displayNameAr,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                 }
             }
         }
@@ -779,82 +888,70 @@ private fun NextPrayerHeroCard(
 }
 
 @Composable
-private fun CalculationDetailsCard(
-    preferences: UserPreferences,
-    todayPrayerTime: PrayerTime?,
+private fun AdhanPerPrayerTogglesCard(
+    alertConfigs: List<PrayerAlertConfigEntity>,
+    onTogglePrayerAlert: (String, Boolean) -> Unit,
 ) {
-    Card(
+    val configByKey = remember(alertConfigs) { alertConfigs.associateBy { it.prayerKey } }
+    val obligatoryPrayers = remember { PrayerType.entries.filter { it != PrayerType.SUNRISE } }
+
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("prayer_calc_details_card"),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            .testTag("prayer_times_adhan_toggles_card"),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = HodaTheme.spacing.cardElevation,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(bottom = 4.dp),
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Public,
+                    imageVector = Icons.Filled.NotificationsActive,
                     contentDescription = null,
                     tint = NoorGold,
                     modifier = Modifier.size(20.dp),
                 )
                 Text(
-                    text = stringResource(R.string.prayer_calc_details_title),
-                    style = MaterialTheme.typography.titleSmall,
+                    text = stringResource(R.string.prayer_adhan_toggles_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
-
-            val coordsFormatted = String.format(
-                Locale.US,
-                "%.4f°, %.4f° (ارتفاع %.0f م)",
-                preferences.latitude,
-                preferences.longitude,
-                preferences.altitudeMeters,
-            )
-            val ishaSummary = preferences.calculationMethod.ishaMinutesAfterMaghrib?.let {
-                "$it د بعد المغرب"
-            } ?: "${preferences.calculationMethod.ishaAngle}°"
-
-            Text(
-                text = "الطريقة: ${preferences.calculationMethod.displayNameAr} (الفجر ${preferences.calculationMethod.fajrAngle}° • العشاء $ishaSummary)",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = "المذهب: ${preferences.asrMadhab.displayNameAr} • المنطقة الزمنية: ${preferences.timeZoneId}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = "الإحداثيات: $coordsFormatted",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (todayPrayerTime != null) {
+            obligatoryPrayers.forEach { prayer ->
+                val enabled = configByKey[prayer.key]?.enabled ?: true
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.CheckCircle,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(16.dp),
-                    )
                     Text(
-                        text = stringResource(R.string.prayer_offline_cache_note),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.tertiary,
+                        text = prayer.displayNameAr,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Switch(
+                        checked = enabled,
+                        onCheckedChange = { shouldEnable ->
+                            onTogglePrayerAlert(prayer.key, shouldEnable)
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedTrackColor = MaterialTheme.colorScheme.primary,
+                            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                        modifier = Modifier.testTag(
+                            "prayer_screen_adhan_switch_${prayer.key.lowercase(Locale.US)}",
+                        ),
                     )
                 }
             }

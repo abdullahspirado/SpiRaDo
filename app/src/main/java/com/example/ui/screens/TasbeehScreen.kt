@@ -31,6 +31,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -61,8 +63,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -116,16 +120,48 @@ fun TasbeehScreen(
     var showOverlayPermissionDialog by rememberSaveable { mutableStateOf(false) }
 
     var selectedItemId by rememberSaveable { mutableLongStateOf(-1L) }
+    var pendingAutoAdvanceItemId by remember { mutableStateOf<Long?>(null) }
+
+    val latestItems by rememberUpdatedState(items)
+    val latestOnReset by rememberUpdatedState(onReset)
 
     LaunchedEffect(lastAddedItemId, items) {
         if (lastAddedItemId != null && items.any { it.id == lastAddedItemId }) {
+            pendingAutoAdvanceItemId = null
             selectedItemId = lastAddedItemId
             onClearLastAddedItem()
         }
     }
 
+    LaunchedEffect(pendingAutoAdvanceItemId) {
+        val finishedId = pendingAutoAdvanceItemId ?: return@LaunchedEffect
+        delay(900L)
+        val currentItems = latestItems
+        val finishedIndex = currentItems.indexOfFirst { it.id == finishedId }
+        val finishedItem = currentItems.getOrNull(finishedIndex)
+        if (finishedItem != null) {
+            latestOnReset(finishedItem)
+            if (currentItems.size > 1) {
+                val nextItem = currentItems[(finishedIndex + 1) % currentItems.size]
+                if (nextItem.targetCount > 0 && nextItem.currentCount >= nextItem.targetCount) {
+                    latestOnReset(nextItem)
+                }
+                selectedItemId = nextItem.id
+            }
+        }
+        pendingAutoAdvanceItemId = null
+    }
+
     val selectedItem = remember(items, selectedItemId) {
         items.firstOrNull { it.id == selectedItemId } ?: items.firstOrNull()
+    }
+
+    fun navigateRelative(delta: Int) {
+        pendingAutoAdvanceItemId = null
+        if (items.size <= 1) return
+        val currentIndex = items.indexOfFirst { it.id == selectedItem?.id }.takeIf { it >= 0 } ?: 0
+        val nextIndex = (currentIndex + delta + items.size) % items.size
+        selectedItemId = items[nextIndex].id
     }
 
     var showResetDialog by remember { mutableStateOf(false) }
@@ -302,7 +338,10 @@ fun TasbeehScreen(
                         val isSelected = selectedItem?.id == item.id
                         FilterChip(
                             selected = isSelected,
-                            onClick = { selectedItemId = item.id },
+                            onClick = {
+                                pendingAutoAdvanceItemId = null
+                                selectedItemId = item.id
+                            },
                             modifier = Modifier.testTag("tasbeeh_phrase_chip_${item.id}"),
                             label = {
                                 Text(
@@ -385,9 +424,19 @@ fun TasbeehScreen(
                     TasbeehCounterHero(
                         item = selectedItem,
                         canDelete = onDeleteCustomPhrase != null && items.size > 1,
+                        canNavigate = items.size > 1,
+                        onPrevious = { navigateRelative(-1) },
+                        onNext = { navigateRelative(1) },
                         onTap = {
+                            val isAtTarget = selectedItem.targetCount > 0 &&
+                                selectedItem.currentCount >= selectedItem.targetCount
+                            if (isAtTarget || pendingAutoAdvanceItemId != null) {
+                                return@TasbeehCounterHero
+                            }
                             if (onIncrementWithResult != null) {
-                                if (hapticEnabled) {
+                                val willHitTarget = selectedItem.targetCount > 0 &&
+                                    selectedItem.currentCount + 1 == selectedItem.targetCount
+                                if (hapticEnabled && !willHitTarget) {
                                     triggerTasbeehHaptic(
                                         context = context,
                                         hapticFeedback = haptic,
@@ -395,18 +444,21 @@ fun TasbeehScreen(
                                     )
                                 }
                                 onIncrementWithResult(selectedItem) { reachedMilestone ->
-                                    if (reachedMilestone && hapticEnabled) {
-                                        triggerTasbeehHaptic(
-                                            context = context,
-                                            hapticFeedback = haptic,
-                                            isMilestone = true,
-                                        )
+                                    if (reachedMilestone) {
+                                        if (hapticEnabled) {
+                                            triggerTasbeehHaptic(
+                                                context = context,
+                                                hapticFeedback = haptic,
+                                                isMilestone = true,
+                                            )
+                                        }
+                                        pendingAutoAdvanceItemId = selectedItem.id
                                     }
                                 }
                             } else {
                                 val nextCount = selectedItem.currentCount + 1
                                 val reachedMilestone = selectedItem.targetCount > 0 &&
-                                    nextCount % selectedItem.targetCount == 0
+                                    nextCount == selectedItem.targetCount
                                 if (hapticEnabled) {
                                     triggerTasbeehHaptic(
                                         context = context,
@@ -415,6 +467,9 @@ fun TasbeehScreen(
                                     )
                                 }
                                 onIncrement(selectedItem)
+                                if (reachedMilestone) {
+                                    pendingAutoAdvanceItemId = selectedItem.id
+                                }
                             }
                         },
                         onRequestReset = { showResetDialog = true },
@@ -524,6 +579,7 @@ fun TasbeehScreen(
             confirmButton = {
                 Button(
                     onClick = {
+                        pendingAutoAdvanceItemId = null
                         onReset(selectedItem)
                         showResetDialog = false
                     },
@@ -593,28 +649,24 @@ fun TasbeehScreen(
 private fun TasbeehCounterHero(
     item: TasbeehItemEntity,
     canDelete: Boolean,
+    canNavigate: Boolean,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
     onTap: () -> Unit,
     onRequestReset: () -> Unit,
     onRequestDelete: () -> Unit,
 ) {
-    val cycleRemainder = if (item.targetCount > 0) {
-        if (item.currentCount == 0) 0
-        else if (item.currentCount % item.targetCount == 0) item.targetCount
-        else item.currentCount % item.targetCount
-    } else {
-        item.currentCount
-    }
-    val rawProgress = if (item.targetCount > 0) {
-        (cycleRemainder.toFloat() / item.targetCount.toFloat()).coerceIn(0f, 1f)
-    } else {
-        0f
+    val reachedGoal = item.targetCount > 0 && item.currentCount >= item.targetCount
+    val rawProgress = when {
+        reachedGoal -> 1f
+        item.targetCount > 0 -> (item.currentCount.toFloat() / item.targetCount.toFloat()).coerceIn(0f, 1f)
+        else -> 0f
     }
     val animatedProgress by animateFloatAsState(
         targetValue = rawProgress,
         animationSpec = tween(durationMillis = 220),
         label = "tasbeeh_ring_progress",
     )
-    val reachedGoal = item.targetCount > 0 && item.currentCount >= item.targetCount
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -722,6 +774,53 @@ private fun TasbeehCounterHero(
                             style = MaterialTheme.typography.labelMedium,
                             color = NoorGold,
                             fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+
+            if (canNavigate) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedButton(
+                        onClick = onPrevious,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("tasbeeh_prev_button"),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(modifier = Modifier.size(4.dp))
+                        Text(stringResource(R.string.tasbeeh_prev_button))
+                    }
+                    OutlinedButton(
+                        onClick = onNext,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .testTag("tasbeeh_next_button"),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                    ) {
+                        Text(stringResource(R.string.tasbeeh_next_button))
+                        Spacer(modifier = Modifier.size(4.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }

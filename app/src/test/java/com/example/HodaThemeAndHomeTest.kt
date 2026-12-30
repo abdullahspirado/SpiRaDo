@@ -245,6 +245,56 @@ class HodaThemeAndHomeTest {
     }
 
     @Test
+    fun hodaHomeScreen_showsSalawatCardWithStatusAndNavigates() {
+        var salawatOpened = false
+        val enabledPrefs = UserPreferences(
+            cityNameAr = "القاهرة",
+            salawatPreferences = com.example.domain.salawat.SalawatReminderPreferences(enabled = true),
+        )
+        composeTestRule.setContent {
+            HodaTheme(themeMode = AppThemeMode.LIGHT) {
+                HodaHomeScreen(
+                    preferences = enabledPrefs,
+                    todayPrayerTime = null,
+                    tomorrowPrayerTime = null,
+                    todayDateIso = "2026-12-27",
+                    hasSavedTodayReflection = false,
+                    lastQuranPage = 1,
+                    lastQuranSurahNameAr = null,
+                    hasQuranBookmarks = false,
+                    onOpenCitySetup = {},
+                    onOpenSettings = {},
+                    onOpenHijriSettings = {},
+                    onNavigateToPrayer = {},
+                    onNavigateToQibla = {},
+                    onNavigateToAdhkar = {},
+                    onNavigateToTasbeeh = {},
+                    onNavigateToQuran = {},
+                    onNavigateToDua = {},
+                    onNavigateToRuqyah = {},
+                    onNavigateToSelfReflection = {},
+                    onNavigateToSalawat = { salawatOpened = true },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("home_screen_list")
+            .performScrollToNode(hasTestTag("home_salawat_card"))
+        composeTestRule.onNodeWithTag("home_salawat_card").assertIsDisplayed()
+        composeTestRule.onNode(
+            hasText("الصلاة على النبي") and hasAnyAncestor(hasTestTag("home_salawat_card")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+        composeTestRule.onNode(
+            hasText("شغّال", substring = true) and hasTestTag("home_salawat_status_text"),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("home_salawat_card").performClick()
+        assertEquals(true, salawatOpened)
+    }
+
+    @Test
     fun hodaBottomNavigationBar_rendersFiveTabsAndDispatchesSelection() {
         var selectedTab = NoorTab.HOME
         composeTestRule.setContent {

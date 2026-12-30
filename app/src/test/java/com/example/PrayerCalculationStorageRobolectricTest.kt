@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
@@ -143,6 +144,7 @@ class PrayerCalculationStorageRobolectricTest {
         val todaySchedule = calculator.calculateForCity(today, makkah)
         val tomorrowSchedule = calculator.calculateForCity(today.plusDays(1), makkah)
 
+        var openedSettings = false
         composeTestRule.setContent {
             NoorTheme(themeMode = AppThemeMode.DARK) {
                 PrayerTimesScreen(
@@ -163,6 +165,7 @@ class PrayerCalculationStorageRobolectricTest {
                     onRequestGpsUpdate = {},
                     onLocationPermissionDenied = {},
                     onOpenCitySetup = {},
+                    onOpenSettings = { openedSettings = true },
                 )
             }
         }
@@ -180,5 +183,24 @@ class PrayerCalculationStorageRobolectricTest {
         composeTestRule.onNodeWithTag("prayer_times_screen")
             .performScrollToNode(hasTestTag("prayer_row_isha"))
         composeTestRule.onNodeWithTag("prayer_row_isha").assertIsDisplayed()
+
+        // Adhan toggles & muezzin sound card now live inside PrayerTimesScreen before Imsakiyah
+        composeTestRule.onNodeWithTag("prayer_times_screen")
+            .performScrollToNode(hasTestTag("prayer_times_adhan_toggles_card"))
+        composeTestRule.onNodeWithTag("prayer_times_adhan_toggles_card").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("prayer_times_screen")
+            .performScrollToNode(hasTestTag("adhan_sound_section_card"))
+        composeTestRule.onNodeWithTag("adhan_sound_section_card").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("prayer_times_screen")
+            .performScrollToNode(hasTestTag("prayer_open_imsakiyah_card"))
+        composeTestRule.onNodeWithTag("prayer_open_imsakiyah_card").assertIsDisplayed()
+
+        // Full CalculationDetailsCard moved to Settings; single-line link opens Settings
+        composeTestRule.onNodeWithTag("prayer_times_screen")
+            .performScrollToNode(hasTestTag("prayer_calc_method_link"))
+        composeTestRule.onNodeWithTag("prayer_calc_method_link").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("prayer_calc_details_card").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("prayer_calc_method_link").performClick()
+        assertTrue(openedSettings)
     }
 }

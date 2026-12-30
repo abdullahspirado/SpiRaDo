@@ -75,12 +75,19 @@ class SmartTasbeehForegroundService : Service(), SensorEventListener {
             0
         }
 
-        ServiceCompat.startForeground(
-            this,
-            NOTIFICATION_ID,
-            initialNotification,
-            serviceTypes,
-        )
+        val promoted = runCatching {
+            ServiceCompat.startForeground(
+                this,
+                NOTIFICATION_ID,
+                initialNotification,
+                serviceTypes,
+            )
+            true
+        }.getOrDefault(false)
+        if (!promoted) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
 
         controller.markBackgroundServiceRunning(true)
         acquirePartialWakeLock()

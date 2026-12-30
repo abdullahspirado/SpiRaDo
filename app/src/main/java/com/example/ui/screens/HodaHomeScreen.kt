@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -106,6 +107,7 @@ fun HodaHomeScreen(
     onNavigateToDua: () -> Unit,
     onNavigateToRuqyah: () -> Unit,
     onNavigateToSelfReflection: () -> Unit,
+    onNavigateToSalawat: () -> Unit = {},
 ) {
     val spacing = HodaTheme.spacing
     var nowEpochMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -209,6 +211,13 @@ fun HodaHomeScreen(
                 HomeSelfReflectionCard(
                     hasSavedTodayReflection = hasSavedTodayReflection,
                     onClick = onNavigateToSelfReflection,
+                )
+            }
+
+            item {
+                HomeSalawatCard(
+                    enabled = preferences.salawatPreferences.enabled,
+                    onClick = onNavigateToSalawat,
                 )
             }
 
@@ -442,11 +451,12 @@ private fun HomeNextPrayerHeroCard(
 
                 Spacer(modifier = Modifier.height(2.dp))
 
-                // Transparent Kaaba 3D resting directly on the emerald gradient (~50% of card height)
-                Image(
-                    painter = painterResource(id = R.drawable.kaaba_3d),
+                // Transparent Kaaba 3D resting directly on the emerald gradient (downsampled & cached)
+                SafeDrawableImage(
+                    resId = R.drawable.kaaba_3d,
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
+                    maxDimensionPx = 512,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(130.dp)
@@ -835,6 +845,74 @@ private fun HomeSelfReflectionCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeSalawatCard(
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val spacing = HodaTheme.spacing
+    HodaIslamicCardFrame(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home_salawat_card"),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = spacing.cardElevation,
+        onClick = onClick,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(spacing.lg),
+            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(spacing.minTouchTarget)
+                    .clip(HodaTheme.shapes.iconBox)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.NotificationsActive,
+                    contentDescription = null,
+                    tint = if (enabled) HodaTheme.colors.MutedGold else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
+            ) {
+                Text(
+                    text = stringResource(R.string.home_salawat_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(
+                        if (enabled) {
+                            R.string.home_salawat_status_on
+                        } else {
+                            R.string.home_salawat_status_off
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (enabled) HodaTheme.colors.MutedGoldDeep else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("home_salawat_status_text"),
                 )
             }
             Icon(

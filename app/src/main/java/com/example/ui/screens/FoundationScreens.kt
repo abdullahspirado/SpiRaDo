@@ -56,6 +56,9 @@ import com.example.R
 import com.example.data.local.entities.PrayerTime
 import com.example.domain.model.AppThemeMode
 import com.example.domain.model.UserPreferences
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.ui.platform.LocalContext
+import com.example.diagnostics.AppCrashLogger
 import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaOrnamentDivider
 import com.example.ui.theme.hoda.HodaTheme
@@ -82,6 +85,7 @@ fun HomeFoundationScreen(
     onNavigateToQuran: () -> Unit = {},
     onNavigateToDua: () -> Unit = onNavigateToAdhkar,
     onOpenSettings: () -> Unit = onOpenHijriSettings,
+    onNavigateToSalawat: () -> Unit = {},
 ) {
     HodaHomeScreen(
         preferences = preferences,
@@ -103,6 +107,7 @@ fun HomeFoundationScreen(
         onNavigateToDua = onNavigateToDua,
         onNavigateToRuqyah = onNavigateToRuqyah,
         onNavigateToSelfReflection = onNavigateToSelfReflection,
+        onNavigateToSalawat = onNavigateToSalawat,
     )
 }
 
@@ -361,7 +366,9 @@ fun MoreShellScreen(
     onOpenTasbeeh: () -> Unit = {},
     onOpenSmartTasbeeh: () -> Unit = {},
     onOpenZakatCalculator: () -> Unit = {},
+    onSendCrashReport: (() -> Unit)? = null,
 ) {
+    val context = LocalContext.current
     val spacing = HodaTheme.spacing
     Box(
         modifier = Modifier
@@ -517,6 +524,22 @@ fun MoreShellScreen(
                     icon = Icons.Filled.Calculate,
                     onClick = onOpenZakatCalculator,
                     testTag = "more_open_zakat_button",
+                )
+            }
+
+            item {
+                MoreToolCard(
+                    title = stringResource(R.string.more_send_crash_report_title),
+                    subtitle = stringResource(R.string.more_send_crash_report_subtitle),
+                    icon = Icons.Filled.BugReport,
+                    onClick = {
+                        if (onSendCrashReport != null) {
+                            onSendCrashReport()
+                        } else {
+                            AppCrashLogger.shareCrashReport(context)
+                        }
+                    },
+                    testTag = "more_send_crash_report_button",
                 )
             }
         }

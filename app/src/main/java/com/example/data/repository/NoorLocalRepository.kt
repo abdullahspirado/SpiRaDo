@@ -242,9 +242,11 @@ class NoorLocalRepository(
     ): Boolean {
         return database.withTransaction {
             val latest = tasbeehDao.getTasbeehItemById(item.id) ?: item
+            if (latest.targetCount > 0 && latest.currentCount >= latest.targetCount) {
+                return@withTransaction false
+            }
             val nextCount = latest.currentCount + 1
-            val reachedTarget = nextCount == latest.targetCount ||
-                (latest.targetCount > 0 && nextCount % latest.targetCount == 0)
+            val reachedTarget = latest.targetCount > 0 && nextCount == latest.targetCount
             tasbeehDao.updateTasbeehItem(
                 latest.copy(
                     currentCount = nextCount,

@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -52,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.R
 import com.example.audio.AdhanPreviewState
 import com.example.audio.AdhanVoiceRecordingState
+import com.example.data.local.entities.PrayerTime
 import com.example.domain.model.AppThemeMode
 import com.example.domain.model.LocationMode
 import com.example.domain.model.UserPreferences
@@ -59,7 +59,7 @@ import com.example.domain.prayer.CalendarDate
 import com.example.domain.prayer.PrayerType
 import com.example.ui.LocationSyncState
 import com.example.ui.components.AdhanReadinessAndTestCard
-import com.example.ui.components.AdhanSoundSectionCard
+import com.example.ui.components.CalculationDetailsCard
 import com.example.ui.components.DetectMyLocationCard
 import com.example.ui.components.HijriAndFastingSettingsCard
 import com.example.ui.theme.hoda.HodaGoldHairline
@@ -69,12 +69,13 @@ import com.example.ui.theme.hoda.HodaTheme
 
 /**
  * Consolidated Settings screen accessed from «المزيد ← الإعدادات» (and the Home settings icon).
- * Organizes all app settings into 5 clear, non-duplicated sections using HodaTheme tokens only:
+ * Organizes app settings into 4 clear, non-duplicated sections using HodaTheme tokens only:
  * 1. المظهر (Appearance)
- * 2. الأذان والأصوات (Adhan & Audio)
- * 3. الإشعارات (Notifications)
- * 4. الموقع والمواقيت (Location & Times)
- * 5. عن التطبيق (About & Privacy)
+ * 2. الإشعارات (Notifications)
+ * 3. الموقع والمواقيت (Location & Times, including astronomical calculation details)
+ * 4. عن التطبيق (About & Privacy)
+ *
+ * Per-prayer Adhan enable/disable and muezzin sound selection live inside PrayerTimesScreen.
  */
 @Composable
 fun SettingsScreen(
@@ -114,6 +115,7 @@ fun SettingsScreen(
     onOpenAppHealth: () -> Unit,
     onOpenAbout: () -> Unit,
     onToggleGoodDeedsReminder: (Boolean) -> Unit = {},
+    todayPrayerTime: PrayerTime? = null,
 ) {
     BackHandler(onBack = onBack)
 
@@ -182,42 +184,7 @@ fun SettingsScreen(
                 )
             }
 
-            // 2. الأذان والأصوات (بدون تكرار إشعار الصلاة القادمة)
-            item {
-                SettingsSectionHeader(
-                    title = stringResource(R.string.settings_section_adhan_audio),
-                    icon = Icons.Filled.VolumeUp,
-                    testTag = "settings_section_adhan_audio",
-                )
-            }
-            item {
-                AdhanSoundSectionCard(
-                    adhanPreferences = preferences.adhanSoundPreferences,
-                    previewState = adhanPreviewState,
-                    recordingState = adhanRecordingState,
-                    feedbackMessage = adhanFeedback,
-                    onSetGlobalSound = onSetGlobalAdhanSound,
-                    onSetPrayerSound = onSetPrayerAdhanSound,
-                    onTogglePreview = onToggleAdhanPreview,
-                    onStopPreview = onStopAdhanPreview,
-                    onStartVoiceRecording = onStartAdhanVoiceRecording,
-                    onStopVoiceRecording = onStopAdhanVoiceRecording,
-                    onDiscardVoiceRecording = onDiscardAdhanVoiceRecording,
-                    onToggleDraftRecordingPreview = onToggleDraftAdhanPreview,
-                    onSaveRecordedAdhan = onSaveRecordedAdhan,
-                    onImportCustomFile = onImportCustomAdhanFile,
-                    onDeleteCustomRecording = onDeleteCustomAdhanRecording,
-                    onReportMessage = onReportAdhanMessage,
-                    onClearFeedback = onClearAdhanFeedback,
-                    onScheduleTestAdhan = onScheduleTestAdhan,
-                    showReadinessSection = false,
-                    nextPrayerNotificationEnabled = preferences.nextPrayerNotificationEnabled,
-                    onToggleNextPrayerNotification = onToggleNextPrayerNotification,
-                    onNotificationPermissionGranted = onNotificationPermissionGranted,
-                )
-            }
-
-            // 3. الإشعارات
+            // 2. الإشعارات
             item {
                 SettingsSectionHeader(
                     title = stringResource(R.string.settings_section_notifications),
@@ -345,7 +312,14 @@ fun SettingsScreen(
                 )
             }
 
-            // 5. عن التطبيق
+            item {
+                CalculationDetailsCard(
+                    preferences = preferences,
+                    todayPrayerTime = todayPrayerTime,
+                )
+            }
+
+            // 4. عن التطبيق
             item {
                 SettingsSectionHeader(
                     title = stringResource(R.string.settings_section_about),

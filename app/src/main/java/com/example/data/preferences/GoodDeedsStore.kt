@@ -84,13 +84,18 @@ class GoodDeedsStore(
             prefs[Keys.COMPLETED_HISTORY_JSON]?.let(::decodeHistoryCounts).orEmpty()
         }
 
+    private val catalogMutex = Mutex()
+
     suspend fun loadCatalog(): GoodDeedsCatalog {
         cachedCatalog?.let { return it }
-        return withContext(Dispatchers.IO) {
-            val raw = context.assets.open(ASSET_FILE)
-                .bufferedReader(Charsets.UTF_8)
-                .use { it.readText() }
-            parseCatalogJson(raw).also { cachedCatalog = it }
+        return catalogMutex.withLock {
+            cachedCatalog?.let { return@withLock it }
+            withContext(Dispatchers.IO) {
+                val raw = context.assets.open(ASSET_FILE)
+                    .bufferedReader(Charsets.UTF_8)
+                    .use { it.readText() }
+                parseCatalogJson(raw).also { cachedCatalog = it }
+            }
         }
     }
 

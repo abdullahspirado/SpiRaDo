@@ -160,7 +160,7 @@ class RuqyahFloatingAndCallsTest {
                         RuqyahAudioTrack(
                             id = "afasy_full",
                             titleAr = "الرقية الكاملة",
-                            fileName = "ruqyah_afasy.mp3",
+                            fileName = "ruqyah_afasy.m4a",
                             reciterId = "afasy",
                             reciterNameAr = "مشاري العفاسي",
                         ),
@@ -173,7 +173,7 @@ class RuqyahFloatingAndCallsTest {
                         RuqyahAudioTrack(
                             id = "ghamdi_full",
                             titleAr = "الرقية الكاملة",
-                            fileName = "ruqyah_ghamdi.mp3",
+                            fileName = "ruqyah_ghamdi.m4a",
                             reciterId = "ghamdi",
                             reciterNameAr = "سعد الغامدي",
                         ),
@@ -186,7 +186,7 @@ class RuqyahFloatingAndCallsTest {
                         RuqyahAudioTrack(
                             id = "qatami_full",
                             titleAr = "الرقية الكاملة",
-                            fileName = "ruqyah_qatami.mp3",
+                            fileName = "ruqyah_qatami.m4a",
                             reciterId = "qatami",
                             reciterNameAr = "ناصر القطامي",
                         ),
@@ -365,14 +365,18 @@ class RuqyahFloatingAndCallsTest {
 
         listOf(
             "settings_section_appearance",
-            "settings_section_adhan_audio",
             "settings_section_notifications",
             "settings_section_location",
+            "prayer_calc_details_card",
             "settings_section_about",
         ).forEach { tag ->
             composeTestRule.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag(tag))
             composeTestRule.onNodeWithTag(tag).assertIsDisplayed()
         }
+
+        // Adhan audio settings moved to PrayerTimesScreen
+        assertEquals(0, composeTestRule.onAllNodesWithTag("settings_section_adhan_audio").fetchSemanticsNodes().size)
+        assertEquals(0, composeTestRule.onAllNodesWithTag("adhan_sound_section_card").fetchSemanticsNodes().size)
 
         // Scroll back to notifications and assert next_prayer_notif_switch exists exactly ONCE
         composeTestRule.onNodeWithTag("settings_screen")

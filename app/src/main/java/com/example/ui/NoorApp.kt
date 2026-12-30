@@ -302,6 +302,16 @@ private fun NoorMainShell(
         }
     }
 
+    LaunchedEffect(currentRoute, activeTab, isImsakiyahOpen, isAdhkarReaderOpen) {
+        val screenLabel = when {
+            currentRoute != NoorRoutes.HOME -> currentRoute
+            activeTab == NoorTab.PRAYER && isImsakiyahOpen -> "imsakiyah"
+            activeTab == NoorTab.ADHKAR && isAdhkarReaderOpen -> "adhkar_reader"
+            else -> activeTab.route
+        }
+        AppCrashLogger.setLastScreen(screenLabel)
+    }
+
     LaunchedEffect(Unit) {
         if (runCatching { AppCrashLogger.consumeRecoveryNoticePending(shellContext) }.getOrDefault(false)) {
             showCrashRecoveryDialog = true
@@ -310,22 +320,6 @@ private fun NoorMainShell(
             PrayerAlertScheduler(shellContext).ensureNotificationChannels()
         }.onFailure { err ->
             Log.w("NoorApp", "ensureNotificationChannels failed safely", err)
-        }
-        runCatching {
-            if (!AdhanSystemStatusHelper.hasNotificationPermission(shellContext)) {
-                val activity = shellContext.findComponentActivity()
-                if (AdhanSystemStatusHelper.isNotificationPermissionPermanentlyDenied(shellContext, activity)) {
-                    showPermanentlyDeniedDialog = true
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                    !hasRequestedNotificationPermission
-                ) {
-                    hasRequestedNotificationPermission = true
-                    AdhanSystemStatusHelper.markNotificationPermissionRequested(shellContext)
-                    startupNotificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
-            }
-        }.onFailure { err ->
-            Log.w("NoorApp", "Startup notification permission check failed safely", err)
         }
     }
 
@@ -720,6 +714,11 @@ private fun NoorNavHost(
                                     launchSingleTop = true
                                 }
                             },
+                            onNavigateToSalawat = {
+                                navController.navigate(NoorRoutes.SALAWAT_SETTINGS) {
+                                    launchSingleTop = true
+                                }
+                            },
                         )
                     }
                     NoorTab.PRAYER -> {
@@ -741,6 +740,32 @@ private fun NoorNavHost(
                                 onOpenImsakiyah = { onImsakiyahOpenChanged(true) },
                                 openQiblaTrigger = openQiblaTrigger,
                                 onConsumeOpenQiblaTrigger = onConsumeOpenQibla,
+                                prayerAlertConfigs = state.prayerAlertConfigs,
+                                onTogglePrayerAlert = viewModel::setPrayerAlertEnabled,
+                                adhanPreviewState = state.adhanPreviewState,
+                                adhanRecordingState = state.adhanRecordingState,
+                                adhanFeedback = state.adhanFeedback,
+                                onSetGlobalAdhanSound = viewModel::setGlobalAdhanSound,
+                                onSetPrayerAdhanSound = viewModel::setPrayerAdhanSound,
+                                onToggleAdhanPreview = viewModel::toggleAdhanPreview,
+                                onStopAdhanPreview = viewModel::stopAdhanPreview,
+                                onStartAdhanVoiceRecording = viewModel::startAdhanVoiceRecording,
+                                onStopAdhanVoiceRecording = viewModel::stopAdhanVoiceRecording,
+                                onDiscardAdhanVoiceRecording = viewModel::discardAdhanVoiceRecording,
+                                onToggleDraftAdhanPreview = viewModel::toggleDraftRecordingPreview,
+                                onSaveRecordedAdhan = viewModel::saveRecordedAdhan,
+                                onImportCustomAdhanFile = viewModel::importCustomAdhanFile,
+                                onDeleteCustomAdhanRecording = viewModel::deleteCustomAdhanRecording,
+                                onReportAdhanMessage = viewModel::reportAdhanMessage,
+                                onClearAdhanFeedback = viewModel::clearAdhanFeedback,
+                                onScheduleTestAdhan = viewModel::scheduleTestAdhanInOneMinute,
+                                onToggleNextPrayerNotification = viewModel::setNextPrayerNotificationEnabled,
+                                onNotificationPermissionGranted = viewModel::onNotificationPermissionGranted,
+                                onOpenSettings = {
+                                    navController.navigate(NoorRoutes.SETTINGS) {
+                                        launchSingleTop = true
+                                    }
+                                },
                             )
                         }
                     }
@@ -944,6 +969,7 @@ private fun NoorNavHost(
                     }
                 },
                 onToggleGoodDeedsReminder = viewModel::setGoodDeedsReminderEnabled,
+                todayPrayerTime = state.todayPrayerTime,
             )
         }
         composable(NoorRoutes.SELF_REFLECTION) {

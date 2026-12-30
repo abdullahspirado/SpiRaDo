@@ -86,7 +86,9 @@
     <string name="tasbeeh_today_total_label">تسبيحات اليوم</string>
     <string name="tasbeeh_all_time_label">الإجمالي الكلي</string>
     <string name="tasbeeh_tap_hint">اضغط للتسبيح</string>
-    <string name="tasbeeh_target_reached">أتممت الهدف — تقبل الله!</string>
+    <string name="tasbeeh_target_reached">تم — تقبل الله!</string>
+    <string name="tasbeeh_prev_button">السابق</string>
+    <string name="tasbeeh_next_button">التالي</string>
     <string name="tasbeeh_reset_button">تصفير العداد</string>
     <string name="tasbeeh_reset_dialog_title">تصفير عداد الدورة؟</string>
     <string name="tasbeeh_reset_dialog_body">سيتم إعادة عداد هذه الدورة إلى الصفر مع الاحتفاظ بالإجمالي وسجل اليوم.</string>
@@ -578,4 +580,20 @@
     <string name="imsakiyah_ramadan_legend">أيام شهر رمضان المبارك</string>
     <string name="imsakiyah_today_legend">اليوم</string>
     <string name="imsakiyah_imsak_note">الإمساك قبل الفجر بـ 10 دقائق</string>
+
+    <!-- Prayer calc link & Adhan toggles card -->
+    <string name="prayer_calc_method_row">طريقة الحساب: %1$s</string>
+    <string name="prayer_adhan_toggles_title">تشغيل الأذان لكل صلاة</string>
+
+    <!-- Home Salawat Card -->
+    <string name="home_salawat_title">الصلاة على النبي</string>
+    <string name="home_salawat_status_on">شغّال — يعمل في الأوقات المحددة</string>
+    <string name="home_salawat_status_off">مقفول — اضغط للتفعيل والضبط</string>
+
+    <!-- Crash Report Sharing -->
+    <string name="more_send_crash_report_title">إرسال تقرير مشكلة</string>
+    <string name="more_send_crash_report_subtitle">مشاركة سجل الأعطال والمعلومات الفنية عبر واتساب أو أي تطبيق آخر</string>
+    <string name="crash_report_share_chooser_title">إرسال تقرير مشكلة — هدى</string>
+    <string name="crash_report_share_subject">تقرير مشكلة — تطبيق هدى</string>
+    <string name="crash_report_share_error">تعذر تجهيز ملف التقرير للمشاركة حاليًا.</string>
 </resources>

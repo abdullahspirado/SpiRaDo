@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -35,6 +36,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -313,11 +315,13 @@ class AppHealthAndKeepAliveTest {
 
     @Test
     fun moreScreen_displaysSettingsEntryAndCleanToolsWithoutDuplicationOrHudaSteps() {
+        var reportClicked = false
         composeTestRule.setContent {
             NoorTheme {
                 MoreShellScreen(
                     wirdCount = 3,
                     adhkarCount = 15,
+                    onSendCrashReport = { reportClicked = true },
                 )
             }
         }
@@ -327,6 +331,12 @@ class AppHealthAndKeepAliveTest {
         composeTestRule.onNodeWithTag("more_shell_screen")
             .performScrollToNode(hasTestTag("more_open_zakat_button"))
         composeTestRule.onNodeWithTag("more_open_zakat_button").assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("more_shell_screen")
+            .performScrollToNode(hasTestTag("more_send_crash_report_button"))
+        composeTestRule.onNodeWithTag("more_send_crash_report_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("more_send_crash_report_button").performClick()
+        assertTrue(reportClicked)
 
         composeTestRule.onNodeWithTag("more_shell_screen")
             .performScrollToNode(hasTestTag("more_wird_preview_card"))
@@ -344,5 +354,63 @@ class AppHealthAndKeepAliveTest {
         assertEquals(0, composeTestRule.onAllNodesWithTag("more_open_huda_steps_button").fetchSemanticsNodes().size)
         assertEquals(0, composeTestRule.onAllNodesWithTag("more_location_zakat_section").fetchSemanticsNodes().size)
         assertEquals(0, composeTestRule.onAllNodesWithTag("more_open_app_health_button").fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun appCrashLogger_writesHodaCrashTxtWithDeviceAppScreenAndFullStackAndBuildsShareIntent() {
+        AppCrashLogger.setLastScreen("prayer_times")
+        val boom = IllegalStateException("Simulated crash for report verification")
+        AppCrashLogger.recordException(
+            context = context,
+            threadName = "main",
+            throwable = boom,
+        )
+
+        val reportFile = AppCrashLogger.getCrashReportFile(context)
+        assertTrue(reportFile.exists())
+        assertEquals("hoda_crash.txt", reportFile.name)
+
+        val text = AppCrashLogger.readCrashReportText(context)
+        assertTrue(text.contains("Device Model:"))
+        assertTrue(text.contains("Android Version:"))
+        assertTrue(text.contains("App Version: ${BuildConfig.VERSION_NAME}"))
+        assertTrue(text.contains("Last Screen: prayer_times"))
+        assertTrue(text.contains("IllegalStateException: Simulated crash for report verification"))
+        assertTrue(text.contains("--- Stack Trace ---"))
+
+        val chooser = AppCrashLogger.buildShareCrashReportIntent(context)
+        assertEquals(android.content.Intent.ACTION_CHOOSER, chooser.action)
+        val inner = chooser.getParcelableExtra<android.content.Intent>(android.content.Intent.EXTRA_INTENT)
+        assertNotNull(inner)
+        assertEquals(android.content.Intent.ACTION_SEND, inner!!.action)
+        assertEquals("text/plain", inner.type)
+        assertTrue((inner.flags and android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0)
+        val streamUri = inner.getParcelableExtra<android.net.Uri>(android.content.Intent.EXTRA_STREAM)
+        assertNotNull(streamUri)
+        assertTrue(streamUri.toString().contains("hoda_crash.txt"))
+    }
+
+    @Test
+    fun ruqyahRepository_loadsAndCachesCompressedM4aAudioTracks() = kotlinx.coroutines.runBlocking {
+        val quranRepo = com.example.data.repository.QuranRepository(
+            context = context,
+            bookmarkDao = database.quranBookmarkDao(),
+            dailyWirdDao = database.dailyWirdDao(),
+        )
+        val ruqyahRepo = com.example.data.repository.RuqyahRepository(
+            context = context,
+            quranRepository = quranRepo,
+        )
+        val catalog1 = ruqyahRepo.loadAudioCatalog()
+        val catalog2 = ruqyahRepo.loadAudioCatalog()
+        assertEquals(3, catalog1.reciters.size)
+        assertTrue(catalog1 === catalog2)
+        val fileNames = catalog1.reciters.flatMap { it.tracks }.map { it.fileName }
+        assertEquals(listOf("ruqyah_afasy.m4a", "ruqyah_ghamdi.m4a", "ruqyah_qatami.m4a"), fileNames)
+        fileNames.forEach { fileName ->
+            context.assets.open("ruqyah/$fileName").use { stream ->
+                assertTrue("Asset $fileName should be readable", stream.read() >= 0)
+            }
+        }
     }
 }

@@ -184,20 +184,27 @@ class NextPrayerForegroundService : Service() {
         } else {
             0
         }
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, type)
+        runCatching {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, type)
+        }.onFailure {
+            isRunning.set(false)
+            runCatching { stopSelf() }
+        }
     }
 
     private fun stopSelfAndClearNotification() {
         isRunning.set(false)
         tickerJob?.cancel()
         tickerJob = null
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-        } else {
-            @Suppress("DEPRECATION")
-            stopForeground(true)
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            } else {
+                @Suppress("DEPRECATION")
+                stopForeground(true)
+            }
         }
-        NotificationManagerCompat.from(applicationContext).cancel(NOTIFICATION_ID)
+        runCatching { NotificationManagerCompat.from(applicationContext).cancel(NOTIFICATION_ID) }
         stopSelf()
     }
 

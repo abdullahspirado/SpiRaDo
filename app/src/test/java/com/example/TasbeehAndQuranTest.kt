@@ -214,6 +214,113 @@ class TasbeehAndQuranTest {
     }
 
     @Test
+    fun tasbeehRepository_capsAtTargetWithoutExtraIncrementsOrLogs() = runBlocking {
+        val dateIso = "2026-12-29"
+        val item = database.tasbeehDao().observeTasbeehItems().first().first()
+        localRepository.updateTasbeehTarget(item, 3)
+        val targetItem = database.tasbeehDao().getTasbeehItemById(item.id)!!
+
+        assertFalse(localRepository.incrementTasbeeh(targetItem, dateIso))
+        assertFalse(localRepository.incrementTasbeeh(targetItem, dateIso))
+        assertTrue(localRepository.incrementTasbeeh(targetItem, dateIso))
+        // Extra taps after reaching target MUST be ignored
+        assertFalse(localRepository.incrementTasbeeh(targetItem, dateIso))
+        assertFalse(localRepository.incrementTasbeeh(targetItem, dateIso))
+
+        val finalItem = database.tasbeehDao().getTasbeehItemById(item.id)!!
+        val todayTotal = database.tasbeehDao().observeTodayTotalCount(dateIso).first()
+        assertEquals(3, finalItem.currentCount)
+        assertEquals(3L, finalItem.totalAllTime)
+        assertEquals(3, todayTotal)
+    }
+
+    @Test
+    fun tasbeehScreen_showsDoneAutoAdvancesToNextAtZeroAndSupportsPrevNext() {
+        val dateIso = "2026-12-29"
+        val itemsInitial = runBlocking {
+            val all = database.tasbeehDao().observeTasbeehItems().first()
+            localRepository.updateTasbeehTarget(all[0], 2)
+            localRepository.updateTasbeehTarget(all[1], 3)
+            database.tasbeehDao().observeTasbeehItems().first()
+        }
+        val firstPhrase = itemsInitial[0].phraseAr
+        val secondPhrase = itemsInitial[1].phraseAr
+
+        composeTestRule.setContent {
+            val scope = rememberCoroutineScope()
+            val items by localRepository.tasbeehItems.collectAsState(initial = emptyList())
+            val todayTotal by localRepository.observeTodayTasbeehTotal(dateIso).collectAsState(initial = 0)
+            val recentLogs by localRepository.tasbeehRecentLogs.collectAsState(initial = emptyList())
+
+            NoorTheme(themeMode = AppThemeMode.LIGHT) {
+                TasbeehScreen(
+                    items = items,
+                    todayTotalCount = todayTotal,
+                    recentLogs = recentLogs,
+                    hapticEnabled = false,
+                    onToggleHaptic = {},
+                    onIncrement = { item ->
+                        scope.launch { localRepository.incrementTasbeeh(item, dateIso) }
+                    },
+                    onIncrementWithResult = { item, cb ->
+                        scope.launch {
+                            val hit = localRepository.incrementTasbeeh(item, dateIso)
+                            cb(hit)
+                        }
+                    },
+                    onReset = { item ->
+                        scope.launch { localRepository.resetTasbeehCurrentCount(item) }
+                    },
+                    onUpdateTarget = { item, target ->
+                        scope.launch { localRepository.updateTasbeehTarget(item, target) }
+                    },
+                    onAddCustomPhrase = { phrase, target ->
+                        scope.launch { localRepository.addCustomTasbeeh(phrase, target) }
+                    },
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("tasbeeh_screen")
+            .performScrollToNode(hasTestTag("tasbeeh_tap_button"))
+
+        // Tap 1 and 2 on item 0 (target = 2) -> shows "تم", then auto-advances to item 1 starting at 0
+        composeTestRule.onNodeWithTag("tasbeeh_tap_button").performClick()
+        composeTestRule.waitUntil(timeoutMillis = 3_000L) {
+            runBlocking { database.tasbeehDao().getTasbeehItemById(itemsInitial[0].id)!!.currentCount == 1 }
+        }
+        composeTestRule.onNodeWithTag("tasbeeh_tap_button").performClick()
+        composeTestRule.waitUntil(timeoutMillis = 3_000L) {
+            runBlocking { database.tasbeehDao().getTasbeehItemById(itemsInitial[0].id)!!.currentCount == 2 }
+        }
+        composeTestRule.onNodeWithTag("tasbeeh_goal_reached_badge").assertIsDisplayed()
+        composeTestRule.onNodeWithText("تم", substring = true, useUnmergedTree = true).assertIsDisplayed()
+
+        // Extra tap while waiting must NOT push count to 3
+        composeTestRule.onNodeWithTag("tasbeeh_tap_button").performClick()
+
+        // Wait for auto-advance (~900ms) -> resets item 0 to 0, selects item 1 at 0, keeps totalAllTime & today total
+        composeTestRule.waitUntil(timeoutMillis = 4_000L) {
+            runBlocking { database.tasbeehDao().getTasbeehItemById(itemsInitial[0].id)!!.currentCount == 0 }
+        }
+        composeTestRule.waitForIdle()
+        val afterAdvanceFirst = runBlocking { database.tasbeehDao().getTasbeehItemById(itemsInitial[0].id)!! }
+        val todayTotalAfter = runBlocking { database.tasbeehDao().observeTodayTotalCount(dateIso).first() }
+        assertEquals(0, afterAdvanceFirst.currentCount)
+        assertEquals(2L, afterAdvanceFirst.totalAllTime)
+        assertEquals(2, todayTotalAfter)
+        composeTestRule.onNodeWithTag("tasbeeh_count_text", useUnmergedTree = true).assertTextContains("0")
+        composeTestRule.onNodeWithTag("tasbeeh_screen")
+            .performScrollToNode(hasTestTag("tasbeeh_prev_button"))
+        composeTestRule.onNodeWithTag("tasbeeh_prev_button").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText(firstPhrase, useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("tasbeeh_next_button").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText(secondPhrase, useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
     fun quranMushafScreen_navigatesPagesAppliesBasmalahRulesAndBookmarksOnLongPress() {
         val mushaf = runBlocking { quranRepository.loadMushaf() }
         val initialWirdCount = runBlocking { database.dailyWirdDao().getWirdItemCount() }

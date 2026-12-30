@@ -8,6 +8,8 @@ import com.example.domain.ruqyah.RuqyahReadItem
 import com.example.domain.ruqyah.RuqyahReadSpec
 import com.example.domain.ruqyah.RuqyahReciter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
@@ -23,32 +25,46 @@ class RuqyahRepository(
     private val quranRepository: QuranRepository,
 ) {
     private val appContext = context.applicationContext
+    private val catalogMutex = Mutex()
+    private val readMutex = Mutex()
 
-    suspend fun loadAudioCatalog(): RuqyahCatalogState = withContext(Dispatchers.IO) {
-        val rawJson = runCatching {
-            appContext.assets.open(RUQYAH_CATALOG_PATH).bufferedReader(Charsets.UTF_8).use {
-                it.readText()
+    @Volatile
+    private var cachedAudioCatalog: RuqyahCatalogState? = null
+
+    @Volatile
+    private var cachedReadItems: List<RuqyahReadItem>? = null
+
+    suspend fun loadAudioCatalog(): RuqyahCatalogState {
+        cachedAudioCatalog?.let { return it }
+        return catalogMutex.withLock {
+            cachedAudioCatalog?.let { return@withLock it }
+            withContext(Dispatchers.IO) {
+                val rawJson = runCatching {
+                    appContext.assets.open(RUQYAH_CATALOG_PATH).bufferedReader(Charsets.UTF_8).use {
+                        it.readText()
+                    }
+                }.getOrNull()
+
+                val resolved = if (rawJson.isNullOrBlank()) {
+                    RuqyahCatalogState(
+                        isLoading = false,
+                        reciters = emptyList(),
+                        missingFilesMessageAr = MISSING_FILES_MESSAGE_AR,
+                    )
+                } else {
+                    val parsedReciters = runCatching {
+                        parseCatalogJson(rawJson)
+                    }.getOrDefault(emptyList())
+                    val hasAnyFile = parsedReciters.any { it.tracks.isNotEmpty() }
+                    RuqyahCatalogState(
+                        isLoading = false,
+                        reciters = parsedReciters,
+                        missingFilesMessageAr = if (hasAnyFile) null else MISSING_FILES_MESSAGE_AR,
+                    )
+                }
+                resolved.also { cachedAudioCatalog = it }
             }
-        }.getOrNull()
-
-        if (rawJson.isNullOrBlank()) {
-            return@withContext RuqyahCatalogState(
-                isLoading = false,
-                reciters = emptyList(),
-                missingFilesMessageAr = MISSING_FILES_MESSAGE_AR,
-            )
         }
-
-        val parsedReciters = runCatching {
-            parseCatalogJson(rawJson)
-        }.getOrDefault(emptyList())
-
-        val hasAnyFile = parsedReciters.any { it.tracks.isNotEmpty() }
-        RuqyahCatalogState(
-            isLoading = false,
-            reciters = parsedReciters,
-            missingFilesMessageAr = if (hasAnyFile) null else MISSING_FILES_MESSAGE_AR,
-        )
     }
 
     private fun parseCatalogJson(rawJson: String): List<RuqyahReciter> {
@@ -103,39 +119,45 @@ class RuqyahRepository(
         }
     }
 
-    suspend fun loadReadRuqyahItems(): List<RuqyahReadItem> = withContext(Dispatchers.IO) {
-        val mushaf = runCatching { quranRepository.loadMushaf() }.getOrNull()
-        val ayahsBySurah = mushaf?.pages
-            ?.asSequence()
-            ?.flatMap { it.ayahs.asSequence() }
-            ?.groupBy { it.surah }
-            .orEmpty()
-
-        READ_SPECS.map { spec ->
-            val resolvedText = if (spec.surahNumber != null && spec.ayahStart != null && spec.ayahEnd != null) {
-                val matching = ayahsBySurah[spec.surahNumber]
-                    ?.filter { it.ayah in spec.ayahStart..spec.ayahEnd }
-                    ?.sortedBy { it.ayah }
+    suspend fun loadReadRuqyahItems(): List<RuqyahReadItem> {
+        cachedReadItems?.let { return it }
+        return readMutex.withLock {
+            cachedReadItems?.let { return@withLock it }
+            withContext(Dispatchers.IO) {
+                val mushaf = runCatching { quranRepository.loadMushaf() }.getOrNull()
+                val ayahsBySurah = mushaf?.pages
+                    ?.asSequence()
+                    ?.flatMap { it.ayahs.asSequence() }
+                    ?.groupBy { it.surah }
                     .orEmpty()
-                if (matching.isNotEmpty()) {
-                    matching.joinToString(separator = " ") { ayah ->
-                        "${ayah.text} ﴿${MushafFormatting.toArabicIndicDigits(ayah.ayah)}﴾"
+
+                READ_SPECS.map { spec ->
+                    val resolvedText = if (spec.surahNumber != null && spec.ayahStart != null && spec.ayahEnd != null) {
+                        val matching = ayahsBySurah[spec.surahNumber]
+                            ?.filter { it.ayah in spec.ayahStart..spec.ayahEnd }
+                            ?.sortedBy { it.ayah }
+                            .orEmpty()
+                        if (matching.isNotEmpty()) {
+                            matching.joinToString(separator = " ") { ayah ->
+                                "${ayah.text} ﴿${MushafFormatting.toArabicIndicDigits(ayah.ayah)}﴾"
+                            }
+                        } else {
+                            spec.fallbackTextAr
+                        }
+                    } else {
+                        spec.fallbackTextAr
                     }
-                } else {
-                    spec.fallbackTextAr
-                }
-            } else {
-                spec.fallbackTextAr
+                    RuqyahReadItem(
+                        id = spec.id,
+                        titleAr = spec.titleAr,
+                        categoryAr = spec.categoryAr,
+                        textAr = resolvedText,
+                        defaultRepeats = spec.defaultRepeats.takeIf { it > 0 } ?: 1,
+                        sourceAr = spec.sourceAr,
+                        repeatStages = spec.repeatStages,
+                    )
+                }.also { cachedReadItems = it }
             }
-            RuqyahReadItem(
-                id = spec.id,
-                titleAr = spec.titleAr,
-                categoryAr = spec.categoryAr,
-                textAr = resolvedText,
-                defaultRepeats = spec.defaultRepeats.takeIf { it > 0 } ?: 1,
-                sourceAr = spec.sourceAr,
-                repeatStages = spec.repeatStages,
-            )
         }
     }
 

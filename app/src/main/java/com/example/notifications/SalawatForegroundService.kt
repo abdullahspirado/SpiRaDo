@@ -205,7 +205,9 @@ class SalawatForegroundService : Service() {
                         bodyAr = body,
                         includeStopAction = true,
                     )
-                    getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification)
+                    runCatching {
+                        getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification)
+                    }
                 }
 
                 if (!AdhanPlaybackTracker.isAdhanActive()) {
@@ -223,7 +225,11 @@ class SalawatForegroundService : Service() {
         } else {
             0
         }
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, type)
+        runCatching {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, type)
+        }.onFailure {
+            stopAndCleanUp()
+        }
     }
 
     private fun stopAndCleanUp() {
@@ -234,11 +240,13 @@ class SalawatForegroundService : Service() {
         singlePlayJob = null
         audioPlayerOrNull()?.stopReminderPlayback()
         releaseWakeLock()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-        } else {
-            @Suppress("DEPRECATION")
-            stopForeground(true)
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            } else {
+                @Suppress("DEPRECATION")
+                stopForeground(true)
+            }
         }
         stopSelf()
     }
