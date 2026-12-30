@@ -32,6 +32,7 @@ import com.example.domain.prayer.PrayerTimeCalculator
 import com.example.notifications.FastingReminderScheduler
 import com.example.notifications.GoodDeedsReminderScheduler
 import com.example.notifications.PrayerAlertScheduler
+import com.example.notifications.IqamahAlertScheduler
 import com.example.notifications.SalawatReminderScheduler
 import com.example.notifications.SunriseReminderScheduler
 import com.example.smarttasbeeh.SmartTasbeehController
@@ -72,6 +73,7 @@ interface AppContainer {
     val salawatAudioPlayer: SalawatAudioPlayer
     val salawatReminderScheduler: SalawatReminderScheduler
     val sunriseReminderScheduler: SunriseReminderScheduler
+    val iqamahAlertScheduler: IqamahAlertScheduler
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -233,6 +235,10 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val sunriseReminderScheduler: SunriseReminderScheduler by lazy {
         SunriseReminderScheduler(appContext)
+    }
+
+    override val iqamahAlertScheduler: IqamahAlertScheduler by lazy {
+        IqamahAlertScheduler(appContext)
     }
 }
 

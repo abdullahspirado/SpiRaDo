@@ -149,6 +149,7 @@ class NoorViewModel(
     private val nextPrayerSyncHandler: ((Boolean, UserPreferences, PrayerTime?, PrayerTime?) -> Unit)? = null,
     private val goodDeedsReminderScheduler: com.example.notifications.GoodDeedsReminderScheduler? = null,
     private val sunriseReminderScheduler: com.example.notifications.SunriseReminderScheduler? = null,
+    private val iqamahAlertScheduler: com.example.notifications.IqamahAlertScheduler? = null,
 ) : ViewModel() {
 
     private val _dateRefreshTick = MutableStateFlow(0L)
@@ -421,6 +422,37 @@ class NoorViewModel(
                         )
                     }.onFailure { err ->
                         Log.w("NoorViewModel", "sunriseReminderScheduler sync failed safely", err)
+                    }
+                }
+            }
+        }
+
+        // Automatically sync the Iqamah countdown-end alert
+        if (iqamahAlertScheduler != null) {
+            viewModelScope.launch {
+                combine(
+                    preferencesRepository.preferencesFlow.distinctUntilChangedBy { prefs ->
+                        listOf(
+                            prefs.iqamahDurations,
+                            prefs.timeZoneId,
+                            prefs.cityId,
+                            prefs.calculationMethod,
+                            prefs.asrMadhab,
+                            prefs.adjustments,
+                        )
+                    },
+                    activeTodayTomorrowFlow,
+                ) { prefs, (today, tomorrow) ->
+                    Triple(prefs, today, tomorrow)
+                }.collectLatest { (prefs, today, tomorrow) ->
+                    runCatching {
+                        iqamahAlertScheduler.syncSchedule(
+                            preferences = prefs,
+                            todayPrayerTime = today,
+                            tomorrowPrayerTime = tomorrow,
+                        )
+                    }.onFailure { err ->
+                        Log.w("NoorViewModel", "iqamahAlertScheduler sync failed safely", err)
                     }
                 }
             }
@@ -1460,6 +1492,12 @@ class NoorViewModel(
         }
     }
 
+    fun setIqamahMinutesForPrayer(prayerType: PrayerType, minutes: Int) {
+        viewModelScope.launch {
+            preferencesRepository.setIqamahMinutesForPrayer(prayerType, minutes)
+        }
+    }
+
     private fun millisUntilNextMidnight(timeZoneId: String): Long {
         val tz = CalendarDate.resolveSafeTimeZone(timeZoneId)
         val now = Calendar.getInstance(tz)
@@ -1559,6 +1597,7 @@ class NoorViewModel(
             nextPrayerSyncHandler: ((Boolean, UserPreferences, PrayerTime?, PrayerTime?) -> Unit)? = null,
             goodDeedsReminderScheduler: com.example.notifications.GoodDeedsReminderScheduler? = null,
             sunriseReminderScheduler: com.example.notifications.SunriseReminderScheduler? = null,
+            iqamahAlertScheduler: com.example.notifications.IqamahAlertScheduler? = null,
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -1579,6 +1618,7 @@ class NoorViewModel(
                     nextPrayerSyncHandler = nextPrayerSyncHandler,
                     goodDeedsReminderScheduler = goodDeedsReminderScheduler,
                     sunriseReminderScheduler = sunriseReminderScheduler,
+                    iqamahAlertScheduler = iqamahAlertScheduler,
                 ) as T
             }
         }

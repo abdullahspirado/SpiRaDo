@@ -123,7 +123,12 @@ class NextPrayerForegroundService : Service() {
                                 }
                             }
 
-                            delay(NextPrayerNotificationFormatter.millisUntilNextMinuteTick(System.currentTimeMillis()))
+                            val nextDelayMs = if (content?.isIqamahActive == true) {
+                                1_000L
+                            } else {
+                                NextPrayerNotificationFormatter.millisUntilNextMinuteTick(System.currentTimeMillis())
+                            }
+                            delay(nextDelayMs)
                         }
                     }
                 }

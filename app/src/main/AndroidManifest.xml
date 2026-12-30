@@ -67,6 +67,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".notifications.IqamahAlertReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".notifications.PrayerBootReceiver"
             android:exported="true">
             <intent-filter>

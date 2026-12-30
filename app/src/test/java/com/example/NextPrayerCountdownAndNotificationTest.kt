@@ -340,12 +340,13 @@ class NextPrayerCountdownAndNotificationTest {
         val today = calculator.calculateForPreferences(CalendarDate(2026, 12, 3), prefs)
         val tomorrow = calculator.calculateForPreferences(CalendarDate(2026, 12, 4), prefs)
 
-        val afterFajrBeforeSunrise = today.fajrEpochMs + 10 * 60_000L
+        val afterFajrIqamahBeforeSunrise = today.fajrEpochMs + 25 * 60_000L
+        assertTrue(afterFajrIqamahBeforeSunrise < today.sunriseEpochMs)
         val sunriseContent = NextPrayerNotificationFormatter.formatContentForSchedule(
             today = today,
             tomorrow = tomorrow,
             preferences = prefs,
-            nowEpochMs = afterFajrBeforeSunrise,
+            nowEpochMs = afterFajrIqamahBeforeSunrise,
         )
         assertNotNull(sunriseContent)
         assertEquals("متبقي على الشروق", sunriseContent!!.titleAr)
@@ -401,6 +402,92 @@ class NextPrayerCountdownAndNotificationTest {
             "Sunrise alert must not repeat on the same date",
             null,
             shadowNotif.getNotification(com.example.notifications.SunriseReminderScheduler.NOTIFICATION_ID),
+        )
+    }
+
+    @Test
+    fun iqamahCountdownShowsInOngoingNotificationWithDefaultDurationsAndPersistsEdits() = runBlocking {
+        val repo = app.appContainer.preferencesRepository
+        val initial = repo.preferencesFlow.first().iqamahDurations
+        assertEquals(20, initial.fajrMinutes)
+        assertEquals(15, initial.dhuhrMinutes)
+        assertEquals(15, initial.asrMinutes)
+        assertEquals(10, initial.maghribMinutes)
+        assertEquals(15, initial.ishaMinutes)
+
+        val prefs = UserPreferences()
+        val today = calculator.calculateForPreferences(CalendarDate(2026, 12, 3), prefs)
+        val tomorrow = calculator.calculateForPreferences(CalendarDate(2026, 12, 4), prefs)
+
+        // 28 seconds after Dhuhr enters => 14:32 remaining -> "الإقامة بعد ١٤:٣٢"
+        val duringDhuhrIqamah = today.dhuhrEpochMs + 28_000L
+        val iqamahContent = NextPrayerNotificationFormatter.formatContentForSchedule(
+            today = today,
+            tomorrow = tomorrow,
+            preferences = prefs,
+            nowEpochMs = duringDhuhrIqamah,
+        )
+        assertNotNull(iqamahContent)
+        assertTrue(iqamahContent!!.isIqamahActive)
+        assertEquals("الإقامة", iqamahContent.titleAr)
+        assertEquals("الإقامة بعد ١٤:٣٢", iqamahContent.bodyAr)
+        assertEquals(PrayerType.DHUHR, iqamahContent.adhanTargetPrayer)
+
+        // After 15 minutes end => reverts to next prayer (Asr)
+        val afterDhuhrIqamah = today.dhuhrEpochMs + 15 * 60_000L + 1_000L
+        val afterContent = NextPrayerNotificationFormatter.formatContentForSchedule(
+            today = today,
+            tomorrow = tomorrow,
+            preferences = prefs,
+            nowEpochMs = afterDhuhrIqamah,
+        )
+        assertNotNull(afterContent)
+        assertFalse(afterContent!!.isIqamahActive)
+        assertEquals("الصلاة القادمة", afterContent.titleAr)
+        assertTrue(afterContent.bodyAr.contains("العصر"))
+
+        // Persist custom Maghrib duration
+        repo.setIqamahMinutesForPrayer(PrayerType.MAGHRIB, 7)
+        assertEquals(7, repo.preferencesFlow.first().iqamahDurations.maghribMinutes)
+        repo.setIqamahMinutesForPrayer(PrayerType.MAGHRIB, 10)
+    }
+
+    @Test
+    fun iqamahAlertFiresOncePerPrayerWithGentleChime() = runBlocking {
+        Shadows.shadowOf(app as Application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        val notifManager = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val shadowNotif = Shadows.shadowOf(notifManager)
+        notifManager.cancelAll()
+
+        val scheduler = com.example.notifications.IqamahAlertScheduler(app)
+        scheduler.ensureNotificationChannel()
+        val channel = notifManager.getNotificationChannel(com.example.notifications.IqamahAlertScheduler.CHANNEL_IQAMAH_ALERT)
+        assertNotNull(channel)
+        assertTrue(
+            "Iqamah channel must use bundled short gentle chime",
+            channel.sound?.toString()?.contains(R.raw.sunrise_chime.toString()) == true,
+        )
+
+        val receiver = com.example.notifications.IqamahAlertReceiver()
+        val intent = Intent(app, com.example.notifications.IqamahAlertReceiver::class.java).apply {
+            action = com.example.notifications.IqamahAlertScheduler.ACTION_IQAMAH_ALERT
+            putExtra(com.example.notifications.IqamahAlertScheduler.EXTRA_PRAYER_KEY, PrayerType.DHUHR.key)
+            putExtra(com.example.notifications.IqamahAlertScheduler.EXTRA_EVENT_KEY, "2026-12-30:DHUHR")
+        }
+        receiver.handleIqamahAlert(app, intent)
+
+        val posted = shadowNotif.getNotification(com.example.notifications.IqamahAlertScheduler.NOTIFICATION_ID)
+        assertNotNull("Expected Iqamah notification", posted)
+        assertEquals("الإقامة", posted!!.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+        assertEquals("قد قامت الصلاة", posted.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
+
+        // Repeat with same event key must NOT repost
+        notifManager.cancelAll()
+        receiver.handleIqamahAlert(app, intent)
+        assertEquals(
+            "Iqamah alert must not repeat for the same prayer event",
+            null,
+            shadowNotif.getNotification(com.example.notifications.IqamahAlertScheduler.NOTIFICATION_ID),
         )
     }
 }

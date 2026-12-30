@@ -3,6 +3,8 @@ package com.example.notifications
 import com.example.data.local.entities.PrayerTime
 import com.example.domain.model.UserPreferences
 import com.example.domain.prayer.CalendarDate
+import com.example.domain.prayer.IqamahCountdownResolver
+import com.example.domain.prayer.IqamahDurations
 import com.example.domain.prayer.NextPrayerInfo
 import com.example.domain.prayer.PrayerTimeCalculator
 import com.example.domain.prayer.PrayerType
@@ -11,11 +13,13 @@ data class NextPrayerNotificationContent(
     val titleAr: String,
     val bodyAr: String,
     val adhanTargetPrayer: PrayerType,
+    val isIqamahActive: Boolean = false,
 )
 
 /**
  * Pure deterministic formatter & timing calculator for the ongoing silent notification body,
- * e.g. `"متبقي على صلاة العصر: ساعة و٢٣ دقيقة"` or `"متبقي على الشروق: ٤٥ دقيقة"` after Fajr.
+ * e.g. `"الإقامة بعد ١٤:٣٢"` right after prayer enters, `"متبقي على الشروق: ٤٥ دقيقة"` after Fajr,
+ * or `"متبقي على صلاة العصر: ساعة و٢٣ دقيقة"`.
  * Uses pure Arabic words and Arabic-Indic digits with zero Latin characters.
  */
 object NextPrayerNotificationFormatter {
@@ -40,6 +44,21 @@ object NextPrayerNotificationFormatter {
             return null
         }
 
+        val iqamahDurations = preferences?.iqamahDurations ?: IqamahDurations()
+        val activeIqamah = IqamahCountdownResolver.resolveActive(
+            today = resolvedToday,
+            durations = iqamahDurations,
+            nowEpochMs = nowEpochMs,
+        )
+        if (activeIqamah != null) {
+            return NextPrayerNotificationContent(
+                titleAr = "الإقامة",
+                bodyAr = IqamahCountdownResolver.formatLabelArabicIndic(activeIqamah.remainingMs),
+                adhanTargetPrayer = activeIqamah.prayerType,
+                isIqamahActive = true,
+            )
+        }
+
         val nextPrayer = PrayerTimeCalculator.resolveNextPrayer(
             today = resolvedToday,
             tomorrow = resolvedTomorrow,
@@ -55,6 +74,7 @@ object NextPrayerNotificationFormatter {
             titleAr = titleAr,
             bodyAr = bodyAr,
             adhanTargetPrayer = adhanTarget,
+            isIqamahActive = false,
         )
     }
 

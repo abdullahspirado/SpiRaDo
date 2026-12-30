@@ -978,6 +978,7 @@ private fun NoorNavHost(
                 },
                 onToggleGoodDeedsReminder = viewModel::setGoodDeedsReminderEnabled,
                 onToggleSunriseAlert = viewModel::setSunriseAlertEnabled,
+                onUpdateIqamahMinutes = viewModel::setIqamahMinutesForPrayer,
                 todayPrayerTime = state.todayPrayerTime,
             )
         }

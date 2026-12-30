@@ -335,6 +335,13 @@
     <string name="prayer_iqamah_button">الإقامة</string>
     <string name="prayer_iqamah_play_cd">تشغيل الإقامة لصلاة %1$s</string>
     <string name="prayer_iqamah_no_audio">صوت الإقامة غير مدمج حاليًا، وسيعمل فور إضافة ملف صوت الإقامة</string>
+    <string name="iqamah_notif_title">الإقامة</string>
+    <string name="iqamah_notif_body">قد قامت الصلاة</string>
+    <string name="settings_iqamah_section_title">مدد الإقامة</string>
+    <string name="settings_iqamah_section_desc">عدّاد تنازلي يبدأ عند دخول وقت الصلاة، وعند انتهائه يصدر تنبيه هادئ</string>
+    <string name="settings_iqamah_minutes_value">%1$s دقيقة</string>
+    <string name="cd_iqamah_decrease">تقليل مدة إقامة %1$s</string>
+    <string name="cd_iqamah_increase">زيادة مدة إقامة %1$s</string>
 
     <!-- Quran Search (البحث في القرآن الكريم) -->
     <string name="quran_search_button">بحث</string>

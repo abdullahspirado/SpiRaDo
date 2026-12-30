@@ -21,6 +21,7 @@ import com.example.domain.model.LocationMode
 import com.example.domain.model.MeetingModeBehavior
 import com.example.domain.model.PrayerMinuteAdjustments
 import com.example.domain.model.UserPreferences
+import com.example.domain.prayer.IqamahDurations
 import com.example.domain.prayer.PrayerType
 import com.example.domain.salawat.SalawatReminderPreferences
 import java.io.IOException
@@ -86,6 +87,12 @@ class UserPreferencesRepository(
         val GOOD_DEEDS_REMINDER_ENABLED = booleanPreferencesKey("good_deeds_reminder_enabled")
         val SUNRISE_ALERT_ENABLED = booleanPreferencesKey("sunrise_alert_enabled")
         val LAST_SUNRISE_ALERT_DATE_ISO = stringPreferencesKey("last_sunrise_alert_date_iso")
+        val IQAMAH_FAJR_MINUTES = intPreferencesKey("iqamah_fajr_minutes")
+        val IQAMAH_DHUHR_MINUTES = intPreferencesKey("iqamah_dhuhr_minutes")
+        val IQAMAH_ASR_MINUTES = intPreferencesKey("iqamah_asr_minutes")
+        val IQAMAH_MAGHRIB_MINUTES = intPreferencesKey("iqamah_maghrib_minutes")
+        val IQAMAH_ISHA_MINUTES = intPreferencesKey("iqamah_isha_minutes")
+        val LAST_IQAMAH_ALERT_KEY = stringPreferencesKey("last_iqamah_alert_key")
     }
 
     val preferencesFlow: Flow<UserPreferences> = dataStore.data
@@ -207,6 +214,18 @@ class UserPreferencesRepository(
                 nextPrayerNotificationEnabled = prefs[Keys.NEXT_PRAYER_NOTIFICATION_ENABLED] ?: true,
                 goodDeedsReminderEnabled = prefs[Keys.GOOD_DEEDS_REMINDER_ENABLED] ?: true,
                 sunriseAlertEnabled = prefs[Keys.SUNRISE_ALERT_ENABLED] ?: true,
+                iqamahDurations = IqamahDurations(
+                    fajrMinutes = (prefs[Keys.IQAMAH_FAJR_MINUTES] ?: IqamahDurations.DEFAULT_FAJR_MINUTES)
+                        .coerceIn(IqamahDurations.MIN_MINUTES, IqamahDurations.MAX_MINUTES),
+                    dhuhrMinutes = (prefs[Keys.IQAMAH_DHUHR_MINUTES] ?: IqamahDurations.DEFAULT_DHUHR_MINUTES)
+                        .coerceIn(IqamahDurations.MIN_MINUTES, IqamahDurations.MAX_MINUTES),
+                    asrMinutes = (prefs[Keys.IQAMAH_ASR_MINUTES] ?: IqamahDurations.DEFAULT_ASR_MINUTES)
+                        .coerceIn(IqamahDurations.MIN_MINUTES, IqamahDurations.MAX_MINUTES),
+                    maghribMinutes = (prefs[Keys.IQAMAH_MAGHRIB_MINUTES] ?: IqamahDurations.DEFAULT_MAGHRIB_MINUTES)
+                        .coerceIn(IqamahDurations.MIN_MINUTES, IqamahDurations.MAX_MINUTES),
+                    ishaMinutes = (prefs[Keys.IQAMAH_ISHA_MINUTES] ?: IqamahDurations.DEFAULT_ISHA_MINUTES)
+                        .coerceIn(IqamahDurations.MIN_MINUTES, IqamahDurations.MAX_MINUTES),
+                ),
             )
         }
 
@@ -479,6 +498,34 @@ class UserPreferencesRepository(
             }
         }
         return shouldFire
+    }
+
+    suspend fun setIqamahMinutesForPrayer(prayerType: PrayerType, minutes: Int) {
+        val clamped = minutes.coerceIn(IqamahDurations.MIN_MINUTES, IqamahDurations.MAX_MINUTES)
+        val key = iqamahKeyFor(prayerType) ?: return
+        dataStore.edit { prefs ->
+            prefs[key] = clamped
+        }
+    }
+
+    suspend fun markIqamahAlertFiredIfNew(eventKey: String): Boolean {
+        var shouldFire = false
+        dataStore.edit { prefs ->
+            if (prefs[Keys.LAST_IQAMAH_ALERT_KEY] != eventKey) {
+                prefs[Keys.LAST_IQAMAH_ALERT_KEY] = eventKey
+                shouldFire = true
+            }
+        }
+        return shouldFire
+    }
+
+    private fun iqamahKeyFor(prayerType: PrayerType): Preferences.Key<Int>? = when (prayerType) {
+        PrayerType.FAJR -> Keys.IQAMAH_FAJR_MINUTES
+        PrayerType.DHUHR -> Keys.IQAMAH_DHUHR_MINUTES
+        PrayerType.ASR -> Keys.IQAMAH_ASR_MINUTES
+        PrayerType.MAGHRIB -> Keys.IQAMAH_MAGHRIB_MINUTES
+        PrayerType.ISHA -> Keys.IQAMAH_ISHA_MINUTES
+        PrayerType.SUNRISE -> null
     }
 
     private fun prayerAdhanKeyFor(prayerType: PrayerType): Preferences.Key<String>? = when (prayerType) {

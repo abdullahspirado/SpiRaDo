@@ -21,10 +21,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
@@ -56,8 +58,10 @@ import com.example.domain.model.AppThemeMode
 import com.example.domain.model.LocationMode
 import com.example.domain.model.UserPreferences
 import com.example.domain.prayer.CalendarDate
+import com.example.domain.prayer.IqamahDurations
 import com.example.domain.prayer.PrayerType
 import com.example.ui.LocationSyncState
+import java.util.Locale
 import com.example.ui.components.AdhanReadinessAndTestCard
 import com.example.ui.components.CalculationDetailsCard
 import com.example.ui.components.DetectMyLocationCard
@@ -116,6 +120,7 @@ fun SettingsScreen(
     onOpenAbout: () -> Unit,
     onToggleGoodDeedsReminder: (Boolean) -> Unit = {},
     onToggleSunriseAlert: (Boolean) -> Unit = {},
+    onUpdateIqamahMinutes: (PrayerType, Int) -> Unit = { _, _ -> },
     todayPrayerTime: PrayerTime? = null,
 ) {
     BackHandler(onBack = onBack)
@@ -210,6 +215,12 @@ fun SettingsScreen(
                     onCheckedChange = onToggleSunriseAlert,
                     cardTestTag = "settings_sunrise_alert_card",
                     switchTestTag = "settings_sunrise_alert_switch",
+                )
+            }
+            item {
+                IqamahDurationsCard(
+                    durations = preferences.iqamahDurations,
+                    onUpdateMinutes = onUpdateIqamahMinutes,
                 )
             }
             item {
@@ -550,6 +561,115 @@ private fun SettingsToggleRowCard(
                 ),
                 modifier = Modifier.testTag(switchTestTag),
             )
+        }
+    }
+}
+
+@Composable
+private fun IqamahDurationsCard(
+    durations: IqamahDurations,
+    onUpdateMinutes: (PrayerType, Int) -> Unit,
+) {
+    val spacing = HodaTheme.spacing
+    val prayers = remember {
+        listOf(
+            PrayerType.FAJR,
+            PrayerType.DHUHR,
+            PrayerType.ASR,
+            PrayerType.MAGHRIB,
+            PrayerType.ISHA,
+        )
+    }
+
+    HodaIslamicCardFrame(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("settings_iqamah_durations_card"),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = spacing.cardElevation,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        ) {
+            Text(
+                text = stringResource(R.string.settings_iqamah_section_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = stringResource(R.string.settings_iqamah_section_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            HorizontalDivider(
+                color = HodaTheme.colors.MutedGold.copy(alpha = 0.28f),
+                modifier = Modifier.padding(vertical = spacing.xs),
+            )
+            prayers.forEach { prayer ->
+                val currentMinutes = durations.minutesFor(prayer)
+                val key = prayer.key.lowercase(Locale.US)
+                val minutesArabicIndic = com.example.notifications.NextPrayerNotificationFormatter.toArabicIndic(currentMinutes)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("settings_iqamah_row_$key"),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = prayer.displayNameAr,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                    ) {
+                        IconButton(
+                            onClick = {
+                                if (currentMinutes > IqamahDurations.MIN_MINUTES) {
+                                    onUpdateMinutes(prayer, currentMinutes - 1)
+                                }
+                            },
+                            enabled = currentMinutes > IqamahDurations.MIN_MINUTES,
+                            modifier = Modifier.testTag("settings_iqamah_minus_$key"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Remove,
+                                contentDescription = stringResource(R.string.cd_iqamah_decrease, prayer.displayNameAr),
+                                tint = HodaTheme.colors.MutedGoldDeep,
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.settings_iqamah_minutes_value, minutesArabicIndic),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.testTag("settings_iqamah_value_$key"),
+                        )
+                        IconButton(
+                            onClick = {
+                                if (currentMinutes < IqamahDurations.MAX_MINUTES) {
+                                    onUpdateMinutes(prayer, currentMinutes + 1)
+                                }
+                            },
+                            enabled = currentMinutes < IqamahDurations.MAX_MINUTES,
+                            modifier = Modifier.testTag("settings_iqamah_plus_$key"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Add,
+                                contentDescription = stringResource(R.string.cd_iqamah_increase, prayer.displayNameAr),
+                                tint = HodaTheme.colors.MutedGoldDeep,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

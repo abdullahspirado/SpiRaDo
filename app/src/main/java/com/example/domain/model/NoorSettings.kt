@@ -1,6 +1,7 @@
 package com.example.domain.model
 
 import com.example.domain.adhan.AdhanSoundPreferences
+import com.example.domain.prayer.IqamahDurations
 import com.example.domain.salawat.SalawatReminderPreferences
 
 enum class AppThemeMode(val labelAr: String) {
@@ -143,4 +144,5 @@ data class UserPreferences(
     val nextPrayerNotificationEnabled: Boolean = true,
     val goodDeedsReminderEnabled: Boolean = true,
     val sunriseAlertEnabled: Boolean = true,
+    val iqamahDurations: IqamahDurations = IqamahDurations(),
 )

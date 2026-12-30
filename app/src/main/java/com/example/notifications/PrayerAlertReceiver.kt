@@ -366,6 +366,12 @@ class PrayerBootReceiver : BroadcastReceiver() {
             tomorrowPrayerTime = tomorrowSchedule,
             nowEpochMs = nowEpochMs,
         )
+        container.iqamahAlertScheduler.syncSchedule(
+            preferences = prefs,
+            todayPrayerTime = todaySchedule,
+            tomorrowPrayerTime = tomorrowSchedule,
+            nowEpochMs = nowEpochMs,
+        )
         NextPrayerForegroundService.sync(
             context = appContext,
             enabled = prefs.nextPrayerNotificationEnabled,

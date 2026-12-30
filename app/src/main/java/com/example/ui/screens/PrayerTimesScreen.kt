@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import android.widget.Toast
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -89,6 +88,7 @@ import com.example.data.local.entities.PrayerAlertConfigEntity
 import com.example.data.local.entities.PrayerTime
 import com.example.domain.model.LocationMode
 import com.example.domain.model.UserPreferences
+import com.example.domain.prayer.IqamahCountdownResolver
 import com.example.domain.prayer.PrayerTimeCalculator
 import com.example.domain.prayer.PrayerType
 import com.example.notifications.AdhanPlaybackService
@@ -232,6 +232,14 @@ fun PrayerTimesScreen(
             tomorrow = tomorrowPrayerTime,
             nowEpochMs = nowEpochMs,
             includeSunrise = false,
+        )
+    }
+
+    val activeIqamah = remember(todayPrayerTime, preferences.iqamahDurations, nowEpochMs) {
+        IqamahCountdownResolver.resolveActive(
+            today = todayPrayerTime,
+            durations = preferences.iqamahDurations,
+            nowEpochMs = nowEpochMs,
         )
     }
 
@@ -674,6 +682,7 @@ fun PrayerTimesScreen(
 
                             if (row.type != PrayerType.SUNRISE) {
                                 val rowKey = row.type.key.lowercase(Locale.US)
+                                val isIqamahActiveHere = activeIqamah?.prayerType == row.type
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -718,40 +727,26 @@ fun PrayerTimesScreen(
                                         )
                                     }
 
-                                    OutlinedButton(
-                                        onClick = {
-                                            runCatching {
-                                                Toast.makeText(
-                                                    context,
-                                                    context.getString(R.string.prayer_iqamah_no_audio),
-                                                    Toast.LENGTH_LONG,
-                                                ).show()
-                                            }
-                                        },
-                                        shape = RoundedCornerShape(12.dp),
-                                        border = BorderStroke(
-                                            1.dp,
-                                            if (isNext) NoorGoldLight.copy(alpha = 0.5f) else MaterialTheme.colorScheme.outlineVariant,
-                                        ),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                        modifier = Modifier
-                                            .height(48.dp)
-                                            .testTag("prayer_play_iqamah_$rowKey"),
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.PlayArrow,
-                                            contentDescription = stringResource(R.string.prayer_iqamah_play_cd, row.type.displayNameAr),
-                                            tint = if (isNext) NoorGoldLight else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(18.dp),
-                                        )
-                                        Spacer(modifier = Modifier.size(4.dp))
-                                        Text(
-                                            text = stringResource(R.string.prayer_iqamah_button),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = if (isNext) Color.White else MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                        )
+                                    if (isIqamahActiveHere) {
+                                        Surface(
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = if (isNext) {
+                                                NoorGold.copy(alpha = 0.24f)
+                                            } else {
+                                                MaterialTheme.colorScheme.primaryContainer
+                                            },
+                                            border = BorderStroke(1.dp, HodaTheme.colors.MutedGold.copy(alpha = 0.7f)),
+                                            modifier = Modifier.testTag("prayer_iqamah_countdown_$rowKey"),
+                                        ) {
+                                            Text(
+                                                text = IqamahCountdownResolver.formatLabelArabicIndic(activeIqamah.remainingMs),
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isNext) NoorGoldLight else MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                                maxLines = 1,
+                                            )
+                                        }
                                     }
                                 }
                             }

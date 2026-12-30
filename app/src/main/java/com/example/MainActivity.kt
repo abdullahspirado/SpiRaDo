@@ -87,6 +87,7 @@ class MainActivity : ComponentActivity() {
                         },
                         goodDeedsReminderScheduler = container.goodDeedsReminderScheduler,
                         sunriseReminderScheduler = container.sunriseReminderScheduler,
+                        iqamahAlertScheduler = container.iqamahAlertScheduler,
                     ),
                 )
 

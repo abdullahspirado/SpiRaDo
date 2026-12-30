@@ -124,6 +124,12 @@ class PrayerKeepAliveWorker(
                 tomorrowPrayerTime = tomorrowSchedule,
                 nowEpochMs = nowEpochMs,
             )
+            container.iqamahAlertScheduler.syncSchedule(
+                preferences = prefs,
+                todayPrayerTime = todaySchedule,
+                tomorrowPrayerTime = tomorrowSchedule,
+                nowEpochMs = nowEpochMs,
+            )
             true
         }
 
