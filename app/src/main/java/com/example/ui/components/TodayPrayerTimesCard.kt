@@ -13,15 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.WbSunny
-import androidx.compose.material.icons.filled.WbTwilight
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -50,12 +42,14 @@ import com.example.domain.prayer.PrayerType
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaTheme
 import java.util.Locale
 
 private data class TodayPrayerRowItem(
     val type: PrayerType,
     val epochMs: Long,
-    val icon: ImageVector,
+    val iconAsset: String,
 )
 
 /**
@@ -80,12 +74,12 @@ fun TodayPrayerTimesCard(
             emptyList()
         } else {
             listOf(
-                TodayPrayerRowItem(PrayerType.FAJR, todayPrayerTime.fajrEpochMs, Icons.Filled.WbTwilight),
-                TodayPrayerRowItem(PrayerType.SUNRISE, todayPrayerTime.sunriseEpochMs, Icons.Filled.WbSunny),
-                TodayPrayerRowItem(PrayerType.DHUHR, todayPrayerTime.dhuhrEpochMs, Icons.Filled.WbSunny),
-                TodayPrayerRowItem(PrayerType.ASR, todayPrayerTime.asrEpochMs, Icons.Filled.AccessTime),
-                TodayPrayerRowItem(PrayerType.MAGHRIB, todayPrayerTime.maghribEpochMs, Icons.Filled.WbTwilight),
-                TodayPrayerRowItem(PrayerType.ISHA, todayPrayerTime.ishaEpochMs, Icons.Filled.NightsStay),
+                TodayPrayerRowItem(PrayerType.FAJR, todayPrayerTime.fajrEpochMs, prayerIconAssetName(PrayerType.FAJR)),
+                TodayPrayerRowItem(PrayerType.SUNRISE, todayPrayerTime.sunriseEpochMs, prayerIconAssetName(PrayerType.SUNRISE)),
+                TodayPrayerRowItem(PrayerType.DHUHR, todayPrayerTime.dhuhrEpochMs, prayerIconAssetName(PrayerType.DHUHR)),
+                TodayPrayerRowItem(PrayerType.ASR, todayPrayerTime.asrEpochMs, prayerIconAssetName(PrayerType.ASR)),
+                TodayPrayerRowItem(PrayerType.MAGHRIB, todayPrayerTime.maghribEpochMs, prayerIconAssetName(PrayerType.MAGHRIB)),
+                TodayPrayerRowItem(PrayerType.ISHA, todayPrayerTime.ishaEpochMs, prayerIconAssetName(PrayerType.ISHA)),
             )
         }
     }
@@ -121,13 +115,12 @@ fun TodayPrayerTimesCard(
         }
     }
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = modifier
             .fillMaxWidth()
             .testTag("today_prayer_times_card"),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = HodaTheme.spacing.cardElevation,
     ) {
         Column(
             modifier = Modifier
@@ -346,15 +339,10 @@ fun TodayPrayerTimesCard(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(
-                                    imageVector = if (hasPassed && !isNext) Icons.Filled.CheckCircle else item.icon,
+                                HodaAssetIcon(
+                                    assetName = if (hasPassed && !isNext) Hoda3DIcons.CHECK else item.iconAsset,
                                     contentDescription = null,
-                                    tint = when {
-                                        isNext -> NoorGold
-                                        hasPassed -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-                                        else -> MaterialTheme.colorScheme.primary
-                                    },
-                                    modifier = Modifier.size(20.dp),
+                                    size = if (hasPassed && !isNext) 20.dp else 30.dp,
                                 )
                                 Text(
                                     text = item.type.displayNameAr,

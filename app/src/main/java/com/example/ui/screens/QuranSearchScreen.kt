@@ -3,7 +3,6 @@ package com.example.ui.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,16 +23,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -50,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -71,7 +63,11 @@ import com.example.domain.quran.MushafFormatting
 import com.example.domain.quran.QuranSearchIndex
 import com.example.domain.quran.QuranSearchMatch
 import com.example.domain.quran.QuranSearchResponse
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.hoda.AmiriQuranFontFamily
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaTheme
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldDeep
 import com.example.ui.theme.NoorGoldLight
@@ -178,10 +174,10 @@ fun QuranSearchScreen(
                                 .size(48.dp)
                                 .testTag("quran_search_back_button"),
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.BACK_ARROW,
                                 contentDescription = stringResource(R.string.cd_quran_search_back),
-                                tint = primaryText,
+                                size = 24.dp,
                             )
                         }
                         Text(
@@ -220,10 +216,10 @@ fun QuranSearchScreen(
                             )
                         },
                         leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Filled.Search,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.SEARCH,
                                 contentDescription = null,
-                                tint = accentGold,
+                                size = 20.dp,
                             )
                         },
                         trailingIcon = {
@@ -232,10 +228,10 @@ fun QuranSearchScreen(
                                     onClick = { query = "" },
                                     modifier = Modifier.testTag("quran_search_clear_button"),
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Close,
+                                    HodaAssetIcon(
+                                        assetName = Hoda3DIcons.CLOSE,
                                         contentDescription = stringResource(R.string.cd_search_clear),
-                                        tint = secondaryText,
+                                        size = 20.dp,
                                     )
                                 }
                             }
@@ -265,11 +261,10 @@ fun QuranSearchScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Spacer(modifier = Modifier.height(12.dp))
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.TAFSIR_BOOK,
                         contentDescription = null,
-                        tint = accentGold,
-                        modifier = Modifier.size(44.dp),
+                        size = 56.dp,
                     )
                     Text(
                         text = stringResource(R.string.quran_search_initial_hint),
@@ -325,11 +320,11 @@ fun QuranSearchScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Search,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.SEARCH,
                             contentDescription = null,
-                            tint = accentGold.copy(alpha = 0.7f),
-                            modifier = Modifier.size(40.dp),
+                            size = 44.dp,
+                            modifier = Modifier.alpha(0.75f),
                         )
                         Text(
                             text = stringResource(R.string.quran_search_empty_results),
@@ -377,6 +372,7 @@ fun QuranSearchScreen(
                         QuranSearchResultCard(
                             match = match,
                             cardBg = cardBg,
+                            isNightMode = isNightMode,
                             borderColor = borderColor,
                             primaryText = primaryText,
                             accentGold = accentGold,
@@ -395,6 +391,7 @@ fun QuranSearchScreen(
 private fun QuranSearchResultCard(
     match: QuranSearchMatch,
     cardBg: Color,
+    isNightMode: Boolean,
     borderColor: Color,
     primaryText: Color,
     accentGold: Color,
@@ -414,16 +411,15 @@ private fun QuranSearchResultCard(
         )
     }
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clickable(onClick = onClick)
             .testTag("quran_search_result_${match.surahNumber}_${match.ayahNumber}"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = cardBg),
-        border = BorderStroke(1.dp, borderColor),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        containerColor = cardBg,
+        isOnDarkSurface = isNightMode,
+        elevation = HodaTheme.spacing.cardElevation,
+        onClick = onClick,
     ) {
         Column(
             modifier = Modifier

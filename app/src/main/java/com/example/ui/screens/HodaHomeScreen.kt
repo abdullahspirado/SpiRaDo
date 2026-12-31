@@ -23,14 +23,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -47,7 +42,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -55,6 +52,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -75,6 +73,8 @@ import com.example.domain.prayer.CalendarDate
 import com.example.domain.prayer.NextPrayerInfo
 import com.example.domain.prayer.PrayerTimeCalculator
 import com.example.domain.prayer.PrayerType
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.hoda.HodaGoldHairline
 import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaOrnamentDivider
@@ -322,10 +322,10 @@ private fun HomeTopBar(
                 onClick = onClickSettings,
                 modifier = Modifier.testTag("home_settings_button"),
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Settings,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.SETTINGS_GEAR,
                     contentDescription = stringResource(R.string.home_open_settings_cd),
-                    tint = MaterialTheme.colorScheme.onBackground,
+                    size = 28.dp,
                 )
             }
         }
@@ -364,7 +364,8 @@ private fun HomeNextPrayerHeroCard(
         } ?: ""
     }
 
-    val cardShape = RoundedCornerShape(28.dp)
+    val cardShape = RoundedCornerShape(20.dp)
+    val shadowAlpha = if (HodaTheme.isDark) 0.55f else 0.22f
     val prayerNameText = if (nextPrayer != null) {
         val suffix = if (nextPrayer.isTomorrow) " (غدًا)" else ""
         "${nextPrayer.prayerType.displayNameAr}$suffix"
@@ -376,7 +377,19 @@ private fun HomeNextPrayerHeroCard(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 200.dp)
+            .shadow(
+                elevation = spacing.heroElevation,
+                shape = cardShape,
+                clip = false,
+                ambientColor = Color.Black.copy(alpha = shadowAlpha),
+                spotColor = Color.Black.copy(alpha = shadowAlpha),
+            )
             .clip(cardShape)
+            .border(
+                width = 1.dp,
+                color = Color(0xFFC5A45D).copy(alpha = 0.25f),
+                shape = cardShape,
+            )
             .clickable(onClick = onClick)
             .testTag("home_next_prayer_card"),
     ) {
@@ -696,11 +709,10 @@ private fun HomeFivePrayersRow(
                                         textAlign = TextAlign.Center,
                                     )
                                     if (hasPassed) {
-                                        Icon(
-                                            imageVector = Icons.Filled.CheckCircle,
+                                        HodaAssetIcon(
+                                            assetName = Hoda3DIcons.CHECK,
                                             contentDescription = stringResource(R.string.home_prayer_passed_cd),
-                                            tint = HodaTheme.colors.MutedGold,
-                                            modifier = Modifier.size(checkIconSize),
+                                            size = if (isUltraCompact) 11.dp else 13.dp,
                                         )
                                     }
                                 }
@@ -842,13 +854,11 @@ private fun HomeShortcutTile(
                         .padding(spacing.md),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.TAFSIR_BOOK,
                         contentDescription = stringResource(item.labelRes),
-                        tint = HodaTheme.colors.MutedGold,
-                        modifier = Modifier
-                            .size(40.dp)
-                            .testTag("${item.testTag}_icon"),
+                        size = 40.dp,
+                        modifier = Modifier.testTag("${item.testTag}_icon"),
                     )
                 }
             } else {
@@ -952,10 +962,11 @@ private fun HomeSalawatCard(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.Filled.NotificationsActive,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.BELL,
                     contentDescription = null,
-                    tint = if (enabled) HodaTheme.colors.MutedGold else MaterialTheme.colorScheme.onSurfaceVariant,
+                    size = 32.dp,
+                    modifier = Modifier.alpha(if (enabled) 1f else 0.5f),
                 )
             }
             Column(
@@ -983,10 +994,11 @@ private fun HomeSalawatCard(
                     modifier = Modifier.testTag("home_salawat_status_text"),
                 )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            HodaAssetIcon(
+                assetName = Hoda3DIcons.BACK_ARROW,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = 20.dp,
+                modifier = Modifier.graphicsLayer { scaleX = -1f },
             )
         }
     }
@@ -1019,10 +1031,10 @@ private fun HomeRecitationsCard(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Headphones,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.HEADPHONE,
                     contentDescription = null,
-                    tint = HodaTheme.colors.MutedGold,
+                    size = 34.dp,
                 )
             }
             Column(
@@ -1043,10 +1055,11 @@ private fun HomeRecitationsCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            HodaAssetIcon(
+                assetName = Hoda3DIcons.BACK_ARROW,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = 20.dp,
+                modifier = Modifier.graphicsLayer { scaleX = -1f },
             )
         }
     }
@@ -1087,10 +1100,10 @@ private fun HomeContinueQuranCard(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.TAFSIR_BOOK,
                     contentDescription = null,
-                    tint = HodaTheme.colors.MutedGold,
+                    size = 34.dp,
                 )
             }
             Column(
@@ -1111,10 +1124,11 @@ private fun HomeContinueQuranCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            HodaAssetIcon(
+                assetName = Hoda3DIcons.BACK_ARROW,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = 20.dp,
+                modifier = Modifier.graphicsLayer { scaleX = -1f },
             )
         }
     }

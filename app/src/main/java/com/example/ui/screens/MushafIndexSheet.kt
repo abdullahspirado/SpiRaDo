@@ -2,7 +2,6 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,21 +23,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkAdd
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -58,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -74,7 +64,11 @@ import com.example.domain.quran.MushafAyah
 import com.example.domain.quran.MushafDocument
 import com.example.domain.quran.MushafFormatting
 import com.example.domain.quran.MushafSurah
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.hoda.AmiriQuranFontFamily
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaTheme
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
@@ -117,12 +111,22 @@ fun MushafIndexSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(R.string.mushaf_index_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold,
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.TAFSIR_BOOK,
+                        contentDescription = null,
+                        size = 26.dp,
+                    )
+                    Text(
+                        text = stringResource(R.string.mushaf_index_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
                 Text(
                     text = "صفحة ${MushafFormatting.toArabicIndicDigits(currentPage)} / ${MushafFormatting.toArabicIndicDigits(MushafFormatting.TOTAL_PAGES)}",
                     style = MaterialTheme.typography.labelLarge,
@@ -168,14 +172,19 @@ fun MushafIndexSheet(
                             Text(text = stringResource(R.string.quran_search_hint))
                         },
                         leadingIcon = {
-                            Icon(imageVector = Icons.Filled.Search, contentDescription = null)
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.SEARCH,
+                                contentDescription = null,
+                                size = 20.dp,
+                            )
                         },
                         trailingIcon = {
                             if (surahSearch.isNotEmpty()) {
                                 IconButton(onClick = { surahSearch = "" }) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Close,
+                                    HodaAssetIcon(
+                                        assetName = Hoda3DIcons.CLOSE,
                                         contentDescription = stringResource(R.string.cd_search_clear),
+                                        size = 20.dp,
                                     )
                                 }
                             }
@@ -191,17 +200,16 @@ fun MushafIndexSheet(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(filteredSurahs, key = { it.number }) { surah ->
-                            Card(
+                            HodaIslamicCardFrame(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
-                                        onJumpToPage(surah.startPage)
-                                        onDismiss()
-                                    }
                                     .testTag("mushaf_index_surah_${surah.number}"),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                containerColor = MaterialTheme.colorScheme.background,
+                                elevation = HodaTheme.spacing.cardElevation,
+                                onClick = {
+                                    onJumpToPage(surah.startPage)
+                                    onDismiss()
+                                },
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -265,17 +273,16 @@ fun MushafIndexSheet(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(mushaf.juzEntries, key = { it.juz }) { entry ->
-                            Card(
+                            HodaIslamicCardFrame(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
-                                        onJumpToPage(entry.startPage)
-                                        onDismiss()
-                                    }
                                     .testTag("mushaf_index_juz_${entry.juz}"),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                containerColor = MaterialTheme.colorScheme.background,
+                                elevation = HodaTheme.spacing.cardElevation,
+                                onClick = {
+                                    onJumpToPage(entry.startPage)
+                                    onDismiss()
+                                },
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -446,17 +453,16 @@ fun MushafIndexSheet(
                             items(bookmarks, key = { it.id }) { bookmark ->
                                 val surahName = mushaf.surahByNumber(bookmark.surahNumber)?.nameAr
                                     ?: "سورة ${bookmark.surahNumber}"
-                                Card(
+                                HodaIslamicCardFrame(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable {
-                                            onJumpToPage(bookmark.pageNumber.coerceIn(1, MushafFormatting.TOTAL_PAGES))
-                                            onDismiss()
-                                        }
                                         .testTag("mushaf_bookmark_item_${bookmark.surahNumber}_${bookmark.ayahNumber}"),
-                                    shape = RoundedCornerShape(14.dp),
-                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
-                                    border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.45f)),
+                                    containerColor = MaterialTheme.colorScheme.background,
+                                    elevation = HodaTheme.spacing.cardElevation,
+                                    onClick = {
+                                        onJumpToPage(bookmark.pageNumber.coerceIn(1, MushafFormatting.TOTAL_PAGES))
+                                        onDismiss()
+                                    },
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -485,10 +491,10 @@ fun MushafIndexSheet(
                                             onClick = { onRemoveBookmark(bookmark.id) },
                                             modifier = Modifier.testTag("mushaf_delete_bookmark_${bookmark.id}"),
                                         ) {
-                                            Icon(
-                                                imageVector = Icons.Filled.DeleteOutline,
+                                            HodaAssetIcon(
+                                                assetName = Hoda3DIcons.CLOSE,
                                                 contentDescription = stringResource(R.string.quran_remove_bookmark),
-                                                tint = MaterialTheme.colorScheme.error,
+                                                size = 20.dp,
                                             )
                                         }
                                     }
@@ -546,11 +552,10 @@ fun MushafAyahActionSheet(
                 )
             }
 
-            Card(
+            HodaIslamicCardFrame(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
-                border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.45f)),
+                containerColor = MaterialTheme.colorScheme.background,
+                elevation = HodaTheme.spacing.cardElevation,
             ) {
                 Text(
                     text = MushafFormatting.formatAyahForDisplay(ayah.text, ayah.ayah),
@@ -582,11 +587,11 @@ fun MushafAyahActionSheet(
                     shape = RoundedCornerShape(14.dp),
                     border = BorderStroke(1.dp, NoorGold),
                 ) {
-                    Icon(
-                        imageVector = if (isBookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkAdd,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.BOOKMARK,
                         contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
+                        size = 20.dp,
+                        modifier = Modifier.alpha(if (isBookmarked) 1f else 0.72f),
                     )
                     Spacer(modifier = Modifier.size(6.dp))
                     Text(
@@ -613,11 +618,10 @@ fun MushafAyahActionSheet(
                         contentColor = NoorGoldLight,
                     ),
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.PlaylistAddCheck,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.WIRD_LIST,
                         contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
+                        size = 20.dp,
                     )
                     Spacer(modifier = Modifier.size(6.dp))
                     Text(

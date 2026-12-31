@@ -21,12 +21,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +51,8 @@ import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavyDeep
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaTheme
 
 fun hasAnyLocationPermission(context: Context): Boolean {
     val hasFine = ContextCompat.checkSelfPermission(
@@ -223,11 +222,10 @@ fun LocationFeedbackBanner(
                                     contentColor = NoorGoldLight,
                                 ),
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Settings,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.SETTINGS_GEAR,
                                     contentDescription = null,
-                                    tint = NoorGold,
-                                    modifier = Modifier.size(16.dp),
+                                    size = 18.dp,
                                 )
                                 Spacer(modifier = Modifier.size(6.dp))
                                 Text(
@@ -301,18 +299,12 @@ fun DetectMyLocationCard(
 
     val isLocating = locationSyncState is LocationSyncState.Locating
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = modifier
             .fillMaxWidth()
             .testTag("detect_location_card"),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isAutoGps) NoorGold.copy(alpha = 0.7f) else MaterialTheme.colorScheme.outlineVariant,
-        ),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = HodaTheme.spacing.cardElevation,
     ) {
         Column(
             modifier = Modifier

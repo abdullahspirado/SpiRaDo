@@ -17,11 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -43,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -129,10 +127,10 @@ fun PrayerSettingsSheet(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Tune,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.SETTINGS_GEAR,
                     contentDescription = null,
-                    tint = NoorGold,
+                    size = 28.dp,
                 )
                 Text(
                     text = "إعدادات المواقيت والتنبيهات",
@@ -184,10 +182,11 @@ fun PrayerSettingsSheet(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.NotificationsActive,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.BELL,
                             contentDescription = null,
-                            tint = if (enabled) NoorGold else MaterialTheme.colorScheme.onSurfaceVariant,
+                            size = 22.dp,
+                            modifier = Modifier.alpha(if (enabled) 1f else 0.45f),
                         )
                         Text(
                             text = "تنبيه صلاة ${prayer.displayNameAr}",
@@ -246,10 +245,10 @@ fun PrayerSettingsSheet(
                                 .fillMaxWidth()
                                 .testTag("prayer_settings_open_adhan_button"),
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.ADHAN_BELL,
                                 contentDescription = null,
-                                tint = NoorGold,
+                                size = 22.dp,
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("اختيار صوت الأذان لكل صلاة")

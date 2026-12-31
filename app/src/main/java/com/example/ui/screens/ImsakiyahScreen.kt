@@ -22,12 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -50,8 +44,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -65,6 +61,8 @@ import com.example.domain.model.UserPreferences
 import com.example.domain.prayer.CalendarDate
 import com.example.domain.prayer.ImsakiyahBuilder
 import com.example.domain.prayer.ImsakiyahDayRow
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.hoda.HodaGoldHairline
 import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaTheme
@@ -178,10 +176,10 @@ fun ImsakiyahScreen(
                                 onClick = onBack,
                                 modifier = Modifier.testTag("imsakiyah_back_button"),
                             ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.BACK_ARROW,
                                     contentDescription = stringResource(R.string.imsakiyah_back_cd),
-                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    size = 26.dp,
                                 )
                             }
 
@@ -189,14 +187,24 @@ fun ImsakiyahScreen(
                                 modifier = Modifier.weight(1f),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                Text(
-                                    text = stringResource(R.string.imsakiyah_title),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    HodaAssetIcon(
+                                        assetName = Hoda3DIcons.IMSAKIYA_TABLE,
+                                        contentDescription = null,
+                                        size = 26.dp,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.imsakiyah_title),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                                 Text(
                                     text = preferences.cityNameAr,
                                     style = MaterialTheme.typography.labelSmall,
@@ -221,10 +229,11 @@ fun ImsakiyahScreen(
                                 },
                                 modifier = Modifier.testTag("imsakiyah_share_button"),
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Share,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.SHARE,
                                     contentDescription = stringResource(R.string.imsakiyah_share_cd),
-                                    tint = HodaTheme.colors.MutedGoldDeep,
+                                    size = 24.dp,
+                                    modifier = Modifier.alpha(if (isSharing) 0.45f else 1f),
                                 )
                             }
                         }
@@ -264,9 +273,11 @@ fun ImsakiyahScreen(
                                 },
                                 modifier = Modifier.testTag("imsakiyah_prev_month"),
                             ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.BACK_ARROW,
                                     contentDescription = stringResource(R.string.imsakiyah_prev_month_cd),
+                                    size = 22.dp,
+                                    modifier = Modifier.alpha(if (canGoPrev) 1f else 0.35f),
                                 )
                             }
 
@@ -297,10 +308,13 @@ fun ImsakiyahScreen(
                                                 fontWeight = FontWeight.Bold,
                                                 color = HodaTheme.colors.PrimaryEmerald,
                                             )
-                                            Icon(
-                                                imageVector = Icons.Filled.ArrowDropDown,
+                                            HodaAssetIcon(
+                                                assetName = Hoda3DIcons.BACK_ARROW,
                                                 contentDescription = null,
-                                                tint = HodaTheme.colors.PrimaryEmerald,
+                                                size = 16.dp,
+                                                modifier = Modifier
+                                                    .padding(start = 4.dp)
+                                                    .graphicsLayer { rotationZ = 90f },
                                             )
                                         }
                                         DropdownMenu(
@@ -347,9 +361,13 @@ fun ImsakiyahScreen(
                                 },
                                 modifier = Modifier.testTag("imsakiyah_next_month"),
                             ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.BACK_ARROW,
                                     contentDescription = stringResource(R.string.imsakiyah_next_month_cd),
+                                    size = 22.dp,
+                                    modifier = Modifier
+                                        .graphicsLayer { scaleX = -1f }
+                                        .alpha(if (canGoNext) 1f else 0.35f),
                                 )
                             }
                         }

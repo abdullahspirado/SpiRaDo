@@ -23,20 +23,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.TextDecrease
-import androidx.compose.material.icons.filled.TextIncrease
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -77,6 +65,8 @@ import com.example.domain.quran.MushafFormatting
 import com.example.domain.quran.MushafPage
 import com.example.domain.quran.MushafSurah
 import com.example.domain.quran.QuranSearchIndex
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.components.MushafPageMarginHeader
 import com.example.ui.components.MushafPrintedPageFrame
 import com.example.ui.components.MushafSurahHeaderBanner
@@ -440,10 +430,10 @@ private fun MushafTopBar(
                         onClick = onPlaySurah,
                         modifier = Modifier.testTag("mushaf_play_surah_button"),
                     ) {
-                        Icon(
-                            imageVector = if (isCurrentSurahPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                        HodaAssetIcon(
+                            assetName = if (isCurrentSurahPlaying) Hoda3DIcons.PAUSE else Hoda3DIcons.PLAY,
                             contentDescription = stringResource(R.string.cd_mushaf_play_surah),
-                            tint = accentGold,
+                            size = 24.dp,
                         )
                     }
                 }
@@ -461,11 +451,10 @@ private fun MushafTopBar(
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Search,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.SEARCH,
                             contentDescription = stringResource(R.string.cd_quran_search_button),
-                            tint = accentGold,
-                            modifier = Modifier.size(18.dp),
+                            size = 20.dp,
                         )
                         Text(
                             text = stringResource(R.string.quran_search_button),
@@ -504,7 +493,9 @@ private fun MushafTopBar(
             ) {
                 Surface(
                     onClick = onOpenIndex,
-                    modifier = Modifier.testTag("mushaf_index_button"),
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("mushaf_index_button"),
                     shape = RoundedCornerShape(12.dp),
                     color = if (isNightMode) Color(0xFF1A2A47) else Color(0xFFEFE4CB),
                     border = BorderStroke(1.dp, borderColor),
@@ -514,11 +505,10 @@ private fun MushafTopBar(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.TAFSIR_BOOK,
                             contentDescription = null,
-                            tint = accentGold,
-                            modifier = Modifier.size(18.dp),
+                            size = 22.dp,
                         )
                         Text(
                             text = stringResource(R.string.mushaf_index_button),
@@ -527,11 +517,10 @@ private fun MushafTopBar(
                             fontWeight = FontWeight.Bold,
                         )
                         if (bookmarkCount > 0) {
-                            Icon(
-                                imageVector = Icons.Filled.Bookmark,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.BOOKMARK,
                                 contentDescription = null,
-                                tint = accentGold,
-                                modifier = Modifier.size(14.dp),
+                                size = 16.dp,
                             )
                         }
                     }
@@ -542,10 +531,10 @@ private fun MushafTopBar(
                         onClick = onDecreaseFont,
                         modifier = Modifier.testTag("mushaf_font_decrease"),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.TextDecrease,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.FONT_SIZE,
                             contentDescription = stringResource(R.string.cd_decrease_font),
-                            tint = primaryText,
+                            size = 18.dp,
                         )
                     }
                     Text(
@@ -559,30 +548,30 @@ private fun MushafTopBar(
                         onClick = onIncreaseFont,
                         modifier = Modifier.testTag("mushaf_font_increase"),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.TextIncrease,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.FONT_SIZE,
                             contentDescription = stringResource(R.string.cd_increase_font),
-                            tint = primaryText,
+                            size = 26.dp,
                         )
                     }
                     IconButton(
                         onClick = onToggleNightMode,
                         modifier = Modifier.testTag("mushaf_night_mode_toggle"),
                     ) {
-                        Icon(
-                            imageVector = if (isNightMode) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                        HodaAssetIcon(
+                            assetName = if (isNightMode) Hoda3DIcons.DHUHR else Hoda3DIcons.ISHA,
                             contentDescription = stringResource(R.string.cd_mushaf_night_mode),
-                            tint = accentGold,
+                            size = 24.dp,
                         )
                     }
                     IconButton(
                         onClick = onOpenAbout,
                         modifier = Modifier.testTag("mushaf_about_button"),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Info,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.INFO,
                             contentDescription = stringResource(R.string.about_title),
-                            tint = primaryText.copy(alpha = 0.85f),
+                            size = 22.dp,
                         )
                     }
                 }
@@ -744,16 +733,25 @@ private fun MushafPageView(
                         color = frameGold.copy(alpha = 0.14f),
                         border = BorderStroke(0.85.dp, frameGold.copy(alpha = 0.65f)),
                     ) {
-                        Text(
-                            text = MushafFormatting.toArabicIndicDigits(page.page),
-                            fontFamily = AmiriQuranFontFamily,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = ayahMarkerColor,
-                            fontWeight = FontWeight.Normal,
-                            modifier = Modifier
-                                .padding(horizontal = 12.dp, vertical = 2.dp)
-                                .testTag("mushaf_page_number_${page.page}"),
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.PAGE_TURN,
+                                contentDescription = null,
+                                size = 18.dp,
+                            )
+                            Text(
+                                text = MushafFormatting.toArabicIndicDigits(page.page),
+                                fontFamily = AmiriQuranFontFamily,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = ayahMarkerColor,
+                                fontWeight = FontWeight.Normal,
+                                modifier = Modifier.testTag("mushaf_page_number_${page.page}"),
+                            )
+                        }
                     }
                 }
             }

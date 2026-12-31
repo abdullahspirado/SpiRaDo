@@ -20,17 +20,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.NightsStay
-import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -52,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -67,6 +64,8 @@ import com.example.domain.prayer.CalendarDate
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaTheme
 
 /**
  * Permanent, high-contrast banner displayed at the top of the Home screen showing
@@ -90,14 +89,14 @@ fun HomeHijriGregorianBanner(
         UmmAlQuraCalendar.formatGregorianArabic(date)
     }
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
             .testTag("home_hijri_gregorian_banner"),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = NoorNavySurface),
-        border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.72f)),
+        containerColor = NoorNavySurface,
+        isOnDarkSurface = true,
+        elevation = HodaTheme.spacing.cardElevation,
+        onClick = onClick,
     ) {
         Row(
             modifier = Modifier
@@ -212,13 +211,12 @@ fun HijriAndFastingSettingsCard(
         FastingReminderPlanner.formatTimeArabic12h(fastingReminderHour, fastingReminderMinute)
     }
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = modifier
             .fillMaxWidth()
             .testTag("more_hijri_fasting_card"),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.55f)),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = HodaTheme.spacing.cardElevation,
     ) {
         Column(
             modifier = Modifier
@@ -315,10 +313,11 @@ fun HijriAndFastingSettingsCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.NotificationsActive,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.BELL,
                         contentDescription = null,
-                        tint = if (fastingReminderEnabled) NoorGold else MaterialTheme.colorScheme.onSurfaceVariant,
+                        size = 24.dp,
+                        modifier = Modifier.alpha(if (fastingReminderEnabled) 1f else 0.45f),
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
@@ -390,11 +389,10 @@ fun HijriAndFastingSettingsCard(
                 shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.65f)),
             ) {
-                Icon(
-                    imageVector = Icons.Filled.AccessTime,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.IQAMA_HOURGLASS,
                     contentDescription = null,
-                    tint = NoorGold,
-                    modifier = Modifier.size(18.dp),
+                    size = 22.dp,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(

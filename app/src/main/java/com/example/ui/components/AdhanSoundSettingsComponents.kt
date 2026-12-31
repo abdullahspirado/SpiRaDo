@@ -20,17 +20,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AudioFile
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -72,6 +65,8 @@ import com.example.domain.prayer.PrayerType
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaTheme
 
 /**
  * Pure Arabic "صوت الأذان" settings section supporting:
@@ -155,13 +150,12 @@ fun AdhanSoundSectionCard(
     }
     val useFajrVariantForPreview = selectedPrayer == PrayerType.FAJR
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = modifier
             .fillMaxWidth()
             .testTag("adhan_sound_section_card"),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = HodaTheme.spacing.cardElevation,
     ) {
         Column(
             modifier = Modifier
@@ -173,10 +167,10 @@ fun AdhanSoundSectionCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.ADHAN_BELL,
                     contentDescription = null,
-                    tint = NoorGold,
+                    size = 28.dp,
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -557,11 +551,10 @@ fun AdhanSoundSectionCard(
                         contentColor = NoorGoldLight,
                     ),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Mic,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.RECITER_MIC,
                         contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
+                        size = 20.dp,
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
@@ -748,14 +741,14 @@ private fun MuezzinSelectionRow(
                     .size(48.dp)
                     .testTag(previewButtonTag),
             ) {
-                Icon(
-                    imageVector = if (isPlayingPreview) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+                HodaAssetIcon(
+                    assetName = if (isPlayingPreview) Hoda3DIcons.PAUSE else Hoda3DIcons.PLAY,
                     contentDescription = if (isPlayingPreview) {
                         "إيقاف معاينة صوت $titleAr"
                     } else {
                         "تشغيل معاينة صوت $titleAr"
                     },
-                    tint = if (isPlayingPreview) MaterialTheme.colorScheme.error else NoorGold,
+                    size = 24.dp,
                 )
             }
 
@@ -766,10 +759,10 @@ private fun MuezzinSelectionRow(
                         .size(48.dp)
                         .testTag(deleteButtonTag),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.DeleteOutline,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.CLOSE,
                         contentDescription = "حذف التسجيل $titleAr",
-                        tint = MaterialTheme.colorScheme.error,
+                        size = 22.dp,
                     )
                 }
             }
@@ -820,7 +813,11 @@ private fun AdhanVoiceRecorderDialog(
                                 contentColor = NoorGoldLight,
                             ),
                         ) {
-                            Icon(Icons.Filled.Mic, contentDescription = null, tint = NoorGold)
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.RECITER_MIC,
+                                contentDescription = null,
+                                size = 22.dp,
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("بدء التسجيل الآن")
                         }
@@ -851,7 +848,11 @@ private fun AdhanVoiceRecorderDialog(
                                 contentColor = MaterialTheme.colorScheme.onError,
                             ),
                         ) {
-                            Icon(Icons.Filled.Stop, contentDescription = null)
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.PAUSE,
+                                contentDescription = null,
+                                size = 20.dp,
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("إيقاف وإنهاء التسجيل")
                         }
@@ -882,10 +883,10 @@ private fun AdhanVoiceRecorderDialog(
                                     onClick = onToggleDraftPreview,
                                     modifier = Modifier.testTag("adhan_recorder_preview_draft_button"),
                                 ) {
-                                    Icon(
-                                        imageVector = if (isPreviewingDraft) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+                                    HodaAssetIcon(
+                                        assetName = if (isPreviewingDraft) Hoda3DIcons.PAUSE else Hoda3DIcons.PLAY,
                                         contentDescription = if (isPreviewingDraft) "إيقاف المعاينة" else "تشغيل المعاينة",
-                                        tint = NoorGold,
+                                        size = 24.dp,
                                     )
                                 }
                             }

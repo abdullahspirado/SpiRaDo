@@ -1,9 +1,7 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,23 +18,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.DownloadDone
-import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -76,6 +62,8 @@ import com.example.notifications.RecitationDownloadService
 import com.example.notifications.RecitationDownloadState
 import com.example.notifications.RecitationPlaybackService
 import com.example.notifications.RecitationPlaybackState
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
@@ -241,11 +229,10 @@ fun RecitationsScreen(
                             modifier = Modifier.weight(1f),
                         )
                         IconButton(onClick = ::dismissMessage) {
-                            Icon(
-                                imageVector = Icons.Filled.Close,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CLOSE,
                                 contentDescription = stringResource(R.string.recitations_dismiss),
-                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(18.dp),
+                                size = 18.dp,
                             )
                         }
                     }
@@ -478,10 +465,10 @@ private fun RecitationsTopBar(
                 onClick = onBack,
                 modifier = Modifier.testTag("recitations_back_button"),
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.BACK_ARROW,
                     contentDescription = stringResource(R.string.cd_recitations_back),
-                    tint = MaterialTheme.colorScheme.onSurface,
+                    size = 24.dp,
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -538,10 +525,10 @@ private fun ReciterRowCard(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Headphones,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.HEADPHONE,
                     contentDescription = null,
-                    tint = HodaTheme.colors.MutedGold,
+                    size = 34.dp,
                 )
             }
             Column(
@@ -583,17 +570,17 @@ private fun ReciterRowCard(
                 }
             }
             if (isSelected) {
-                Icon(
-                    imageVector = Icons.Filled.CheckCircle,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.CHECK,
                     contentDescription = stringResource(R.string.cd_selected_reciter),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
+                    size = 22.dp,
                 )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            HodaAssetIcon(
+                assetName = Hoda3DIcons.BACK_ARROW,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = 20.dp,
+                modifier = Modifier.graphicsLayer { scaleX = -1f },
             )
         }
     }
@@ -627,9 +614,22 @@ private fun DownloadAllHeaderCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(HodaTheme.shapes.iconBox)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.RECITER_MIC,
+                        contentDescription = null,
+                        size = 34.dp,
+                    )
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = reciter.name,
@@ -700,10 +700,10 @@ private fun DownloadAllHeaderCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.DownloadDone,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.CHECK,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        size = 22.dp,
                     )
                     Text(
                         text = stringResource(R.string.recitations_all_downloaded),
@@ -726,11 +726,10 @@ private fun DownloadAllHeaderCard(
                         contentColor = NoorGoldLight,
                     ),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Download,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.DOWNLOAD,
                         contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
+                        size = 20.dp,
                     )
                     Spacer(modifier = Modifier.size(8.dp))
                     Text(
@@ -760,17 +759,17 @@ private fun SurahRecitationRow(
     val surahName = RecitationFormatters.surahNameAr(surahNumber)
     val sizeText = RecitationFormatters.formatBytes(sizeBytes)
 
-    Surface(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onPlayClick)
             .testTag("surah_recitation_row_$surahNumber"),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = if (isPlaying) 1.2.dp else 0.75.dp,
-            color = if (isPlaying) NoorGold else HodaTheme.colors.MutedGold.copy(alpha = 0.25f),
-        ),
+        containerColor = if (isPlaying) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        elevation = HodaTheme.spacing.cardElevation,
+        onClick = onPlayClick,
     ) {
         Row(
             modifier = Modifier
@@ -821,13 +820,13 @@ private fun SurahRecitationRow(
                         modifier = Modifier.size(20.dp),
                     )
                 } else {
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                    HodaAssetIcon(
+                        assetName = if (isPlaying) Hoda3DIcons.PAUSE else Hoda3DIcons.PLAY,
                         contentDescription = stringResource(
                             if (isPlaying) R.string.cd_recitation_pause else R.string.cd_recitation_play,
                             surahName,
                         ),
-                        tint = if (isPlaying) NoorGold else MaterialTheme.colorScheme.primary,
+                        size = 24.dp,
                     )
                 }
             }
@@ -841,11 +840,10 @@ private fun SurahRecitationRow(
                             .testTag("surah_downloaded_icon_$surahNumber"),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.DownloadDone,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.CHECK,
                             contentDescription = stringResource(R.string.cd_surah_downloaded, surahName),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp),
+                            size = 22.dp,
                         )
                     }
                 }
@@ -882,10 +880,10 @@ private fun SurahRecitationRow(
                         onClick = onDownloadClick,
                         modifier = Modifier.testTag("surah_download_button_$surahNumber"),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Download,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.DOWNLOAD,
                             contentDescription = stringResource(R.string.cd_download_surah, surahName),
-                            tint = NoorGold,
+                            size = 24.dp,
                         )
                     }
                 }
@@ -956,10 +954,10 @@ private fun RecitationPlayerBar(
                     onClick = onClose,
                     modifier = Modifier.testTag("player_close_button"),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.CLOSE,
                         contentDescription = stringResource(R.string.cd_recitation_stop),
-                        tint = NoorGoldLight.copy(alpha = 0.85f),
+                        size = 20.dp,
                     )
                 }
             }
@@ -1006,10 +1004,10 @@ private fun RecitationPlayerBar(
                         onClick = onPrevious,
                         modifier = Modifier.testTag("player_prev_button"),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.SkipNext, // RTL visual previous
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.SKIP_TRACK, // RTL visual previous
                             contentDescription = stringResource(R.string.cd_recitation_prev),
-                            tint = NoorGoldLight,
+                            size = 24.dp,
                         )
                     }
                     Surface(
@@ -1028,14 +1026,13 @@ private fun RecitationPlayerBar(
                                     modifier = Modifier.size(22.dp),
                                 )
                             } else {
-                                Icon(
-                                    imageVector = if (state.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                HodaAssetIcon(
+                                    assetName = if (state.isPlaying) Hoda3DIcons.PAUSE else Hoda3DIcons.PLAY,
                                     contentDescription = stringResource(
                                         if (state.isPlaying) R.string.cd_recitation_pause else R.string.cd_recitation_play,
                                         surahName,
                                     ),
-                                    tint = NoorNavySurface,
-                                    modifier = Modifier.size(26.dp),
+                                    size = 28.dp,
                                 )
                             }
                         }
@@ -1044,10 +1041,11 @@ private fun RecitationPlayerBar(
                         onClick = onNext,
                         modifier = Modifier.testTag("player_next_button"),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.SkipPrevious, // RTL visual next
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.SKIP_TRACK, // RTL visual next
                             contentDescription = stringResource(R.string.cd_recitation_next),
-                            tint = NoorGoldLight,
+                            size = 24.dp,
+                            modifier = Modifier.graphicsLayer { scaleX = -1f },
                         )
                     }
                 }

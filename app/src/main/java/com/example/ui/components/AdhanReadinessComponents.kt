@@ -16,19 +16,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.NotificationsOff
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -59,6 +51,8 @@ import com.example.notifications.PrayerAlertScheduler
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaTheme
 
 /**
  * Displays live readiness of all background permissions required for reliable automatic Adhan
@@ -117,22 +111,12 @@ fun AdhanReadinessAndTestCard(
         }
     }
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = modifier
             .fillMaxWidth()
             .testTag("adhan_readiness_card"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-        ),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (status.isFullyReady) {
-                NoorGold.copy(alpha = 0.6f)
-            } else {
-                MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
-            },
-        ),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = HodaTheme.spacing.cardElevation,
     ) {
         Column(
             modifier = Modifier
@@ -144,12 +128,20 @@ fun AdhanReadinessAndTestCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(
-                    imageVector = if (status.isFullyReady) Icons.Filled.CheckCircle else Icons.Filled.Warning,
-                    contentDescription = null,
-                    tint = if (status.isFullyReady) NoorGold else MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(20.dp),
-                )
+                if (status.isFullyReady) {
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.CHECK,
+                        contentDescription = null,
+                        size = 24.dp,
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Filled.Warning,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.adhan_readiness_title),
@@ -192,19 +184,15 @@ fun AdhanReadinessAndTestCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        imageVector = if (status.hasNotificationPermission) {
-                            Icons.Filled.NotificationsActive
+                    HodaAssetIcon(
+                        assetName = if (status.hasNotificationPermission) {
+                            Hoda3DIcons.ADHAN_BELL
                         } else {
-                            Icons.Filled.NotificationsOff
+                            Hoda3DIcons.BELL
                         },
                         contentDescription = null,
-                        tint = if (status.hasNotificationPermission) {
-                            NoorGold
-                        } else {
-                            MaterialTheme.colorScheme.error
-                        },
-                        modifier = Modifier.size(20.dp),
+                        size = 24.dp,
+                        modifier = Modifier.alpha(if (status.hasNotificationPermission) 1f else 0.45f),
                     )
                     Text(
                         text = stringResource(
@@ -233,10 +221,10 @@ fun AdhanReadinessAndTestCard(
                             .height(48.dp)
                             .testTag("adhan_status_open_settings_button"),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Settings,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.SETTINGS_GEAR,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                            size = 18.dp,
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
@@ -268,11 +256,11 @@ fun AdhanReadinessAndTestCard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.NotificationsOff,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.BELL,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(18.dp),
+                                size = 20.dp,
+                                modifier = Modifier.alpha(0.55f),
                             )
                             Text(
                                 text = stringResource(R.string.adhan_notif_permission_title),
@@ -384,15 +372,11 @@ fun AdhanReadinessAndTestCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Schedule,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.IQAMA_HOURGLASS,
                             contentDescription = null,
-                            tint = if (nextPrayerNotificationEnabled) {
-                                NoorGold
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            modifier = Modifier.size(20.dp),
+                            size = 24.dp,
+                            modifier = Modifier.alpha(if (nextPrayerNotificationEnabled) 1f else 0.5f),
                         )
                         Column(
                             modifier = Modifier.weight(1f),
@@ -449,11 +433,10 @@ fun AdhanReadinessAndTestCard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Alarm,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.BELL,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(18.dp),
+                                size = 22.dp,
                             )
                             Text(
                                 text = stringResource(R.string.adhan_exact_alarm_title),
@@ -543,11 +526,10 @@ fun AdhanReadinessAndTestCard(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             modifier = Modifier.testTag("adhan_battery_exempted_badge"),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.CheckCircle,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CHECK,
                                 contentDescription = null,
-                                tint = NoorGold,
-                                modifier = Modifier.size(16.dp),
+                                size = 18.dp,
                             )
                             Text(
                                 text = stringResource(R.string.adhan_battery_enabled_badge),
@@ -605,11 +587,10 @@ fun AdhanReadinessAndTestCard(
                         contentColor = NoorGoldLight,
                     ),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.PlayArrow,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.PLAY,
                         contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(20.dp),
+                        size = 22.dp,
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(

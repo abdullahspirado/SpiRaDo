@@ -26,12 +26,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Unified Hoda Islamic geometric card frame:
- * - Outer border: 1.dp calm gold (#C5A45D) at 40% alpha
- * - Gap: 3.dp between outer and inner lines
- * - Inner border: 0.5.dp primary emerald (#013B2C) at 15% alpha (adapted subtly on dark surfaces
- *   so the double-line rhythm stays legible without distracting from text)
- * - Four corner ornaments: delicate 6.dp rotated gold diamonds
+ * Unified Hoda elevated 3D card container (Rule 1):
+ * - Soft outer shadow: 6..10.dp (default 8.dp, darker in dark themes)
+ * - Subtle vertical gradient: +6% lighter at top -> -4% darker at bottom
+ * - Soft inner top depth shadow/highlight
+ * - Single 1.dp #C5A45D border at 25% alpha (no extra inner borders or diamonds)
+ * - Uniform 20.dp rounded corners
  */
 @Composable
 fun HodaIslamicCardFrame(
@@ -40,28 +40,47 @@ fun HodaIslamicCardFrame(
     backgroundBrush: Brush? = null,
     cornerRadius: Dp = 20.dp,
     elevation: Dp = HodaTheme.spacing.cardElevation,
-    outerBorderColor: Color = HodaTheme.colors.MutedGold.copy(alpha = 0.40f),
+    outerBorderColor: Color = HodaTheme.colors.MutedGold.copy(alpha = 0.25f),
     innerBorderColor: Color? = null,
-    diamondColor: Color = HodaTheme.colors.MutedGold.copy(alpha = 0.85f),
+    diamondColor: Color = HodaTheme.colors.MutedGold.copy(alpha = 0.25f),
     isOnDarkSurface: Boolean = HodaTheme.isDark,
-    diamondSize: Dp = 6.dp,
-    borderGap: Dp = 3.dp,
+    diamondSize: Dp = 0.dp,
+    borderGap: Dp = 0.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val shape = HodaTheme.shapes.card.takeIf { cornerRadius == 20.dp }
         ?: androidx.compose.foundation.shape.RoundedCornerShape(cornerRadius)
-    val resolvedInnerBorderColor = innerBorderColor ?: if (isOnDarkSurface) {
-        HodaTheme.colors.MutedGoldSoft.copy(alpha = 0.18f)
+
+    val resolvedElevation = elevation.coerceIn(6.dp, 10.dp)
+    val ambientShadow = if (isOnDarkSurface) {
+        Color.Black.copy(alpha = 0.58f)
     } else {
-        HodaTheme.colors.PrimaryEmerald.copy(alpha = 0.15f)
+        Color(0xFF013B2C).copy(alpha = 0.14f)
+    }
+    val spotShadow = if (isOnDarkSurface) {
+        Color.Black.copy(alpha = 0.72f)
+    } else {
+        Color(0xFF013B2C).copy(alpha = 0.20f)
     }
 
-    val backgroundModifier = if (backgroundBrush != null) {
-        Modifier.background(backgroundBrush, shape)
+    val topTint = if (isOnDarkSurface) {
+        Color(0xFFEFECE6).copy(alpha = 0.06f)
     } else {
-        Modifier.background(containerColor, shape)
+        Color(0xFFFFFDF8).copy(alpha = 0.06f)
     }
+    val bottomShade = if (isOnDarkSurface) {
+        Color(0xFF080A09).copy(alpha = 0.04f)
+    } else {
+        Color(0xFF013B2C).copy(alpha = 0.04f)
+    }
+
+    val cardBrush = backgroundBrush ?: Brush.verticalGradient(
+        colors = listOf(
+            blendOver(containerColor, topTint),
+            blendOver(containerColor, bottomShade),
+        ),
+    )
 
     val clickableModifier = if (onClick != null) {
         Modifier.clickable(onClick = onClick)
@@ -71,68 +90,61 @@ fun HodaIslamicCardFrame(
 
     Box(
         modifier = modifier
-            .shadow(elevation = elevation, shape = shape, clip = false)
+            .shadow(
+                elevation = resolvedElevation,
+                shape = shape,
+                clip = false,
+                ambientColor = ambientShadow,
+                spotColor = spotShadow,
+            )
             .clip(shape)
-            .then(backgroundModifier)
+            .background(cardBrush, shape)
             .then(clickableModifier)
             .drawWithContent {
                 drawContent()
 
-                val outerStrokePx = 1.dp.toPx()
-                val innerStrokePx = 0.5.dp.toPx()
-                val gapPx = borderGap.toPx()
-                val outerInset = outerStrokePx / 2f
-                val innerInset = outerStrokePx + gapPx + innerStrokePx / 2f
-                val outerRadiusPx = (cornerRadius.toPx() - outerInset).coerceAtLeast(2f)
-                val innerRadiusPx = (cornerRadius.toPx() - innerInset).coerceAtLeast(1f)
+                // Very subtle top inner shadow/bevel for soft 3D lift
+                val innerDepthHeight = 6.dp.toPx().coerceAtMost(size.height * 0.20f)
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            if (isOnDarkSurface) Color(0xFFFFFFFF).copy(alpha = 0.05f)
+                            else Color(0xFFFFFFFF).copy(alpha = 0.18f),
+                            Color.Transparent,
+                        ),
+                        startY = 0f,
+                        endY = innerDepthHeight,
+                    ),
+                    topLeft = Offset.Zero,
+                    size = Size(size.width, innerDepthHeight),
+                )
 
-                // Outer 1dp calm gold hairline (40% alpha)
-                val outerW = (size.width - outerInset * 2f).coerceAtLeast(0f)
-                val outerH = (size.height - outerInset * 2f).coerceAtLeast(0f)
+                // Single 1.dp #C5A45D border at 25% alpha
+                val borderWidthPx = 1.dp.toPx()
+                val inset = borderWidthPx / 2f
+                val radiusPx = (cornerRadius.toPx() - inset).coerceAtLeast(2f)
+                val borderW = (size.width - inset * 2f).coerceAtLeast(0f)
+                val borderH = (size.height - inset * 2f).coerceAtLeast(0f)
                 drawRoundRect(
                     color = outerBorderColor,
-                    topLeft = Offset(outerInset, outerInset),
-                    size = Size(outerW, outerH),
-                    cornerRadius = CornerRadius(outerRadiusPx, outerRadiusPx),
-                    style = Stroke(width = outerStrokePx),
+                    topLeft = Offset(inset, inset),
+                    size = Size(borderW, borderH),
+                    cornerRadius = CornerRadius(radiusPx, radiusPx),
+                    style = Stroke(width = borderWidthPx),
                 )
-
-                // Inner 0.5dp emerald hairline (15% alpha) separated by 3dp gap
-                val innerW = (size.width - innerInset * 2f).coerceAtLeast(0f)
-                val innerH = (size.height - innerInset * 2f).coerceAtLeast(0f)
-                if (innerW > 4f && innerH > 4f) {
-                    drawRoundRect(
-                        color = resolvedInnerBorderColor,
-                        topLeft = Offset(innerInset, innerInset),
-                        size = Size(innerW, innerH),
-                        cornerRadius = CornerRadius(innerRadiusPx, innerRadiusPx),
-                        style = Stroke(width = innerStrokePx),
-                    )
-                }
-
-                // Four delicate corner diamonds (6dp tip-to-tip) placed neatly inside the corners
-                val halfD = (diamondSize.toPx() / 2f)
-                val cornerOffset = (outerStrokePx + gapPx + innerStrokePx + halfD).coerceAtMost(
-                    minOf(size.width, size.height) * 0.22f,
-                )
-                val centers = listOf(
-                    Offset(cornerOffset, cornerOffset),
-                    Offset(size.width - cornerOffset, cornerOffset),
-                    Offset(cornerOffset, size.height - cornerOffset),
-                    Offset(size.width - cornerOffset, size.height - cornerOffset),
-                )
-                val path = Path()
-                centers.forEach { c ->
-                    path.reset()
-                    path.moveTo(c.x, c.y - halfD)
-                    path.lineTo(c.x + halfD, c.y)
-                    path.lineTo(c.x, c.y + halfD)
-                    path.lineTo(c.x - halfD, c.y)
-                    path.close()
-                    drawPath(path = path, color = diamondColor)
-                }
             },
         content = content,
+    )
+}
+
+private fun blendOver(base: Color, overlay: Color): Color {
+    val a = overlay.alpha
+    val inv = 1f - a
+    return Color(
+        red = (base.red * inv + overlay.red * a).coerceIn(0f, 1f),
+        green = (base.green * inv + overlay.green * a).coerceIn(0f, 1f),
+        blue = (base.blue * inv + overlay.blue * a).coerceIn(0f, 1f),
+        alpha = base.alpha,
     )
 }
 

@@ -26,23 +26,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.NightsStay
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.WbSunny
-import androidx.compose.material.icons.filled.WbTwilight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,7 +58,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -96,10 +84,13 @@ import com.example.notifications.AdhanSystemStatusHelper
 import com.example.notifications.PrayerAlertScheduler
 import com.example.ui.LocationSyncState
 import com.example.ui.components.AdhanSoundSectionCard
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.components.LocationFeedbackBanner
 import com.example.ui.components.LocationPermissionRationaleDialog
 import com.example.ui.components.QiblaCompassSection
 import com.example.ui.components.hasAnyLocationPermission
+import com.example.ui.components.prayerIconAssetName
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavyDeep
@@ -107,6 +98,7 @@ import com.example.ui.theme.NoorNavySurface
 import com.example.ui.theme.hoda.HodaGoldHairline
 import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaTheme
+import com.example.ui.theme.hoda.SafeDrawableImage
 import java.util.Locale
 import kotlinx.coroutines.delay
 
@@ -253,12 +245,12 @@ fun PrayerTimesScreen(
             emptyList()
         } else {
             listOf(
-                PrayerScheduleRow(PrayerType.FAJR, todayPrayerTime.fajrEpochMs, Icons.Filled.WbTwilight),
-                PrayerScheduleRow(PrayerType.SUNRISE, todayPrayerTime.sunriseEpochMs, Icons.Filled.WbSunny),
-                PrayerScheduleRow(PrayerType.DHUHR, todayPrayerTime.dhuhrEpochMs, Icons.Filled.WbSunny),
-                PrayerScheduleRow(PrayerType.ASR, todayPrayerTime.asrEpochMs, Icons.Filled.AccessTime),
-                PrayerScheduleRow(PrayerType.MAGHRIB, todayPrayerTime.maghribEpochMs, Icons.Filled.WbTwilight),
-                PrayerScheduleRow(PrayerType.ISHA, todayPrayerTime.ishaEpochMs, Icons.Filled.NightsStay),
+                PrayerScheduleRow(PrayerType.FAJR, todayPrayerTime.fajrEpochMs, prayerIconAssetName(PrayerType.FAJR)),
+                PrayerScheduleRow(PrayerType.SUNRISE, todayPrayerTime.sunriseEpochMs, prayerIconAssetName(PrayerType.SUNRISE)),
+                PrayerScheduleRow(PrayerType.DHUHR, todayPrayerTime.dhuhrEpochMs, prayerIconAssetName(PrayerType.DHUHR)),
+                PrayerScheduleRow(PrayerType.ASR, todayPrayerTime.asrEpochMs, prayerIconAssetName(PrayerType.ASR)),
+                PrayerScheduleRow(PrayerType.MAGHRIB, todayPrayerTime.maghribEpochMs, prayerIconAssetName(PrayerType.MAGHRIB)),
+                PrayerScheduleRow(PrayerType.ISHA, todayPrayerTime.ishaEpochMs, prayerIconAssetName(PrayerType.ISHA)),
             )
         }
     }
@@ -292,7 +284,11 @@ fun PrayerTimesScreen(
                             shape = SegmentedButtonDefaults.itemShape(0, 2),
                             modifier = Modifier.testTag("prayer_tab_schedule"),
                             icon = {
-                                Icon(Icons.Filled.AccessTime, contentDescription = null, modifier = Modifier.size(16.dp))
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.IQAMA_HOURGLASS,
+                                    contentDescription = null,
+                                    size = 20.dp,
+                                )
                             },
                         ) {
                             Text("مواقيت الصلاة")
@@ -303,7 +299,13 @@ fun PrayerTimesScreen(
                             shape = SegmentedButtonDefaults.itemShape(1, 2),
                             modifier = Modifier.testTag("prayer_tab_qibla"),
                             icon = {
-                                Icon(Icons.Filled.Explore, contentDescription = null, modifier = Modifier.size(16.dp))
+                                SafeDrawableImage(
+                                    resId = R.drawable.qibla_compass_3d,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Fit,
+                                    maxDimensionPx = 128,
+                                    modifier = Modifier.size(20.dp),
+                                )
                             },
                         ) {
                             Text("بوصلة القبلة")
@@ -427,11 +429,10 @@ fun PrayerTimesScreen(
                             contentColor = HodaTheme.colors.OnEmerald,
                         ),
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.ADHAN_BELL,
                             contentDescription = null,
-                            tint = HodaTheme.colors.HeroCountdownGold,
-                            modifier = Modifier.size(20.dp),
+                            size = 24.dp,
                         )
                         Spacer(modifier = Modifier.size(8.dp))
                         Text(
@@ -452,11 +453,10 @@ fun PrayerTimesScreen(
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Tune,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.SETTINGS_GEAR,
                             contentDescription = null,
-                            tint = NoorGold,
-                            modifier = Modifier.size(18.dp),
+                            size = 22.dp,
                         )
                         Spacer(modifier = Modifier.size(8.dp))
                         Text(
@@ -585,10 +585,10 @@ fun PrayerTimesScreen(
 
             if (scheduleRows.isEmpty()) {
                 item {
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        elevation = HodaTheme.spacing.cardElevation,
                     ) {
                         Box(
                             modifier = Modifier
@@ -641,7 +641,7 @@ fun PrayerTimesScreen(
                                 ) {
                                     Box(
                                         modifier = Modifier
-                                            .size(40.dp)
+                                            .size(44.dp)
                                             .clip(RoundedCornerShape(12.dp))
                                             .background(
                                                 if (isNext) {
@@ -652,11 +652,10 @@ fun PrayerTimesScreen(
                                             ),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Icon(
-                                            imageVector = row.icon,
+                                        HodaAssetIcon(
+                                            assetName = row.iconAsset,
                                             contentDescription = null,
-                                            tint = if (isNext) NoorGold else MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(20.dp),
+                                            size = 34.dp,
                                         )
                                     }
                                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -716,11 +715,10 @@ fun PrayerTimesScreen(
                                             .height(48.dp)
                                             .testTag("prayer_play_adhan_$rowKey"),
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.PlayArrow,
+                                        HodaAssetIcon(
+                                            assetName = Hoda3DIcons.PLAY,
                                             contentDescription = stringResource(R.string.prayer_play_adhan_cd, row.type.displayNameAr),
-                                            tint = if (isNext) NoorGoldLight else HodaTheme.colors.MutedGoldDeep,
-                                            modifier = Modifier.size(18.dp),
+                                            size = 20.dp,
                                         )
                                         Spacer(modifier = Modifier.size(4.dp))
                                         Text(
@@ -825,16 +823,15 @@ fun PrayerTimesScreen(
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .size(48.dp)
+                                    .clip(RoundedCornerShape(14.dp))
                                     .background(MaterialTheme.colorScheme.primaryContainer),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.CalendarMonth,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.IMSAKIYA_TABLE,
                                     contentDescription = null,
-                                    tint = HodaTheme.colors.MutedGoldDeep,
-                                    modifier = Modifier.size(22.dp),
+                                    size = 34.dp,
                                 )
                             }
                             Column(
@@ -854,10 +851,11 @@ fun PrayerTimesScreen(
                                     maxLines = 2,
                                 )
                             }
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.BACK_ARROW,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                size = 20.dp,
+                                modifier = Modifier.graphicsLayer { scaleX = -1f },
                             )
                         }
                     }
@@ -883,11 +881,11 @@ fun PrayerTimesScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                         )
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.BACK_ARROW,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp),
+                            size = 18.dp,
+                            modifier = Modifier.graphicsLayer { scaleX = -1f },
                         )
                     }
                 }
@@ -899,7 +897,7 @@ fun PrayerTimesScreen(
 private data class PrayerScheduleRow(
     val type: PrayerType,
     val epochMs: Long,
-    val icon: ImageVector,
+    val iconAsset: String,
 )
 
 @Composable
@@ -1052,11 +1050,10 @@ private fun AdhanPerPrayerTogglesCard(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(bottom = 4.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Filled.NotificationsActive,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.ADHAN_BELL,
                     contentDescription = null,
-                    tint = NoorGold,
-                    modifier = Modifier.size(20.dp),
+                    size = 28.dp,
                 )
                 Text(
                     text = stringResource(R.string.prayer_adhan_toggles_title),

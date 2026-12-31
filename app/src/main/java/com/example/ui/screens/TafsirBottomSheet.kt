@@ -14,22 +14,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
@@ -46,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,10 +52,13 @@ import com.example.domain.quran.MushafFormatting
 import com.example.domain.quran.MushafSurah
 import com.example.domain.tafsir.AyahTafsirEntry
 import com.example.domain.tafsir.TafsirWordAligner
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
 import com.example.ui.theme.hoda.AmiriQuranFontFamily
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -166,10 +162,20 @@ fun TafsirBottomSheet(
                         selected = selectedTabIndex == 0,
                         onClick = { selectedTabIndex = 0 },
                         text = {
-                            Text(
-                                text = stringResource(R.string.tafsir_tab_explanation),
-                                fontWeight = if (selectedTabIndex == 0) FontWeight.Bold else FontWeight.Medium,
-                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.TAFSIR_BOOK,
+                                    contentDescription = null,
+                                    size = 20.dp,
+                                )
+                                Text(
+                                    text = stringResource(R.string.tafsir_tab_explanation),
+                                    fontWeight = if (selectedTabIndex == 0) FontWeight.Bold else FontWeight.Medium,
+                                )
+                            }
                         },
                         modifier = Modifier.testTag("tafsir_tab_explanation"),
                     )
@@ -177,10 +183,20 @@ fun TafsirBottomSheet(
                         selected = selectedTabIndex == 1,
                         onClick = { selectedTabIndex = 1 },
                         text = {
-                            Text(
-                                text = stringResource(R.string.tafsir_tab_words),
-                                fontWeight = if (selectedTabIndex == 1) FontWeight.Bold else FontWeight.Medium,
-                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.WORD_MEANING,
+                                    contentDescription = null,
+                                    size = 20.dp,
+                                )
+                                Text(
+                                    text = stringResource(R.string.tafsir_tab_words),
+                                    fontWeight = if (selectedTabIndex == 1) FontWeight.Bold else FontWeight.Medium,
+                                )
+                            }
                         },
                         modifier = Modifier.testTag("tafsir_tab_words"),
                     )
@@ -237,13 +253,9 @@ fun TafsirBottomSheet(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 alignedWords.forEachIndexed { index, wordItem ->
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = MaterialTheme.colorScheme.background,
-                                        border = BorderStroke(
-                                            width = 0.75.dp,
-                                            color = HodaTheme.colors.MutedGold.copy(alpha = 0.30f),
-                                        ),
+                                    HodaIslamicCardFrame(
+                                        containerColor = MaterialTheme.colorScheme.background,
+                                        elevation = HodaTheme.spacing.cardElevation,
                                         modifier = Modifier.fillMaxWidth(),
                                     ) {
                                         Row(
@@ -282,13 +294,12 @@ fun TafsirBottomSheet(
             }
 
             // Ayah text card (always below the tabs)
-            Card(
+            HodaIslamicCardFrame(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("tafsir_ayah_text_card"),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
-                border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.45f)),
+                containerColor = MaterialTheme.colorScheme.background,
+                elevation = HodaTheme.spacing.cardElevation,
             ) {
                 Text(
                     text = MushafFormatting.formatAyahForDisplay(ayah.text, ayah.ayah),
@@ -321,11 +332,11 @@ fun TafsirBottomSheet(
                     shape = RoundedCornerShape(14.dp),
                     border = BorderStroke(1.dp, NoorGold),
                 ) {
-                    Icon(
-                        imageVector = if (isBookmarked) Icons.Filled.Bookmark else Icons.Filled.BookmarkAdd,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.BOOKMARK,
                         contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
+                        size = 20.dp,
+                        modifier = Modifier.alpha(if (isBookmarked) 1f else 0.72f),
                     )
                     Spacer(modifier = Modifier.size(6.dp))
                     Text(
@@ -352,11 +363,10 @@ fun TafsirBottomSheet(
                         contentColor = NoorGoldLight,
                     ),
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.PlaylistAddCheck,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.WIRD_LIST,
                         contentDescription = null,
-                        tint = NoorGold,
-                        modifier = Modifier.size(18.dp),
+                        size = 20.dp,
                     )
                     Spacer(modifier = Modifier.size(6.dp))
                     Text(
