@@ -681,4 +681,12 @@
     <string name="settings_recitations_delete_confirm_body">سيتم حذف جميع السور المنزّلة (%1$s) من التطبيق، ويمكنك تنزيلها مجددًا في أي وقت.</string>
     <string name="settings_recitations_delete_confirm_action">امسح</string>
     <string name="settings_recitations_empty_storage">لا توجد تلاوات منزّلة حاليًا.</string>
+
+    <!-- Appearance / Themes (المظهر) -->
+    <string name="appearance_screen_title">المظهر</string>
+    <string name="appearance_screen_subtitle">اختر الثيم المفضل للتطبيق. يتم حفظ اختيارك تلقائيًا.</string>
+    <string name="appearance_current_value">الثيم الحالي: %1$s</string>
+    <string name="appearance_mushaf_note">تظل صفحة المصحف باللون الكريمي في جميع الثيمات لراحة العين أثناء القراءة.</string>
+    <string name="cd_appearance_back">العودة من شاشة المظهر</string>
+    <string name="cd_appearance_selected">الثيم المفعّل</string>
 </resources>

@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -388,6 +389,21 @@ private fun HomeNextPrayerHeroCard(
                 .matchParentSize()
                 .testTag("home_hero_bg_image"),
         )
+
+        val heroOverlayTop = HodaTheme.palette.heroOverlayTop
+        val heroOverlayBottom = HodaTheme.palette.heroOverlayBottom
+        if (heroOverlayTop != Color.Transparent || heroOverlayBottom != Color.Transparent) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(heroOverlayTop, heroOverlayBottom),
+                        ),
+                    )
+                    .testTag("home_hero_theme_overlay"),
+            )
+        }
 
         Column(
             modifier = Modifier
@@ -782,11 +798,7 @@ private fun HomeShortcutTile(
     val ruqyahBoldFont = remember(context) {
         resolveSafeAmiriBoldFontFamily(context)
     }
-    val tileBackground = if (HodaTheme.isDark) {
-        HodaTheme.colors.DarkShortcutTile
-    } else {
-        HodaTheme.colors.ShortcutCreamTile
-    }
+    val tileBackground = HodaTheme.palette.shortcutTile
 
     Column(
         modifier = modifier

@@ -136,6 +136,7 @@ fun SettingsScreen(
     onToggleSunriseAlert: (Boolean) -> Unit = {},
     onUpdateIqamahMinutes: (PrayerType, Int) -> Unit = { _, _ -> },
     todayPrayerTime: PrayerTime? = null,
+    onOpenAppearance: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
 
@@ -198,9 +199,17 @@ fun SettingsScreen(
                 )
             }
             item {
-                ThemeModeSelectorCard(
-                    selectedMode = preferences.themeMode,
-                    onThemeModeChange = onThemeModeChange,
+                val displayTheme = when (preferences.themeMode) {
+                    AppThemeMode.DARK -> AppThemeMode.NAVY
+                    AppThemeMode.SYSTEM -> AppThemeMode.LIGHT
+                    else -> preferences.themeMode
+                }
+                SettingsActionRowCard(
+                    title = stringResource(R.string.appearance_screen_title),
+                    subtitle = stringResource(R.string.appearance_current_value, displayTheme.labelAr),
+                    icon = Icons.Filled.Palette,
+                    onClick = onOpenAppearance,
+                    testTag = "settings_open_appearance_button",
                 )
             }
 

@@ -4,10 +4,28 @@ import com.example.domain.adhan.AdhanSoundPreferences
 import com.example.domain.prayer.IqamahDurations
 import com.example.domain.salawat.SalawatReminderPreferences
 
-enum class AppThemeMode(val labelAr: String) {
-    SYSTEM("حسب النظام"),
-    LIGHT("فاتح"),
-    DARK("داكن"),
+enum class AppThemeMode(
+    val labelAr: String,
+    val descriptionAr: String = "",
+    val isDarkPalette: Boolean = false,
+) {
+    SYSTEM("حسب النظام", "يتبع وضع الجهاز", isDarkPalette = false),
+    LIGHT("فاتح", "كريمي وأخضر زمردي وذهبي", isDarkPalette = false),
+    NAVY("كحلي", "كحلي غامق هادئ مع ذهبي", isDarkPalette = true),
+    BLACK("أسود", "أسود OLED مع ذهبي", isDarkPalette = true),
+    PURPLE("بنفسجي", "بنفسجي ملكي غامق مع ذهبي", isDarkPalette = true),
+    TEAL("تركواز", "أخضر مزرق غامق مع ذهبي", isDarkPalette = true),
+    DARK("داكن", "كحلي وأخضر داكن", isDarkPalette = true);
+
+    companion object {
+        val SELECTABLE_THEMES: List<AppThemeMode> = listOf(
+            LIGHT,
+            NAVY,
+            BLACK,
+            PURPLE,
+            TEAL,
+        )
+    }
 }
 
 enum class LocationMode(val labelAr: String) {

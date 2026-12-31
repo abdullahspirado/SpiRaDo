@@ -127,11 +127,9 @@ fun QuranScreen(
     onPlayCurrentSurah: ((Int) -> Unit)? = null,
     playingSurahNumber: Int? = null,
 ) {
-    val isNightMode = mushafNightModeOverride ?: when (themeMode) {
-        AppThemeMode.DARK -> true
-        AppThemeMode.LIGHT -> false
-        AppThemeMode.SYSTEM -> isSystemInDarkTheme()
-    }
+    // Keep the Mushaf reading surface cream across all 5 app themes for comfortable reading,
+    // unless the user explicitly toggles the Mushaf-only night mode button.
+    val isNightMode = mushafNightModeOverride ?: false
 
     LaunchedEffect(actionFeedback) {
         if (actionFeedback != null) {

@@ -80,6 +80,7 @@ import com.example.ui.screens.AboutScreen
 import com.example.ui.screens.AdhkarAndWirdScreen
 import com.example.ui.screens.AppErrorLogsScreen
 import com.example.ui.screens.AppHealthScreen
+import com.example.ui.screens.AppearanceScreen
 import com.example.ui.screens.HomeFoundationScreen
 import com.example.domain.gooddeeds.GoodDeedsPlanner
 import com.example.domain.prayer.CalendarDate
@@ -126,9 +127,8 @@ fun NoorApp(
     }
 
     val isDark = when (activeTheme) {
-        AppThemeMode.DARK -> true
-        AppThemeMode.LIGHT -> false
         AppThemeMode.SYSTEM -> isSystemInDarkTheme()
+        else -> activeTheme.isDarkPalette
     }
 
     val context = LocalContext.current
@@ -386,6 +386,7 @@ private fun NoorMainShell(
         tab == NoorTab.ADHKAR -> currentRoute == NoorRoutes.TASBEEH ||
             currentRoute == NoorRoutes.SMART_TASBEEH
         tab == NoorTab.MORE -> currentRoute == NoorRoutes.SETTINGS ||
+            currentRoute == NoorRoutes.APPEARANCE ||
             currentRoute == NoorRoutes.ABOUT ||
             currentRoute == NoorRoutes.ZAKAT_CALCULATOR ||
             currentRoute == NoorRoutes.SALAWAT_SETTINGS ||
@@ -1041,6 +1042,18 @@ private fun NoorNavHost(
                 onToggleSunriseAlert = viewModel::setSunriseAlertEnabled,
                 onUpdateIqamahMinutes = viewModel::setIqamahMinutesForPrayer,
                 todayPrayerTime = state.todayPrayerTime,
+                onOpenAppearance = {
+                    navController.navigate(NoorRoutes.APPEARANCE) {
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
+        composable(NoorRoutes.APPEARANCE) {
+            AppearanceScreen(
+                selectedMode = state.preferences.themeMode,
+                onSelectTheme = viewModel::setThemeMode,
+                onBack = { navController.popBackStack() },
             )
         }
         composable(NoorRoutes.SELF_REFLECTION) {
