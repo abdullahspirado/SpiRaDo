@@ -92,6 +92,9 @@ import com.example.ui.screens.QuranScreen
 import com.example.ui.screens.RuqyahScreen
 import com.example.ui.screens.SalawatSettingsScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.domain.recitations.RecitersCatalog
+import com.example.notifications.RecitationPlaybackService
+import com.example.ui.screens.RecitationsScreen
 import com.example.domain.stories.StoriesCatalog
 import com.example.ui.screens.SmartTasbeehRoute
 import com.example.ui.screens.StoriesScreen
@@ -378,7 +381,8 @@ private fun NoorMainShell(
         tab == NoorTab.HOME -> currentRoute == NoorRoutes.SELF_REFLECTION ||
             currentRoute == NoorRoutes.GOOD_DEEDS_ARCHIVE ||
             currentRoute == NoorRoutes.RUQYAH ||
-            currentRoute == NoorRoutes.STORIES
+            currentRoute == NoorRoutes.STORIES ||
+            currentRoute == NoorRoutes.RECITATIONS
         tab == NoorTab.ADHKAR -> currentRoute == NoorRoutes.TASBEEH ||
             currentRoute == NoorRoutes.SMART_TASBEEH
         tab == NoorTab.MORE -> currentRoute == NoorRoutes.SETTINGS ||
@@ -621,8 +625,24 @@ private fun NoorNavHost(
     onConsumeOpenQibla: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val goodDeedsStore = LocalAppContainer.current.goodDeedsStore
+    val appContainer = LocalAppContainer.current
+    val navContext = LocalContext.current
+    val goodDeedsStore = appContainer.goodDeedsStore
     val goodDeedsScope = rememberCoroutineScope()
+    var recitersCatalog by remember { mutableStateOf<RecitersCatalog?>(null) }
+    val selectedReciterId by appContainer.recitersRepository.selectedReciterId.collectAsStateWithLifecycle()
+    val recitationPlaybackState by RecitationPlaybackService.state.collectAsStateWithLifecycle()
+    val currentNavRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+    LaunchedEffect(recitationPlaybackState.errorMessageAr, currentNavRoute) {
+        val msg = recitationPlaybackState.errorMessageAr
+        if (msg != null && currentNavRoute != NoorRoutes.RECITATIONS) {
+            android.widget.Toast.makeText(navContext, msg, android.widget.Toast.LENGTH_SHORT).show()
+            RecitationPlaybackService.clearError()
+        }
+    }
+    LaunchedEffect(appContainer) {
+        recitersCatalog = runCatching { appContainer.recitersRepository.loadCatalog() }.getOrNull()
+    }
     val todayCalendarDate = remember(state.todayDateIso, state.preferences.timeZoneId) {
         CalendarDate.tryParseIso(state.todayDateIso) ?: CalendarDate.todayIn(state.preferences.timeZoneId)
     }
@@ -727,6 +747,13 @@ private fun NoorNavHost(
                                     launchSingleTop = true
                                 }
                             },
+                            onNavigateToRecitations = recitersCatalog?.let {
+                                {
+                                    navController.navigate(NoorRoutes.RECITATIONS) {
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
                         )
                     }
                     NoorTab.PRAYER -> {
@@ -801,6 +828,33 @@ private fun NoorNavHost(
                             loadError = state.mushafLoadError,
                             onRetryLoad = viewModel::retryLoadMushaf,
                             precomputedSearchIndex = state.quranSearchIndex,
+                            onPlayCurrentSurah = recitersCatalog?.let { catalog ->
+                                { surahNumber ->
+                                    val reciter = appContainer.recitersRepository.getSelectedReciterOrFirst(catalog)
+                                    if (reciter != null) {
+                                        val isSamePlaying = recitationPlaybackState.activeReciterId == reciter.id &&
+                                            recitationPlaybackState.activeSurahNumber == surahNumber &&
+                                            (recitationPlaybackState.isPlaying || recitationPlaybackState.isPaused)
+                                        if (isSamePlaying) {
+                                            RecitationPlaybackService.togglePause(navContext)
+                                        } else {
+                                            RecitationPlaybackService.playSurah(navContext, reciter.id, surahNumber)
+                                        }
+                                    }
+                                }
+                            },
+                            playingSurahNumber = if (
+                                recitationPlaybackState.isPlaying &&
+                                recitationPlaybackState.activeReciterId == (
+                                    recitersCatalog?.let {
+                                        appContainer.recitersRepository.getSelectedReciterOrFirst(it)?.id
+                                    } ?: selectedReciterId
+                                )
+                            ) {
+                                recitationPlaybackState.activeSurahNumber
+                            } else {
+                                null
+                            },
                         )
                     }
                     NoorTab.ADHKAR -> {
@@ -875,6 +929,13 @@ private fun NoorNavHost(
                             onOpenZakatCalculator = {
                                 navController.navigate(NoorRoutes.ZAKAT_CALCULATOR) {
                                     launchSingleTop = true
+                                }
+                            },
+                            onOpenRecitations = recitersCatalog?.let {
+                                {
+                                    navController.navigate(NoorRoutes.RECITATIONS) {
+                                        launchSingleTop = true
+                                    }
                                 }
                             },
                         )
@@ -1110,6 +1171,12 @@ private fun NoorNavHost(
                 isLoading = isStoriesLoading,
                 onBack = { navController.popBackStack() },
                 onRetry = { retryTrigger++ },
+            )
+        }
+        composable(NoorRoutes.RECITATIONS) {
+            RecitationsScreen(
+                catalog = recitersCatalog,
+                onBack = { navController.popBackStack() },
             )
         }
     }

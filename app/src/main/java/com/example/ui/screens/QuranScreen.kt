@@ -29,6 +29,8 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.TextDecrease
 import androidx.compose.material.icons.filled.TextIncrease
@@ -122,6 +124,8 @@ fun QuranScreen(
     loadError: String? = null,
     onRetryLoad: () -> Unit = {},
     precomputedSearchIndex: QuranSearchIndex? = null,
+    onPlayCurrentSurah: ((Int) -> Unit)? = null,
+    playingSurahNumber: Int? = null,
 ) {
     val isNightMode = mushafNightModeOverride ?: when (themeMode) {
         AppThemeMode.DARK -> true
@@ -186,6 +190,7 @@ fun QuranScreen(
     var pendingJumpPage by rememberSaveable { mutableStateOf<Int?>(null) }
     var highlightedSearchAyahKey by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var selectedAyah by remember { mutableStateOf<SelectedMushafAyah?>(null) }
+    var tafsirAyah by remember { mutableStateOf<SelectedMushafAyah?>(null) }
 
     LaunchedEffect(showSearchScreen, pendingJumpPage) {
         val target = pendingJumpPage
@@ -262,6 +267,14 @@ fun QuranScreen(
                 onIncreaseFont = { onFontSizeChange((fontSizeSp + 2f).coerceAtMost(36f)) },
                 onToggleNightMode = { onToggleNightMode(!isNightMode) },
                 onOpenAbout = onOpenAbout,
+                onPlaySurah = onPlayCurrentSurah?.let { playFn ->
+                    val activeSurahNum = surahsOnCurrentPage.firstOrNull()?.number
+                    if (activeSurahNum != null) {
+                        { playFn(activeSurahNum) }
+                    } else null
+                },
+                isCurrentSurahPlaying = playingSurahNumber != null &&
+                    playingSurahNumber == surahsOnCurrentPage.firstOrNull()?.number,
             )
 
             if (actionFeedback != null) {
@@ -300,7 +313,19 @@ fun QuranScreen(
                     fontSizeSp = fontSizeSp,
                     isNightMode = isNightMode,
                     bookmarkedKeys = bookmarkedKeys,
-                    selectedAyahKey = selectedAyah?.let { it.surah.number to it.ayah.ayah } ?: highlightedSearchAyahKey,
+                    selectedAyahKey = tafsirAyah?.let { it.surah.number to it.ayah.ayah }
+                        ?: selectedAyah?.let { it.surah.number to it.ayah.ayah }
+                        ?: highlightedSearchAyahKey,
+                    onAyahTap = { ayah ->
+                        highlightedSearchAyahKey = null
+                        val surah = mushaf.surahByNumber(ayah.surah) ?: return@MushafPageView
+                        tafsirAyah = SelectedMushafAyah(
+                            surah = surah,
+                            ayah = ayah,
+                            pageNumber = page.page,
+                            juzNumber = page.juz,
+                        )
+                    },
                     onAyahLongPress = { ayah ->
                         highlightedSearchAyahKey = null
                         val surah = mushaf.surahByNumber(ayah.surah) ?: return@MushafPageView
@@ -360,6 +385,33 @@ fun QuranScreen(
             },
         )
     }
+
+    tafsirAyah?.let { chosen ->
+        TafsirBottomSheet(
+            surah = chosen.surah,
+            ayah = chosen.ayah,
+            pageNumber = chosen.pageNumber,
+            juzNumber = chosen.juzNumber,
+            isBookmarked = (chosen.surah.number to chosen.ayah.ayah) in bookmarkedKeys,
+            onDismiss = { tafsirAyah = null },
+            onToggleBookmark = {
+                onToggleAyahBookmark(
+                    chosen.surah,
+                    chosen.ayah,
+                    chosen.pageNumber,
+                    chosen.juzNumber,
+                )
+            },
+            onAddToDailyWird = {
+                onAddAyahToDailyWird(
+                    chosen.surah,
+                    chosen.ayah,
+                    chosen.pageNumber,
+                    chosen.juzNumber,
+                )
+            },
+        )
+    }
 }
 
 @Composable
@@ -376,6 +428,8 @@ private fun MushafTopBar(
     onIncreaseFont: () -> Unit,
     onToggleNightMode: () -> Unit,
     onOpenAbout: () -> Unit,
+    onPlaySurah: (() -> Unit)? = null,
+    isCurrentSurahPlaying: Boolean = false,
 ) {
     val barBg = if (isNightMode) HodaColors.DarkCard else HodaColors.MushafTopBarLight
     val accentGold = if (isNightMode) HodaColors.MutedGoldSoft else HodaColors.MutedGoldDeep
@@ -388,7 +442,7 @@ private fun MushafTopBar(
         shadowElevation = 2.dp,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            // Mushaf Header Row: Surah Name(s) + Prominent Search Button + Juz Number
+            // Mushaf Header Row: Surah Name(s) + Play button + Prominent Search Button + Juz Number
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -408,6 +462,18 @@ private fun MushafTopBar(
                         .weight(1f)
                         .testTag("mushaf_header_surah"),
                 )
+                if (onPlaySurah != null) {
+                    IconButton(
+                        onClick = onPlaySurah,
+                        modifier = Modifier.testTag("mushaf_play_surah_button"),
+                    ) {
+                        Icon(
+                            imageVector = if (isCurrentSurahPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                            contentDescription = stringResource(R.string.cd_mushaf_play_surah),
+                            tint = accentGold,
+                        )
+                    }
+                }
                 Surface(
                     onClick = onOpenSearch,
                     modifier = Modifier
@@ -566,6 +632,7 @@ private fun MushafPageView(
     isNightMode: Boolean,
     bookmarkedKeys: Set<Pair<Int, Int>>,
     selectedAyahKey: Pair<Int, Int>?,
+    onAyahTap: (MushafAyah) -> Unit,
     onAyahLongPress: (MushafAyah) -> Unit,
 ) {
     val frameGold = HodaColors.MutedGold
@@ -672,6 +739,7 @@ private fun MushafPageView(
                             bookmarkedKeys = bookmarkedKeys,
                             selectedAyahKey = selectedAyahKey,
                             centeredLayout = page.page <= 2,
+                            onAyahTap = onAyahTap,
                             onAyahLongPress = onAyahLongPress,
                         )
                     }
@@ -733,6 +801,7 @@ private fun MushafContinuousAyahParagraph(
     bookmarkedKeys: Set<Pair<Int, Int>>,
     selectedAyahKey: Pair<Int, Int>?,
     centeredLayout: Boolean,
+    onAyahTap: (MushafAyah) -> Unit,
     onAyahLongPress: (MushafAyah) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -792,29 +861,39 @@ private fun MushafContinuousAyahParagraph(
         modifier = Modifier
             .fillMaxWidth()
             .pointerInput(annotatedParagraph, segment) {
-                detectTapGestures(
-                    onLongPress = { offset ->
-                        val layout = textLayoutResult ?: return@detectTapGestures
-                        val rawOffset = layout.getOffsetForPosition(offset)
-                        val maxIdx = (annotatedParagraph.length - 1).coerceAtLeast(0)
-                        val clamped = rawOffset.coerceIn(0, maxIdx)
-                        var hitAnnotation = annotatedParagraph
-                            .getStringAnnotations(AYAH_ANNOTATION_TAG, clamped, clamped)
-                            .firstOrNull()
-                        if (hitAnnotation == null) {
-                            for (delta in 1..8) {
-                                val back = (clamped - delta).coerceAtLeast(0)
-                                val fwd = (clamped + delta).coerceAtMost(maxIdx)
-                                hitAnnotation = annotatedParagraph
-                                    .getStringAnnotations(AYAH_ANNOTATION_TAG, back, back)
+                fun findAyahAtOffset(offset: androidx.compose.ui.geometry.Offset): MushafAyah? {
+                    val layout = textLayoutResult ?: return null
+                    val rawOffset = layout.getOffsetForPosition(offset)
+                    val maxIdx = (annotatedParagraph.length - 1).coerceAtLeast(0)
+                    val clamped = rawOffset.coerceIn(0, maxIdx)
+                    var hitAnnotation = annotatedParagraph
+                        .getStringAnnotations(AYAH_ANNOTATION_TAG, clamped, clamped)
+                        .firstOrNull()
+                    if (hitAnnotation == null) {
+                        for (delta in 1..8) {
+                            val back = (clamped - delta).coerceAtLeast(0)
+                            val fwd = (clamped + delta).coerceAtMost(maxIdx)
+                            hitAnnotation = annotatedParagraph
+                                .getStringAnnotations(AYAH_ANNOTATION_TAG, back, back)
+                                .firstOrNull()
+                                ?: annotatedParagraph
+                                    .getStringAnnotations(AYAH_ANNOTATION_TAG, fwd, fwd)
                                     .firstOrNull()
-                                    ?: annotatedParagraph
-                                        .getStringAnnotations(AYAH_ANNOTATION_TAG, fwd, fwd)
-                                        .firstOrNull()
-                                if (hitAnnotation != null) break
-                            }
+                            if (hitAnnotation != null) break
                         }
-                        val targetAyah = hitAnnotation?.let { ayahsByKey[it.item] }
+                    }
+                    return hitAnnotation?.let { ayahsByKey[it.item] }
+                }
+
+                detectTapGestures(
+                    onTap = { offset ->
+                        val targetAyah = findAyahAtOffset(offset)
+                        if (targetAyah != null) {
+                            onAyahTap(targetAyah)
+                        }
+                    },
+                    onLongPress = { offset ->
+                        val targetAyah = findAyahAtOffset(offset)
                         if (targetAyah != null) {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onAyahLongPress(targetAyah)

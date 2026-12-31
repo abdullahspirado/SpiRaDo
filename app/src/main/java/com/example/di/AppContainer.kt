@@ -24,9 +24,11 @@ import com.example.data.repository.HisnAlMuslimRepository
 import com.example.data.repository.NoorLocalRepository
 import com.example.data.repository.PrayerRepository
 import com.example.data.repository.QuranRepository
+import com.example.data.repository.RecitersRepository
 import com.example.data.repository.RuqyahRepository
 import com.example.data.repository.SelfReflectionRepository
 import com.example.data.repository.StoriesRepository
+import com.example.data.repository.TafsirRepository
 import com.example.domain.prayer.PrayerCalculatorService
 import com.example.domain.prayer.PrayerTimeCalculator
 import com.example.notifications.FastingReminderScheduler
@@ -57,6 +59,8 @@ interface AppContainer {
     val locationProvider: LocationProvider
     val prayerRepository: PrayerRepository
     val quranRepository: QuranRepository
+    val tafsirRepository: TafsirRepository
+    val recitersRepository: RecitersRepository
     val ruqyahRepository: RuqyahRepository
     val storiesRepository: StoriesRepository
     val hisnAlMuslimRepository: HisnAlMuslimRepository
@@ -149,6 +153,14 @@ class DefaultAppContainer(context: Context) : AppContainer {
             bookmarkDao = quranBookmarkDao,
             dailyWirdDao = dailyWirdDao,
         )
+    }
+
+    override val tafsirRepository: TafsirRepository by lazy {
+        TafsirRepository(context = appContext)
+    }
+
+    override val recitersRepository: RecitersRepository by lazy {
+        RecitersRepository(context = appContext)
     }
 
     override val ruqyahRepository: RuqyahRepository by lazy {

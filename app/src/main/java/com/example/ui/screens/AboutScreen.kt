@@ -287,6 +287,46 @@ fun AboutScreen(
                 }
             }
 
+            // Tafsir & Word Meanings Attribution (Tafsir Center, CC BY 4.0)
+            item {
+                HodaIslamicCardFrame(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("about_tafsir_card"),
+                    containerColor = MaterialTheme.colorScheme.surface,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                                contentDescription = null,
+                                tint = NoorGold,
+                            )
+                            Text(
+                                text = stringResource(R.string.about_tafsir_source_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.about_tafsir_source_line),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.testTag("about_tafsir_source_text"),
+                        )
+                    }
+                }
+            }
+
             item {
                 HodaIslamicCardFrame(
                     modifier = Modifier.fillMaxWidth(),

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Settings
@@ -115,6 +116,7 @@ fun HodaHomeScreen(
     onNavigateToRuqyah: () -> Unit,
     onNavigateToSelfReflection: () -> Unit,
     onNavigateToSalawat: () -> Unit = {},
+    onNavigateToRecitations: (() -> Unit)? = null,
 ) {
     val spacing = HodaTheme.spacing
     var nowEpochMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -219,6 +221,14 @@ fun HodaHomeScreen(
                     enabled = preferences.salawatPreferences.enabled,
                     onClick = onNavigateToSalawat,
                 )
+            }
+
+            if (onNavigateToRecitations != null) {
+                item {
+                    HomeRecitationsCard(
+                        onClick = onNavigateToRecitations,
+                    )
+                }
             }
 
             if (showContinueQuran) {
@@ -959,6 +969,66 @@ private fun HomeSalawatCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("home_salawat_status_text"),
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeRecitationsCard(
+    onClick: () -> Unit,
+) {
+    val spacing = HodaTheme.spacing
+    HodaIslamicCardFrame(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("home_recitations_card"),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = spacing.cardElevation,
+        onClick = onClick,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(spacing.lg),
+            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(spacing.minTouchTarget)
+                    .clip(HodaTheme.shapes.iconBox)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Headphones,
+                    contentDescription = null,
+                    tint = HodaTheme.colors.MutedGold,
+                )
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
+            ) {
+                Text(
+                    text = stringResource(R.string.recitations_screen_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.recitations_home_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Icon(

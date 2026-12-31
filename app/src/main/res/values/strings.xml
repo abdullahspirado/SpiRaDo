@@ -634,4 +634,51 @@
     <string name="stories_empty_error">لا توجد قصص</string>
     <string name="stories_retry_button">إعادة المحاولة</string>
     <string name="cd_stories_back">العودة من شاشة القصص</string>
+
+    <!-- Tafsir & Word Meanings (التفسير ومعاني الكلمات) -->
+    <string name="tafsir_tab_explanation">التفسير</string>
+    <string name="tafsir_tab_words">معاني الكلمات</string>
+    <string name="tafsir_unavailable">التفسير غير متاح لهذه الآية حاليًا.</string>
+    <string name="tafsir_words_empty">لا توجد معاني كلمات مضافة لهذه الآية.</string>
+    <string name="about_tafsir_source_title">مصدر التفسير ومعاني الكلمات</string>
+    <string name="about_tafsir_source_line">المصدر: مركز تفسير للدراسات القرآنية — tafsir.net — CC BY 4.0</string>
+
+    <!-- Recitations (التلاوات) -->
+    <string name="recitations_screen_title">التلاوات</string>
+    <string name="recitations_home_subtitle">استمع إلى القرآن الكريم بأصوات ٢٢ تلاوة مع إمكانية التنزيل بدون نت</string>
+    <string name="recitations_more_subtitle">تصفح القراء وتنزيل السور للاستماع بدون إنترنت</string>
+    <string name="recitations_unavailable">قسم التلاوات غير متاح حاليًا.</string>
+    <string name="recitations_no_connection">مفيش اتصال</string>
+    <string name="recitations_not_enough_storage">المساحة مش كفاية</string>
+    <string name="recitations_dismiss">إغلاق</string>
+    <string name="recitations_downloaded_count">منزّل %1$d سورة</string>
+    <string name="recitations_download_all_with_size">نزّل الكل (%1$s)</string>
+    <string name="recitations_download_all_title">تنزيل جميع السور</string>
+    <string name="recitations_download_all_message">هل تريد تنزيل %2$d سورة بصوت %1$s؟ الحجم الإجمالي: %3$s.</string>
+    <string name="recitations_all_downloaded">تم تنزيل جميع السور لهذا القارئ</string>
+    <string name="recitations_start_download">ابدأ التنزيل</string>
+    <string name="recitations_cancel">إلغاء</string>
+    <string name="recitations_cancel_download">إيقاف التنزيل</string>
+    <string name="recitations_metered_title">تنبيه استهلاك البيانات</string>
+    <string name="recitations_metered_message">أنت مش متصل بواي فاي. حجم التنزيل: %1$s. تحب تكمل على بيانات الهاتف؟</string>
+    <string name="recitations_continue_download">كمّل التنزيل</string>
+    <string name="cd_recitations_back">العودة من شاشة التلاوات</string>
+    <string name="cd_selected_reciter">القارئ المختار</string>
+    <string name="cd_download_surah">تنزيل سورة %1$s</string>
+    <string name="cd_surah_downloaded">سورة %1$s منزّلة</string>
+    <string name="cd_recitation_play">تشغيل سورة %1$s</string>
+    <string name="cd_recitation_pause">إيقاف مؤقت لسورة %1$s</string>
+    <string name="cd_recitation_next">السورة التالية</string>
+    <string name="cd_recitation_prev">السورة السابقة</string>
+    <string name="cd_recitation_stop">إغلاق المشغل</string>
+    <string name="cd_mushaf_play_surah">تشغيل السورة الحالية</string>
+
+    <!-- Settings Recitations Storage -->
+    <string name="settings_recitations_storage_title">التلاوات المنزّلة</string>
+    <string name="settings_recitations_storage_size">المساحة المستخدمة: %1$s</string>
+    <string name="settings_recitations_delete_button">امسح التلاوات المنزّلة</string>
+    <string name="settings_recitations_delete_confirm_title">مسح التلاوات المنزّلة</string>
+    <string name="settings_recitations_delete_confirm_body">سيتم حذف جميع السور المنزّلة (%1$s) من التطبيق، ويمكنك تنزيلها مجددًا في أي وقت.</string>
+    <string name="settings_recitations_delete_confirm_action">امسح</string>
+    <string name="settings_recitations_empty_storage">لا توجد تلاوات منزّلة حاليًا.</string>
 </resources>

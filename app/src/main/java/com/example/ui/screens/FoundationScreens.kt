@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DoNotDisturbOn
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -87,6 +88,7 @@ fun HomeFoundationScreen(
     onNavigateToStories: () -> Unit = {},
     onOpenSettings: () -> Unit = onOpenHijriSettings,
     onNavigateToSalawat: () -> Unit = {},
+    onNavigateToRecitations: (() -> Unit)? = null,
 ) {
     HodaHomeScreen(
         preferences = preferences,
@@ -110,6 +112,7 @@ fun HomeFoundationScreen(
         onNavigateToRuqyah = onNavigateToRuqyah,
         onNavigateToSelfReflection = onNavigateToSelfReflection,
         onNavigateToSalawat = onNavigateToSalawat,
+        onNavigateToRecitations = onNavigateToRecitations,
     )
 }
 
@@ -368,6 +371,7 @@ fun MoreShellScreen(
     onOpenTasbeeh: () -> Unit = {},
     onOpenSmartTasbeeh: () -> Unit = {},
     onOpenZakatCalculator: () -> Unit = {},
+    onOpenRecitations: (() -> Unit)? = null,
     onSendCrashReport: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -466,6 +470,18 @@ fun MoreShellScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     HodaOrnamentDivider()
+                }
+            }
+
+            if (onOpenRecitations != null) {
+                item {
+                    MoreToolCard(
+                        title = stringResource(R.string.recitations_screen_title),
+                        subtitle = stringResource(R.string.recitations_more_subtitle),
+                        icon = Icons.Filled.Headphones,
+                        onClick = onOpenRecitations,
+                        testTag = "more_open_recitations_button",
+                    )
                 }
             }
 

@@ -22,6 +22,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -29,8 +31,10 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -42,7 +46,17 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.di.LocalAppContainer
+import com.example.domain.recitations.RecitationFormatters
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -339,6 +353,10 @@ fun SettingsScreen(
                     preferences = preferences,
                     todayPrayerTime = todayPrayerTime,
                 )
+            }
+
+            item {
+                RecitationsStorageSettingsCard()
             }
 
             // 4. عن التطبيق
@@ -673,3 +691,130 @@ private fun IqamahDurationsCard(
         }
     }
 }
+
+@Composable
+private fun RecitationsStorageSettingsCard() {
+    val spacing = HodaTheme.spacing
+    val repository = LocalAppContainer.current.recitersRepository
+    val downloadsVersion by repository.downloadsVersion.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    var totalBytes by remember { mutableLongStateOf(0L) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+
+    LaunchedEffect(downloadsVersion) {
+        totalBytes = repository.getTotalDownloadedBytes()
+    }
+
+    val formattedSize = remember(totalBytes) {
+        RecitationFormatters.formatBytes(totalBytes)
+    }
+
+    HodaIslamicCardFrame(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("settings_recitations_storage_card"),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = spacing.cardElevation,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Headphones,
+                    contentDescription = null,
+                    tint = HodaTheme.colors.MutedGold,
+                )
+                Text(
+                    text = stringResource(R.string.settings_recitations_storage_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            Text(
+                text = if (totalBytes > 0L) {
+                    stringResource(R.string.settings_recitations_storage_size, formattedSize)
+                } else {
+                    stringResource(R.string.settings_recitations_empty_storage)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("settings_recitations_storage_size_text"),
+            )
+            if (totalBytes > 0L) {
+                OutlinedButton(
+                    onClick = { showDeleteConfirm = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(spacing.minTouchTarget)
+                        .testTag("settings_delete_recitations_button"),
+                    shape = HodaTheme.shapes.capsule,
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Delete,
+                        contentDescription = null,
+                        modifier = Modifier.size(spacing.lg),
+                    )
+                    Spacer(modifier = Modifier.size(spacing.sm))
+                    Text(
+                        text = stringResource(R.string.settings_recitations_delete_button),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
+    }
+
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            modifier = Modifier.testTag("settings_delete_recitations_dialog"),
+            title = {
+                Text(
+                    text = stringResource(R.string.settings_recitations_delete_confirm_title),
+                    fontWeight = FontWeight.Bold,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.settings_recitations_delete_confirm_body, formattedSize),
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showDeleteConfirm = false
+                        scope.launch {
+                            repository.deleteAllDownloadedRecitations()
+                            totalBytes = repository.getTotalDownloadedBytes()
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                    modifier = Modifier.testTag("settings_delete_recitations_confirm_button"),
+                ) {
+                    Text(stringResource(R.string.settings_recitations_delete_confirm_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(stringResource(R.string.recitations_cancel))
+                }
+            },
+        )
+    }
+}
+

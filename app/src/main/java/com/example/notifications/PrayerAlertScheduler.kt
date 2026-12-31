@@ -150,6 +150,29 @@ class PrayerAlertScheduler(
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
 
+        val recitationDownloadChannel = NotificationChannel(
+            CHANNEL_RECITATION_DOWNLOAD,
+            "تنزيل التلاوات",
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = "إشعار تقدّم تنزيل السور القرآنية للاستماع بدون نت"
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+        }
+
+        val recitationPlaybackChannel = NotificationChannel(
+            CHANNEL_RECITATION_PLAYBACK,
+            "تشغيل التلاوات",
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = "إشعار التحكم في تشغيل التلاوات القرآنية في الخلفية"
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+
         manager.createNotificationChannel(normalChannel)
         manager.createNotificationChannel(adhanAlarmChannel)
         manager.createNotificationChannel(adhanHeadsUpV3Channel)
@@ -158,6 +181,8 @@ class PrayerAlertScheduler(
         manager.createNotificationChannel(adhanPlaybackChannel)
         manager.createNotificationChannel(nextPrayerOngoingChannel)
         manager.createNotificationChannel(ruqyahPlaybackChannel)
+        manager.createNotificationChannel(recitationDownloadChannel)
+        manager.createNotificationChannel(recitationPlaybackChannel)
         manager.createNotificationChannel(floatingTasbeehChannel)
         SunriseReminderScheduler(appContext).ensureNotificationChannel()
         IqamahAlertScheduler(appContext).ensureNotificationChannel()
@@ -420,6 +445,8 @@ class PrayerAlertScheduler(
         const val CHANNEL_ADHAN_PLAYBACK = "adhan_playback_alarm_v2"
         const val CHANNEL_NEXT_PRAYER_ONGOING = "next_prayer_ongoing_v1"
         const val CHANNEL_RUQYAH_PLAYBACK = "ruqyah_playback_v1"
+        const val CHANNEL_RECITATION_DOWNLOAD = "recitation_download_v1"
+        const val CHANNEL_RECITATION_PLAYBACK = "recitation_playback_v1"
         const val CHANNEL_FLOATING_TASBEEH = "floating_tasbeeh_v1"
 
         const val ACTION_PRAYER_ALERT = "com.example.hoda.ACTION_PRAYER_ALERT"
