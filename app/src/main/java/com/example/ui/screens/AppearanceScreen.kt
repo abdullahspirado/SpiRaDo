@@ -39,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.model.AppThemeMode
-import com.example.ui.theme.NoorGold
 import com.example.ui.theme.hoda.HodaGoldHairline
 import com.example.ui.theme.hoda.HodaTheme
 import com.example.ui.theme.hoda.resolveHodaPalette
@@ -96,7 +95,7 @@ fun AppearanceScreen(
                             color = MaterialTheme.colorScheme.onBackground,
                         )
                     }
-                    HodaGoldHairline(color = HodaTheme.colors.MutedGold.copy(alpha = 0.55f))
+                    HodaGoldHairline(color = HodaTheme.palette.gold.copy(alpha = 0.55f))
                 }
             }
 
@@ -141,7 +140,7 @@ private fun ThemePreviewCard(
     onClick: () -> Unit,
 ) {
     val palette = remember(mode) { resolveHodaPalette(mode, systemIsDark = mode.isDarkPalette) }
-    val borderColor = if (isSelected) NoorGold else MaterialTheme.colorScheme.outlineVariant
+    val borderColor = if (isSelected) palette.gold else MaterialTheme.colorScheme.outlineVariant
 
     Surface(
         onClick = onClick,
@@ -250,7 +249,7 @@ private fun ThemePreviewCard(
                 Icon(
                     imageVector = Icons.Filled.CheckCircle,
                     contentDescription = stringResource(R.string.cd_appearance_selected),
-                    tint = NoorGold,
+                    tint = palette.gold,
                     modifier = Modifier
                         .size(26.dp)
                         .testTag("appearance_theme_selected_${mode.name}"),

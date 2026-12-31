@@ -171,6 +171,98 @@ private val HodaTealColorScheme = darkColorScheme(
     onError = HodaColors.TealBackground,
 )
 
+private val HodaDeepEmeraldColorScheme = darkColorScheme(
+    primary = HodaColors.DeepEmeraldAccent,
+    onPrimary = HodaColors.DeepEmeraldBackground,
+    primaryContainer = HodaColors.DeepEmeraldPrimaryContainer,
+    onPrimaryContainer = HodaColors.DeepEmeraldPrimaryText,
+    secondary = HodaColors.DeepEmeraldGold,
+    onSecondary = HodaColors.DeepEmeraldBackground,
+    secondaryContainer = HodaColors.DeepEmeraldSurfaceVariant,
+    onSecondaryContainer = HodaColors.DeepEmeraldGold,
+    tertiary = HodaColors.DeepEmeraldAccent,
+    onTertiary = HodaColors.DeepEmeraldBackground,
+    background = HodaColors.DeepEmeraldBackground,
+    onBackground = HodaColors.DeepEmeraldPrimaryText,
+    surface = HodaColors.DeepEmeraldCard,
+    onSurface = HodaColors.DeepEmeraldPrimaryText,
+    surfaceVariant = HodaColors.DeepEmeraldSurfaceVariant,
+    onSurfaceVariant = HodaColors.DeepEmeraldSecondaryText,
+    outline = HodaColors.DeepEmeraldOutline,
+    outlineVariant = HodaColors.DeepEmeraldOutlineSubtle,
+    error = HodaColors.ErrorDark,
+    onError = HodaColors.DeepEmeraldBackground,
+)
+
+private val HodaBurgundyColorScheme = darkColorScheme(
+    primary = HodaColors.BurgundyGold,
+    onPrimary = HodaColors.BurgundyBackground,
+    primaryContainer = HodaColors.BurgundyPrimaryContainer,
+    onPrimaryContainer = HodaColors.BurgundyPrimaryText,
+    secondary = HodaColors.BurgundyAccent,
+    onSecondary = HodaColors.BurgundyBackground,
+    secondaryContainer = HodaColors.BurgundySurfaceVariant,
+    onSecondaryContainer = HodaColors.BurgundyGold,
+    tertiary = HodaColors.BurgundyAccent,
+    onTertiary = HodaColors.BurgundyBackground,
+    background = HodaColors.BurgundyBackground,
+    onBackground = HodaColors.BurgundyPrimaryText,
+    surface = HodaColors.BurgundyCard,
+    onSurface = HodaColors.BurgundyPrimaryText,
+    surfaceVariant = HodaColors.BurgundySurfaceVariant,
+    onSurfaceVariant = HodaColors.BurgundySecondaryText,
+    outline = HodaColors.BurgundyOutline,
+    outlineVariant = HodaColors.BurgundyOutlineSubtle,
+    error = HodaColors.ErrorDark,
+    onError = HodaColors.BurgundyBackground,
+)
+
+private val HodaCharcoalColorScheme = darkColorScheme(
+    primary = HodaColors.CharcoalAccent,
+    onPrimary = HodaColors.CharcoalBackground,
+    primaryContainer = HodaColors.CharcoalPrimaryContainer,
+    onPrimaryContainer = HodaColors.CharcoalPrimaryText,
+    secondary = HodaColors.CharcoalGold,
+    onSecondary = HodaColors.CharcoalBackground,
+    secondaryContainer = HodaColors.CharcoalSurfaceVariant,
+    onSecondaryContainer = HodaColors.CharcoalGold,
+    tertiary = HodaColors.CharcoalGold,
+    onTertiary = HodaColors.CharcoalBackground,
+    background = HodaColors.CharcoalBackground,
+    onBackground = HodaColors.CharcoalPrimaryText,
+    surface = HodaColors.CharcoalCard,
+    onSurface = HodaColors.CharcoalPrimaryText,
+    surfaceVariant = HodaColors.CharcoalSurfaceVariant,
+    onSurfaceVariant = HodaColors.CharcoalSecondaryText,
+    outline = HodaColors.CharcoalOutline,
+    outlineVariant = HodaColors.CharcoalOutlineSubtle,
+    error = HodaColors.ErrorDark,
+    onError = HodaColors.CharcoalBackground,
+)
+
+private val HodaSandBeigeColorScheme = lightColorScheme(
+    primary = HodaColors.SandBeigeGreen,
+    onPrimary = HodaColors.OnEmerald,
+    primaryContainer = HodaColors.SandBeigePrimaryContainer,
+    onPrimaryContainer = HodaColors.SandBeigeGreen,
+    secondary = HodaColors.SandBeigeGold,
+    onSecondary = HodaColors.OnEmerald,
+    secondaryContainer = HodaColors.SandBeigeSurfaceVariant,
+    onSecondaryContainer = HodaColors.SandBeigePrimaryText,
+    tertiary = HodaColors.SandBeigeGreen,
+    onTertiary = HodaColors.OnEmerald,
+    background = HodaColors.SandBeigeBackground,
+    onBackground = HodaColors.SandBeigePrimaryText,
+    surface = HodaColors.SandBeigeCard,
+    onSurface = HodaColors.SandBeigePrimaryText,
+    surfaceVariant = HodaColors.SandBeigeSurfaceVariant,
+    onSurfaceVariant = HodaColors.SandBeigeSecondaryText,
+    outline = HodaColors.SandBeigeOutline,
+    outlineVariant = HodaColors.SandBeigeOutlineSubtle,
+    error = HodaColors.ErrorLight,
+    onError = HodaColors.OnEmerald,
+)
+
 fun resolveHodaPalette(mode: AppThemeMode, systemIsDark: Boolean): HodaThemePalette = when (mode) {
     AppThemeMode.SYSTEM -> if (systemIsDark) {
         resolveHodaPalette(AppThemeMode.DARK, true)
@@ -246,6 +338,62 @@ fun resolveHodaPalette(mode: AppThemeMode, systemIsDark: Boolean): HodaThemePale
         heroOverlayTop = Color(0x8C072426),
         heroOverlayBottom = Color(0xCC071819),
         colorScheme = HodaTealColorScheme,
+    )
+
+    AppThemeMode.DEEP_EMERALD -> HodaThemePalette(
+        mode = AppThemeMode.DEEP_EMERALD,
+        isDark = true,
+        background = HodaColors.DeepEmeraldBackground,
+        card = HodaColors.DeepEmeraldCard,
+        shortcutTile = HodaColors.DeepEmeraldShortcutTile,
+        primaryText = HodaColors.DeepEmeraldPrimaryText,
+        secondaryText = HodaColors.DeepEmeraldSecondaryText,
+        gold = HodaColors.DeepEmeraldGold,
+        heroOverlayTop = Color(0x8C07231B),
+        heroOverlayBottom = Color(0xD9051812),
+        colorScheme = HodaDeepEmeraldColorScheme,
+    )
+
+    AppThemeMode.BURGUNDY -> HodaThemePalette(
+        mode = AppThemeMode.BURGUNDY,
+        isDark = true,
+        background = HodaColors.BurgundyBackground,
+        card = HodaColors.BurgundyCard,
+        shortcutTile = HodaColors.BurgundyShortcutTile,
+        primaryText = HodaColors.BurgundyPrimaryText,
+        secondaryText = HodaColors.BurgundySecondaryText,
+        gold = HodaColors.BurgundyGold,
+        heroOverlayTop = Color(0x992A0E14),
+        heroOverlayBottom = Color(0xD91E090D),
+        colorScheme = HodaBurgundyColorScheme,
+    )
+
+    AppThemeMode.CHARCOAL -> HodaThemePalette(
+        mode = AppThemeMode.CHARCOAL,
+        isDark = true,
+        background = HodaColors.CharcoalBackground,
+        card = HodaColors.CharcoalCard,
+        shortcutTile = HodaColors.CharcoalShortcutTile,
+        primaryText = HodaColors.CharcoalPrimaryText,
+        secondaryText = HodaColors.CharcoalSecondaryText,
+        gold = HodaColors.CharcoalGold,
+        heroOverlayTop = Color(0x9917181A),
+        heroOverlayBottom = Color(0xD9101112),
+        colorScheme = HodaCharcoalColorScheme,
+    )
+
+    AppThemeMode.SAND_BEIGE -> HodaThemePalette(
+        mode = AppThemeMode.SAND_BEIGE,
+        isDark = false,
+        background = HodaColors.SandBeigeBackground,
+        card = HodaColors.SandBeigeCard,
+        shortcutTile = HodaColors.SandBeigeShortcutTile,
+        primaryText = HodaColors.SandBeigePrimaryText,
+        secondaryText = HodaColors.SandBeigeSecondaryText,
+        gold = HodaColors.SandBeigeGold,
+        heroOverlayTop = Color(0x380B4A38),
+        heroOverlayBottom = Color(0x6E0B4A38),
+        colorScheme = HodaSandBeigeColorScheme,
     )
 
     AppThemeMode.DARK -> HodaThemePalette(

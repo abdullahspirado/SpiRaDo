@@ -15,6 +15,10 @@ enum class AppThemeMode(
     BLACK("أسود", "أسود OLED مع ذهبي", isDarkPalette = true),
     PURPLE("بنفسجي", "بنفسجي ملكي غامق مع ذهبي", isDarkPalette = true),
     TEAL("تركواز", "أخضر مزرق غامق مع ذهبي", isDarkPalette = true),
+    DEEP_EMERALD("زمردي غامق", "أخضر زمردي عميق مع ذهبي", isDarkPalette = true),
+    BURGUNDY("عنابي غامق", "عنابي دافئ غامق مع ذهبي", isDarkPalette = true),
+    CHARCOAL("فحمي", "رمادي فحمي أنيق مع ذهبي", isDarkPalette = true),
+    SAND_BEIGE("بيج رملي فاتح", "بيج رملي دافئ مع أخضر وذهبي", isDarkPalette = false),
     DARK("داكن", "كحلي وأخضر داكن", isDarkPalette = true);
 
     companion object {
@@ -24,6 +28,10 @@ enum class AppThemeMode(
             BLACK,
             PURPLE,
             TEAL,
+            DEEP_EMERALD,
+            BURGUNDY,
+            CHARCOAL,
+            SAND_BEIGE,
         )
     }
 }
