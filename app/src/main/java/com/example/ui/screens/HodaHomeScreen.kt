@@ -88,8 +88,8 @@ import kotlinx.coroutines.delay
  * 2. Hero next-prayer card: calm emerald gradient, transparent Kaaba 3D illustration, largest countdown,
  *    one thin gold hairline divider, and prayer time below.
  * 3. Five-prayer horizontal row: upcoming prayer in soft emerald capsule, passed prayers checked.
- * 4. Eight square shortcuts grid in 2 rows of 4: القبلة، الأذكار، المسبحة، المصحف، الدعاء، الأهداف، الرقية، أوقات الصلاة.
- *    (`ruqyah_shield_3d.png` is missing so its icon slot intentionally stays empty.)
+ * 4. Eight square shortcuts grid in 2 rows of 4: القبلة، الأذكار، المسبحة، المصحف، القصص، الأهداف، الرقية، أوقات الصلاة.
+ *    All eight tiles use matching 3D emerald-and-gold clay icons.
  * 5. Self-reflection card («وقفة مع النفس»).
  * 6. Continue-Quran card («أكمل قراءة القرآن») shown only when saved reading progress exists.
  */
@@ -742,9 +742,9 @@ private fun HomeShortcutsGrid(
         HomeShortcutItem("adhkar", R.string.home_shortcut_adhkar, R.drawable.adhkar_lantern_3d, "home_shortcut_adhkar", onAdhkar),
         HomeShortcutItem("tasbeeh", R.string.home_shortcut_tasbeeh, R.drawable.tasbeeh_3d, "home_shortcut_tasbeeh", onTasbeeh),
         HomeShortcutItem("quran", R.string.home_shortcut_quran, R.drawable.quran_3d, "home_shortcut_quran", onQuran),
-        HomeShortcutItem("stories", R.string.home_shortcut_stories, null, "home_shortcut_stories", onStories),
+        HomeShortcutItem("stories", R.string.home_shortcut_stories, R.drawable.stories_3d, "home_shortcut_stories", onStories),
         HomeShortcutItem("goals", R.string.home_shortcut_goals, R.drawable.goals_3d, "home_shortcut_goals", onGoals),
-        HomeShortcutItem("ruqyah", R.string.home_shortcut_ruqyah, null, "home_shortcut_ruqyah", onRuqyah),
+        HomeShortcutItem("ruqyah", R.string.home_shortcut_ruqyah, R.drawable.ruqyah_3d, "home_shortcut_ruqyah", onRuqyah),
         HomeShortcutItem("prayer_times", R.string.home_shortcut_prayer_times, R.drawable.mosque_dome_3d, "home_shortcut_prayer_times", onPrayerTimes),
     )
 

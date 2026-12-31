@@ -186,20 +186,15 @@ class HodaThemeAndHomeTest {
             "home_shortcut_adhkar_image",
             "home_shortcut_tasbeeh_image",
             "home_shortcut_quran_image",
+            "home_shortcut_stories_image",
             "home_shortcut_goals_image",
+            "home_shortcut_ruqyah_image",
             "home_shortcut_prayer_times_image",
         ).forEach { imageTag ->
             composeTestRule.onNodeWithTag(imageTag, useUnmergedTree = true).assertIsDisplayed()
         }
-        composeTestRule.onNodeWithTag("home_shortcut_stories_icon", useUnmergedTree = true)
-            .assertIsDisplayed()
-        composeTestRule.onNodeWithTag("home_shortcut_ruqyah_calligraphy_text", useUnmergedTree = true)
-            .assertIsDisplayed()
-        composeTestRule.onNode(
-            hasText("الرقية\nالشرعية") and hasTestTag("home_shortcut_ruqyah_calligraphy_text"),
-            useUnmergedTree = true,
-        ).assertIsDisplayed()
-        assertEquals(0, composeTestRule.onAllNodesWithTag("home_shortcut_ruqyah_image", useUnmergedTree = true).fetchSemanticsNodes().size)
+        assertEquals(0, composeTestRule.onAllNodesWithTag("home_shortcut_stories_icon", useUnmergedTree = true).fetchSemanticsNodes().size)
+        assertEquals(0, composeTestRule.onAllNodesWithTag("home_shortcut_ruqyah_calligraphy_text", useUnmergedTree = true).fetchSemanticsNodes().size)
 
         composeTestRule.onNodeWithTag("home_shortcut_qibla").performClick()
         assertEquals(true, qiblaClicked)
