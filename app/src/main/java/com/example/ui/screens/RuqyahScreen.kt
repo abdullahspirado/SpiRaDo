@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,29 +18,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -67,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -74,6 +58,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.repository.RuqyahRepository
@@ -84,7 +69,10 @@ import com.example.domain.ruqyah.RuqyahRepeatStages
 import com.example.domain.ruqyah.RuqyahRepeatState
 import com.example.notifications.RuqyahPlaybackService
 import com.example.notifications.RuqyahPlaybackStatus
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.hoda.AmiriQuranFontFamily
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaTheme
 
 /**
@@ -142,9 +130,10 @@ fun RuqyahScreen(
                             onClick = onBack,
                             modifier = Modifier.testTag("ruqyah_back_button"),
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.BACK_ARROW,
                                 contentDescription = stringResource(R.string.back_button),
+                                size = 24.dp,
                             )
                         }
                     },
@@ -180,10 +169,10 @@ fun RuqyahScreen(
                             ),
                             modifier = Modifier.testTag("ruqyah_tab_read"),
                             icon = {
-                                Icon(
-                                    imageVector = Icons.Filled.MenuBook,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.TAFSIR_BOOK,
                                     contentDescription = null,
-                                    modifier = Modifier.size(spacing.lg),
+                                    size = 20.dp,
                                 )
                             },
                         ) {
@@ -201,10 +190,10 @@ fun RuqyahScreen(
                             ),
                             modifier = Modifier.testTag("ruqyah_tab_audio"),
                             icon = {
-                                Icon(
-                                    imageVector = Icons.Filled.Headphones,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.HEADPHONE,
                                     contentDescription = null,
-                                    modifier = Modifier.size(spacing.lg),
+                                    size = 20.dp,
                                 )
                             },
                         ) {
@@ -306,12 +295,9 @@ private fun RuqyahReadSection(
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
         item {
-            Card(
+            HodaIslamicCardFrame(
                 modifier = Modifier.fillMaxWidth(),
-                shape = HodaTheme.shapes.chip,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
-                border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
+                containerColor = MaterialTheme.colorScheme.surface,
             ) {
                 Row(
                     modifier = Modifier
@@ -334,10 +320,10 @@ private fun RuqyahReadSection(
                             onClick = { onChangeFontSizeSp((fontSizeSp - 2).coerceAtLeast(16)) },
                             modifier = Modifier.testTag("ruqyah_font_decrease"),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Remove,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CHEVRON_DOWN,
                                 contentDescription = stringResource(R.string.ruqyah_font_decrease_cd),
-                                tint = MaterialTheme.colorScheme.onSurface,
+                                size = 20.dp,
                             )
                         }
                         Text(
@@ -351,10 +337,11 @@ private fun RuqyahReadSection(
                             onClick = { onChangeFontSizeSp((fontSizeSp + 2).coerceAtMost(36)) },
                             modifier = Modifier.testTag("ruqyah_font_increase"),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Add,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CHEVRON_DOWN,
                                 contentDescription = stringResource(R.string.ruqyah_font_increase_cd),
-                                tint = MaterialTheme.colorScheme.onSurface,
+                                size = 20.dp,
+                                modifier = Modifier.graphicsLayer { rotationZ = 180f },
                             )
                         }
                     }
@@ -396,27 +383,15 @@ private fun RuqyahReadSection(
                     val count = RuqyahRepeatStages.currentCount(repeatState, stages)
                     val completed = repeatState.isCompleted
                     val isMultiStage = stages.size > 1
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("ruqyah_read_card_${item.id}"),
-                        shape = HodaTheme.shapes.card,
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (completed) {
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                            } else {
-                                MaterialTheme.colorScheme.surface
-                            },
-                        ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
-                        border = BorderStroke(
-                            width = spacing.hairline,
-                            color = if (completed) {
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-                            } else {
-                                MaterialTheme.colorScheme.outlineVariant
-                            },
-                        ),
+                        containerColor = if (completed) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                        } else {
+                            MaterialTheme.colorScheme.surface
+                        },
                     ) {
                         Column(
                             modifier = Modifier
@@ -497,11 +472,10 @@ private fun RuqyahReadSection(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         if (completed) {
-                                            Icon(
-                                                imageVector = Icons.Filled.CheckCircle,
+                                            HodaAssetIcon(
+                                                assetName = Hoda3DIcons.CHECK,
                                                 contentDescription = stringResource(R.string.ruqyah_completed_label),
-                                                tint = MaterialTheme.colorScheme.tertiary,
-                                                modifier = Modifier.size(spacing.lg),
+                                                size = 18.dp,
                                             )
                                         }
                                         Text(
@@ -554,11 +528,10 @@ private fun RuqyahReadSection(
                                     ),
                                 ) {
                                     if (completed) {
-                                        Icon(
-                                            imageVector = Icons.Filled.CheckCircle,
+                                        HodaAssetIcon(
+                                            assetName = Hoda3DIcons.CHECK,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.tertiary,
-                                            modifier = Modifier.size(spacing.lg),
+                                            size = 18.dp,
                                         )
                                         Spacer(modifier = Modifier.size(spacing.xs))
                                         Text(
@@ -566,10 +539,10 @@ private fun RuqyahReadSection(
                                             fontWeight = FontWeight.Bold,
                                         )
                                     } else {
-                                        Icon(
-                                            imageVector = Icons.Filled.Add,
+                                        HodaAssetIcon(
+                                            assetName = Hoda3DIcons.COUNTER,
                                             contentDescription = null,
-                                            modifier = Modifier.size(spacing.lg),
+                                            size = 20.dp,
                                         )
                                         Spacer(modifier = Modifier.size(spacing.xs))
                                         Text(stringResource(R.string.ruqyah_count_tap))
@@ -582,11 +555,10 @@ private fun RuqyahReadSection(
                                         .testTag("ruqyah_reset_btn_${item.id}"),
                                     shape = HodaTheme.shapes.capsule,
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Refresh,
+                                    HodaAssetIcon(
+                                        assetName = Hoda3DIcons.RESET,
                                         contentDescription = stringResource(R.string.ruqyah_reset_cd),
-                                        tint = colors.MutedGold,
-                                        modifier = Modifier.size(spacing.lg),
+                                        size = 18.dp,
                                     )
                                 }
                             }
@@ -663,14 +635,11 @@ private fun RuqyahAudioSection(
 
         if (!catalog.hasPlayableTracks) {
             item {
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("ruqyah_audio_empty_card"),
-                    shape = HodaTheme.shapes.card,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
-                    border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ) {
                     Column(
                         modifier = Modifier
@@ -679,11 +648,10 @@ private fun RuqyahAudioSection(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Headphones,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.HEADPHONE,
                             contentDescription = null,
-                            tint = colors.MutedGold,
-                            modifier = Modifier.size(spacing.xxl + spacing.lg),
+                            size = spacing.xxl + spacing.lg,
                         )
                         Text(
                             text = catalog.missingFilesMessageAr ?: stringResource(R.string.ruqyah_audio_missing),
@@ -723,12 +691,9 @@ private fun RuqyahAudioSection(
         }
 
         item {
-            Card(
+            HodaIslamicCardFrame(
                 modifier = Modifier.fillMaxWidth(),
-                shape = HodaTheme.shapes.chip,
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
-                border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
+                containerColor = MaterialTheme.colorScheme.surface,
             ) {
                 Row(
                     modifier = Modifier
@@ -741,10 +706,10 @@ private fun RuqyahAudioSection(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Repeat,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.RESET,
                             contentDescription = null,
-                            tint = colors.MutedGold,
+                            size = 20.dp,
                         )
                         Text(
                             text = stringResource(R.string.ruqyah_repeat_audio_label),
@@ -767,34 +732,23 @@ private fun RuqyahAudioSection(
 
         items(activeReciter.tracks, key = { it.id }) { track ->
             val isThisActive = playbackStatus.activeTrackId == track.id
-            Card(
+            HodaIslamicCardFrame(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable {
-                        if (isThisActive && (playbackStatus.isPlaying || playbackStatus.isPaused)) {
-                            onTogglePause()
-                        } else {
-                            onPlayTrack(track)
-                        }
-                    }
                     .testTag("ruqyah_track_card_${track.id}"),
-                shape = HodaTheme.shapes.card,
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isThisActive) {
-                        colors.PrimaryEmerald
+                containerColor = if (isThisActive) {
+                    colors.PrimaryEmerald
+                } else {
+                    MaterialTheme.colorScheme.surface
+                },
+                isOnDarkSurface = isThisActive || HodaTheme.isDark,
+                onClick = {
+                    if (isThisActive && (playbackStatus.isPlaying || playbackStatus.isPaused)) {
+                        onTogglePause()
                     } else {
-                        MaterialTheme.colorScheme.surface
-                    },
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
-                border = BorderStroke(
-                    width = spacing.hairline,
-                    color = if (isThisActive) {
-                        colors.PrimaryEmerald
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant
-                    },
-                ),
+                        onPlayTrack(track)
+                    }
+                },
             ) {
                 Row(
                     modifier = Modifier
@@ -822,18 +776,18 @@ private fun RuqyahAudioSection(
                             }
 
                             isThisActive && playbackStatus.isPlaying -> {
-                                Icon(
-                                    imageVector = Icons.Filled.GraphicEq,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.SOUND_WAVE,
                                     contentDescription = null,
-                                    tint = colors.PrimaryEmerald,
+                                    size = 24.dp,
                                 )
                             }
 
                             else -> {
-                                Icon(
-                                    imageVector = Icons.Filled.PlayArrow,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.PLAY,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    size = 24.dp,
                                 )
                             }
                         }
@@ -857,13 +811,13 @@ private fun RuqyahAudioSection(
 
         if (playbackStatus.isPlaying || playbackStatus.isPaused || playbackStatus.isLoading) {
             item {
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("ruqyah_now_playing_card"),
-                    shape = HodaTheme.shapes.card,
-                    colors = CardDefaults.cardColors(containerColor = colors.PrimaryEmerald),
-                    elevation = CardDefaults.cardElevation(defaultElevation = spacing.heroElevation),
+                    containerColor = colors.PrimaryEmerald,
+                    isOnDarkSurface = true,
+                    elevation = spacing.heroElevation,
                 ) {
                     Row(
                         modifier = Modifier
@@ -894,22 +848,22 @@ private fun RuqyahAudioSection(
                                 onClick = onTogglePause,
                                 modifier = Modifier.testTag("ruqyah_toggle_pause_button"),
                             ) {
-                                Icon(
-                                    imageVector = if (playbackStatus.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                HodaAssetIcon(
+                                    assetName = if (playbackStatus.isPlaying) Hoda3DIcons.PAUSE else Hoda3DIcons.PLAY,
                                     contentDescription = stringResource(
                                         if (playbackStatus.isPlaying) R.string.ruqyah_pause_cd else R.string.ruqyah_play_cd,
                                     ),
-                                    tint = colors.MutedGoldSoft,
+                                    size = 24.dp,
                                 )
                             }
                             IconButton(
                                 onClick = onStop,
                                 modifier = Modifier.testTag("ruqyah_stop_button"),
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Stop,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.STOP_SQUARE,
                                     contentDescription = stringResource(R.string.ruqyah_stop_cd),
-                                    tint = colors.MutedGold,
+                                    size = 24.dp,
                                 )
                             }
                         }

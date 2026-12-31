@@ -27,20 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -87,11 +74,14 @@ import com.example.domain.smarttasbeeh.ShakeDetectorEngine
 import com.example.domain.smarttasbeeh.SmartTasbeehGoal
 import com.example.smarttasbeeh.SmartTasbeehController
 import com.example.smarttasbeeh.SmartTasbeehUiState
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavyDeep
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import kotlinx.coroutines.delay
 
 /**
@@ -303,9 +293,10 @@ fun SmartTasbeehScreenContent(
                         onClick = onBack,
                         modifier = Modifier.testTag("smart_tasbeeh_back_button"),
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.BACK_ARROW,
                             contentDescription = stringResource(R.string.cd_smart_tasbeeh_back),
+                            size = 24.dp,
                         )
                     }
 
@@ -313,12 +304,22 @@ fun SmartTasbeehScreenContent(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text(
-                            text = stringResource(R.string.smart_tasbeeh_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.COUNTER,
+                                contentDescription = null,
+                                size = 28.dp,
+                            )
+                            Text(
+                                text = stringResource(R.string.smart_tasbeeh_title),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground,
+                            )
+                        }
                         if (settings.backgroundModeEnabled) {
                             Text(
                                 text = stringResource(R.string.smart_tasbeeh_background_active_badge),
@@ -334,10 +335,10 @@ fun SmartTasbeehScreenContent(
                         onClick = onOpenSettings,
                         modifier = Modifier.testTag("smart_tasbeeh_settings_button"),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Settings,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.SETTINGS_GEAR,
                             contentDescription = stringResource(R.string.cd_smart_tasbeeh_settings),
-                            tint = NoorGold,
+                            size = 24.dp,
                         )
                     }
                 }
@@ -385,11 +386,9 @@ fun SmartTasbeehScreenContent(
                 verticalArrangement = Arrangement.Center,
             ) {
                 // Current Dhikr card with manual Prev / Next arrows
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.45f)),
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ) {
                     Row(
                         modifier = Modifier
@@ -403,10 +402,10 @@ fun SmartTasbeehScreenContent(
                             enabled = uiState.dhikrPhrases.size > 1,
                             modifier = Modifier.testTag("smart_tasbeeh_prev_dhikr"),
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.BACK_ARROW,
                                 contentDescription = stringResource(R.string.cd_smart_tasbeeh_prev),
-                                tint = NoorGold,
+                                size = 22.dp,
                             )
                         }
 
@@ -448,10 +447,11 @@ fun SmartTasbeehScreenContent(
                             enabled = uiState.dhikrPhrases.size > 1,
                             modifier = Modifier.testTag("smart_tasbeeh_next_dhikr"),
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.BACK_ARROW,
                                 contentDescription = stringResource(R.string.cd_smart_tasbeeh_next),
-                                tint = NoorGold,
+                                size = 22.dp,
+                                modifier = Modifier.scale(scaleX = -1f, scaleY = 1f),
                             )
                         }
                     }
@@ -538,11 +538,10 @@ fun SmartTasbeehScreenContent(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.CheckCircle,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CHECK,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.size(18.dp),
+                                size = 18.dp,
                             )
                             Text(
                                 text = stringResource(R.string.smart_tasbeeh_goal_reached),
@@ -598,21 +597,21 @@ fun SmartTasbeehScreenContent(
                 ) {
                     if (settings.volumeButtonEnabled) {
                         ActiveFeaturePill(
-                            icon = Icons.AutoMirrored.Filled.VolumeUp,
+                            assetName = Hoda3DIcons.SOUND_WAVE,
                             label = "الصوت",
                             onClick = onOpenSettings,
                         )
                     }
                     if (settings.shakeEnabled) {
                         ActiveFeaturePill(
-                            icon = Icons.Filled.Vibration,
+                            assetName = Hoda3DIcons.VIBRATION,
                             label = "الهزة",
                             onClick = onOpenSettings,
                         )
                     }
                     if (settings.backgroundModeEnabled) {
                         ActiveFeaturePill(
-                            icon = Icons.Filled.NotificationsActive,
+                            assetName = Hoda3DIcons.BELL,
                             label = "الخلفية",
                             onClick = onOpenSettings,
                         )
@@ -626,10 +625,10 @@ fun SmartTasbeehScreenContent(
                         .testTag("smart_tasbeeh_reset_button"),
                     shape = RoundedCornerShape(14.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Refresh,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.RESET,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        size = 18.dp,
                     )
                     Spacer(modifier = Modifier.size(6.dp))
                     Text(stringResource(R.string.smart_tasbeeh_reset))
@@ -641,7 +640,7 @@ fun SmartTasbeehScreenContent(
 
 @Composable
 private fun ActiveFeaturePill(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    assetName: String,
     label: String,
     onClick: () -> Unit,
 ) {
@@ -655,11 +654,10 @@ private fun ActiveFeaturePill(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = icon,
+            HodaAssetIcon(
+                assetName = assetName,
                 contentDescription = null,
-                tint = NoorGold,
-                modifier = Modifier.size(15.dp),
+                size = 16.dp,
             )
             Text(
                 text = label,

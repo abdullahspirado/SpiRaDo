@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,23 +20,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -56,8 +42,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -65,11 +53,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.gooddeeds.GoodDeedsDaySnapshot
 import com.example.domain.gooddeeds.GoodDeedsFormatters
 import com.example.domain.gooddeeds.GoodDeedsPlanner
 import com.example.domain.gooddeeds.MonthlyGoodDeedGoal
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.hoda.HodaGoldHairline
 import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaOrnamentDivider
@@ -179,11 +170,21 @@ fun GoodDeedsScreen(
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onBackground,
                             )
-                            Text(
-                                text = GoodDeedsFormatters.formatDateArabic(snapshot.todayDateIso),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                            ) {
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.CALENDAR_MONTH,
+                                    contentDescription = null,
+                                    size = 22.dp,
+                                )
+                                Text(
+                                    text = GoodDeedsFormatters.formatDateArabic(snapshot.todayDateIso),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
 
@@ -247,10 +248,10 @@ private fun GoodDeedsHeader(
             onClick = onBack,
             modifier = Modifier.testTag("good_deeds_back_button"),
         ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            HodaAssetIcon(
+                assetName = Hoda3DIcons.BACK_ARROW,
                 contentDescription = stringResource(R.string.cd_reflection_back),
-                tint = MaterialTheme.colorScheme.onBackground,
+                size = 24.dp,
             )
         }
         Surface(
@@ -302,11 +303,10 @@ private fun GoodDeedsHeader(
                 .height(spacing.minTouchTarget)
                 .testTag("good_deeds_open_archive_button"),
         ) {
-            Icon(
-                imageVector = Icons.Filled.History,
+            HodaAssetIcon(
+                assetName = Hoda3DIcons.HISTORY_CLOCK,
                 contentDescription = null,
-                tint = HodaTheme.colors.MutedGold,
-                modifier = Modifier.size(spacing.lg),
+                size = 18.dp,
             )
             Spacer(modifier = Modifier.size(spacing.xs))
             Text(
@@ -426,11 +426,10 @@ private fun GoodDeedsSummaryHeroCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.LocalFireDepartment,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.STREAK_FLAME,
                             contentDescription = null,
-                            tint = colors.MutedGold,
-                            modifier = Modifier.size(spacing.xl),
+                            size = 24.dp,
                         )
                         Column {
                             Text(
@@ -476,15 +475,15 @@ private fun GoodDeedsSummaryHeroCard(
                                     style = MaterialTheme.typography.labelMedium,
                                     color = colors.OnEmerald,
                                 )
-                                Icon(
-                                    imageVector = if (showPostponedQueue) {
-                                        Icons.Filled.ExpandLess
-                                    } else {
-                                        Icons.Filled.ExpandMore
-                                    },
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.CHEVRON_DOWN,
                                     contentDescription = null,
-                                    tint = colors.MutedGoldSoft,
-                                    modifier = Modifier.size(spacing.lg),
+                                    size = 18.dp,
+                                    modifier = if (showPostponedQueue) {
+                                        Modifier.graphicsLayer { rotationZ = 180f }
+                                    } else {
+                                        Modifier
+                                    },
                                 )
                             }
                         }
@@ -515,11 +514,10 @@ private fun GoodDeedsCompletionBanner(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
-            Icon(
-                imageVector = Icons.Filled.CheckCircle,
+            HodaAssetIcon(
+                assetName = Hoda3DIcons.CHECK,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(spacing.xxl),
+                size = 26.dp,
             )
             Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 Text(
@@ -602,11 +600,10 @@ private fun GoodDeedGoalCard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Schedule,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.HISTORY_CLOCK,
                                 contentDescription = null,
-                                tint = colors.MutedGold,
-                                modifier = Modifier.size(spacing.md),
+                                size = 16.dp,
                             )
                             Text(
                                 text = stringResource(
@@ -655,11 +652,10 @@ private fun GoodDeedGoalCard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center,
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.CheckCircle,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CHECK,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(spacing.xl),
+                                size = 22.dp,
                             )
                             Spacer(modifier = Modifier.size(spacing.sm))
                             Text(
@@ -676,10 +672,10 @@ private fun GoodDeedGoalCard(
                             .height(spacing.minTouchTarget)
                             .testTag("good_deed_undo_button_${goal.id}"),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Refresh,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.RESET,
                             contentDescription = null,
-                            modifier = Modifier.size(spacing.lg),
+                            size = 18.dp,
                         )
                         Spacer(modifier = Modifier.size(spacing.xs))
                         Text(text = stringResource(R.string.good_deeds_undo_button))
@@ -697,10 +693,10 @@ private fun GoodDeedGoalCard(
                             .height(spacing.minTouchTarget)
                             .testTag("good_deed_done_button_${goal.id}"),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Check,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.CHECK,
                             contentDescription = null,
-                            modifier = Modifier.size(spacing.xl),
+                            size = 22.dp,
                         )
                         Spacer(modifier = Modifier.size(spacing.sm))
                         Text(
@@ -740,11 +736,11 @@ private fun GoodDeedGoalCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Icon(
-                    imageVector = if (noteExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.CHEVRON_DOWN,
                     contentDescription = null,
-                    tint = colors.MutedGold,
-                    modifier = Modifier.size(spacing.xl),
+                    size = 20.dp,
+                    modifier = if (noteExpanded) Modifier.graphicsLayer { rotationZ = 180f } else Modifier,
                 )
             }
 
@@ -778,14 +774,11 @@ private fun GoodDeedGoalCard(
                         enabled = hasUnsavedChanges,
                         modifier = Modifier.testTag("good_deed_note_save_${goal.id}"),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.CheckCircle,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.CHECK,
                             contentDescription = stringResource(R.string.good_deeds_note_save_cd),
-                            tint = if (hasUnsavedChanges) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                            },
+                            size = 24.dp,
+                            modifier = if (hasUnsavedChanges) Modifier else Modifier.alpha(0.38f),
                         )
                     }
                 }

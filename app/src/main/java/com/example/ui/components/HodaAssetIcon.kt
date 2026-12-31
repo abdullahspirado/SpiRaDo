@@ -109,4 +109,19 @@ object Hoda3DIcons {
     const val INFO = "info_3d.png"
     const val WIRD_LIST = "wird_list_3d.png"
     const val SKIP_TRACK = "skip_track_3d.png"
+
+    // Phase 3 (Adhkar, Tasbeeh, Goals, Self-Reflection, Stories, Ruqyah)
+    const val VIBRATION = "vibration_3d.png"
+    const val COUNTER = "counter_3d.png"
+    const val VIDEO_PLAY = "video_play_3d.png"
+    const val CALENDAR_MONTH = "calendar_month_3d.png"
+    const val RESET = "reset_3d.png"
+    const val HEART = "heart_3d.png"
+    const val STREAK_FLAME = "streak_flame_3d.png"
+    const val SOUND_WAVE = "sound_wave_3d.png"
+    const val HISTORY_CLOCK = "history_clock_3d.png"
+    const val EDIT_PEN = "edit_pen_3d.png"
+    const val LOCK = "lock_3d.png"
+    const val CHEVRON_DOWN = "chevron_down_3d.png"
+    const val STOP_SQUARE = "stop_square_3d.png"
 }

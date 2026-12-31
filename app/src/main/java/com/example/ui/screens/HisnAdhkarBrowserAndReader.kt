@@ -2,7 +2,6 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,26 +24,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.NightsStay
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -64,6 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -71,6 +56,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -85,6 +71,8 @@ import com.example.domain.adhkar.HisnAlMuslimDocument
 import com.example.domain.adhkar.HisnAlMuslimParser
 import com.example.domain.adhkar.HisnCategory
 import com.example.domain.adhkar.HisnDhikr
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaTheme
 import kotlinx.coroutines.delay
@@ -116,9 +104,8 @@ fun HisnAdhkarPane(
                 .padding(24.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            HodaIslamicCardFrame(
+                containerColor = MaterialTheme.colorScheme.surface,
             ) {
                 Column(
                     modifier = Modifier.padding(24.dp),
@@ -257,9 +244,8 @@ private fun HisnCategoryBrowser(
             if (showFavoritesOnly) {
                 if (favoriteEntries.isEmpty()) {
                     item {
-                        Card(
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        HodaIslamicCardFrame(
+                            containerColor = MaterialTheme.colorScheme.surface,
                         ) {
                             Text(
                                 text = "لم تضف أي ذكر إلى المفضلة بعد. افتح أي قسم واضغط على رمز القلب بجانب الذكر لحفظه هنا.",
@@ -275,27 +261,23 @@ private fun HisnCategoryBrowser(
                         val remaining = (dhikr.count - completed).coerceAtLeast(0)
                         val isDone = remaining == 0
 
-                        Card(
+                        HodaIslamicCardFrame(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(18.dp))
-                                .clickable {
-                                    if (!isDone) {
-                                        if (hapticEnabled) {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        }
-                                        onSaveDhikrProgress(dhikr, completed + 1)
-                                    }
-                                }
                                 .testTag("hisn_fav_card_${dhikr.uniqueId}"),
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (isDone) {
-                                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
-                                } else {
-                                    MaterialTheme.colorScheme.surface
-                                },
-                            ),
+                            containerColor = if (isDone) {
+                                MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
+                            } else {
+                                MaterialTheme.colorScheme.surface
+                            },
+                            onClick = {
+                                if (!isDone) {
+                                    if (hapticEnabled) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                    onSaveDhikrProgress(dhikr, completed + 1)
+                                }
+                            },
                         ) {
                             Column(
                                 modifier = Modifier.padding(16.dp),
@@ -316,10 +298,10 @@ private fun HisnCategoryBrowser(
                                     IconButton(
                                         onClick = { onToggleFavorite(dhikr, cat.nameAr, false) },
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Favorite,
+                                        HodaAssetIcon(
+                                            assetName = Hoda3DIcons.HEART,
                                             contentDescription = "إزالة من المفضلة",
-                                            tint = HodaTheme.colors.MutedGold,
+                                            size = 22.dp,
                                         )
                                     }
                                 }
@@ -351,9 +333,10 @@ private fun HisnCategoryBrowser(
                                     }
                                     if (completed > 0) {
                                         IconButton(onClick = { onSaveDhikrProgress(dhikr, 0) }) {
-                                            Icon(
-                                                imageVector = Icons.Filled.Refresh,
+                                            HodaAssetIcon(
+                                                assetName = Hoda3DIcons.RESET,
                                                 contentDescription = "إعادة العداد",
+                                                size = 20.dp,
                                             )
                                         }
                                     }
@@ -403,11 +386,21 @@ private fun HisnCategoryBrowser(
                             .fillMaxWidth()
                             .testTag("hisn_category_search"),
                         placeholder = { Text("ابحث في أقسام حصن المسلم (صباح، نوم، سفر…)") },
-                        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                        leadingIcon = {
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.SEARCH,
+                                contentDescription = null,
+                                size = 20.dp,
+                            )
+                        },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Filled.Close, contentDescription = "مسح البحث")
+                                    HodaAssetIcon(
+                                        assetName = Hoda3DIcons.CLOSE,
+                                        contentDescription = "مسح البحث",
+                                        size = 18.dp,
+                                    )
                                 }
                             }
                         },
@@ -418,9 +411,8 @@ private fun HisnCategoryBrowser(
 
                 if (filteredCategories.isEmpty()) {
                     item {
-                        Card(
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        HodaIslamicCardFrame(
+                            containerColor = MaterialTheme.colorScheme.surface,
                         ) {
                             Text(
                                 text = "لا يوجد قسم مطابق لبحثك.",
@@ -468,11 +460,10 @@ private fun HisnCategoryBrowser(
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         if (isAllDone) {
-                                            Icon(
-                                                imageVector = Icons.Filled.CheckCircle,
+                                            HodaAssetIcon(
+                                                assetName = Hoda3DIcons.CHECK,
                                                 contentDescription = "مكتمل",
-                                                tint = MaterialTheme.colorScheme.tertiary,
-                                                modifier = Modifier.size(22.dp),
+                                                size = 22.dp,
                                             )
                                         } else {
                                             Text(
@@ -510,10 +501,11 @@ private fun HisnCategoryBrowser(
                                     )
                                 }
 
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.BACK_ARROW,
                                     contentDescription = "فتح القسم",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    size = 20.dp,
+                                    modifier = Modifier.graphicsLayer { scaleX = -1f },
                                 )
                             }
                         }
@@ -558,18 +550,16 @@ private fun MorningEveningQuickCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = if (isMorning) Icons.Filled.WbSunny else Icons.Filled.NightsStay,
+                HodaAssetIcon(
+                    assetName = if (isMorning) Hoda3DIcons.DHUHR else Hoda3DIcons.ISHA,
                     contentDescription = null,
-                    tint = HodaTheme.colors.MutedGold,
-                    modifier = Modifier.size(22.dp),
+                    size = 24.dp,
                 )
                 if (isDone) {
-                    Icon(
-                        imageVector = Icons.Filled.CheckCircle,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.CHECK,
                         contentDescription = "مكتمل",
-                        tint = HodaTheme.colors.OnEmerald,
-                        modifier = Modifier.size(20.dp),
+                        size = 20.dp,
                     )
                 }
             }
@@ -660,9 +650,10 @@ fun HisnCategoryReader(
                 onClick = onBack,
                 modifier = Modifier.testTag("hisn_reader_back_button"),
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.BACK_ARROW,
                     contentDescription = "العودة إلى أقسام الأذكار",
+                    size = 24.dp,
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
@@ -684,9 +675,10 @@ fun HisnCategoryReader(
                     onClick = { showResetDialog = true },
                     modifier = Modifier.testTag("hisn_reader_reset_category_button"),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Refresh,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.RESET,
                         contentDescription = "إعادة القسم",
+                        size = 22.dp,
                     )
                 }
             }
@@ -703,16 +695,12 @@ fun HisnCategoryReader(
         )
 
         AnimatedVisibility(visible = allDone) {
-            Card(
+            HodaIslamicCardFrame(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 10.dp)
                     .testTag("hisn_category_completed_banner"),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f),
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.5f)),
+                containerColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f),
             ) {
                 Row(
                     modifier = Modifier
@@ -721,10 +709,10 @@ fun HisnCategoryReader(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.CheckCircle,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.CHECK,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
+                        size = 22.dp,
                     )
                     Text(
                         text = "أتممت جميع أذكار هذا القسم اليوم بحمد الله.",
@@ -836,10 +824,10 @@ fun HisnCategoryReader(
                                         },
                                         modifier = Modifier.testTag("hisn_dhikr_reset_$pageIndex"),
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Refresh,
+                                        HodaAssetIcon(
+                                            assetName = Hoda3DIcons.RESET,
                                             contentDescription = "إعادة عداد هذا الذكر",
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            size = 20.dp,
                                         )
                                     }
                                 }
@@ -847,10 +835,11 @@ fun HisnCategoryReader(
                                     onClick = { onToggleFavorite(dhikr, !isFavorite) },
                                     modifier = Modifier.testTag("hisn_dhikr_fav_$pageIndex"),
                                 ) {
-                                    Icon(
-                                        imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                                    HodaAssetIcon(
+                                        assetName = Hoda3DIcons.HEART,
                                         contentDescription = if (isFavorite) "إزالة من المفضلة" else "إضافة إلى المفضلة",
-                                        tint = if (isFavorite) goldAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        size = 22.dp,
+                                        modifier = if (isFavorite) Modifier else Modifier.alpha(0.45f),
                                     )
                                 }
                             }
@@ -930,11 +919,10 @@ fun HisnCategoryReader(
 
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     if (isCompleted) {
-                                        Icon(
-                                            imageVector = Icons.Filled.CheckCircle,
+                                        HodaAssetIcon(
+                                            assetName = Hoda3DIcons.CHECK,
                                             contentDescription = "تم",
-                                            tint = primaryAccent,
-                                            modifier = Modifier.size(30.dp),
+                                            size = 30.dp,
                                         )
                                         Text(
                                             text = "تم",
@@ -992,7 +980,11 @@ fun HisnCategoryReader(
                 enabled = pagerState.currentPage > 0,
                 modifier = Modifier.testTag("hisn_reader_prev_button"),
             ) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.BACK_ARROW,
+                    contentDescription = null,
+                    size = 18.dp,
+                )
                 Spacer(Modifier.size(4.dp))
                 Text("السابق")
             }
@@ -1019,7 +1011,12 @@ fun HisnCategoryReader(
             ) {
                 Text("التالي")
                 Spacer(Modifier.size(4.dp))
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.BACK_ARROW,
+                    contentDescription = null,
+                    size = 18.dp,
+                    modifier = Modifier.graphicsLayer { scaleX = -1f },
+                )
             }
         }
     }

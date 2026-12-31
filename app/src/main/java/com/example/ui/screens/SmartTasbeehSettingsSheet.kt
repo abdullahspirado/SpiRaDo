@@ -26,18 +26,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryAlert
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -75,9 +68,12 @@ import com.example.R
 import com.example.domain.smarttasbeeh.ShakeDetectorEngine
 import com.example.domain.smarttasbeeh.ShakeSensitivity
 import com.example.domain.smarttasbeeh.SmartTasbeehSettings
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
@@ -173,12 +169,9 @@ fun SmartTasbeehSettingsSheet(
                 switchTestTag = "smart_settings_shake_switch",
             )
 
-            Card(
+            HodaIslamicCardFrame(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                ),
+                containerColor = MaterialTheme.colorScheme.surface,
             ) {
                 Column(
                     modifier = Modifier
@@ -217,11 +210,10 @@ fun SmartTasbeehSettingsSheet(
                             ),
                             modifier = Modifier.testTag("smart_settings_test_shake_button"),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Sensors,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.SOUND_WAVE,
                                 contentDescription = null,
-                                tint = NoorGold,
-                                modifier = Modifier.size(16.dp),
+                                size = 18.dp,
                             )
                             Spacer(modifier = Modifier.size(6.dp))
                             Text(
@@ -307,15 +299,11 @@ fun SmartTasbeehSettingsSheet(
                 switchTestTag = "smart_settings_background_switch",
             )
 
-            Card(
+            HodaIslamicCardFrame(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("smart_settings_battery_warning"),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.4f)),
+                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
             ) {
                 Row(
                     modifier = Modifier
@@ -324,11 +312,10 @@ fun SmartTasbeehSettingsSheet(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.BatteryAlert,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.INFO,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp),
+                        size = 20.dp,
                     )
                     Text(
                         text = stringResource(R.string.smart_tasbeeh_battery_warning),
@@ -587,7 +574,11 @@ fun ShakeTestDialog(
                 },
                 modifier = Modifier.testTag("smart_shake_test_reset_button"),
             ) {
-                Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.RESET,
+                    contentDescription = null,
+                    size = 18.dp,
+                )
                 Spacer(modifier = Modifier.size(4.dp))
                 Text(stringResource(R.string.smart_tasbeeh_reset))
             }

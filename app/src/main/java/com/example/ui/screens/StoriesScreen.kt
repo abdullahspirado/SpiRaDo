@@ -21,15 +21,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -59,6 +54,8 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.domain.stories.StoriesCatalog
 import com.example.domain.stories.StoryItem
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.hoda.HodaGoldHairline
 import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaOrnamentDivider
@@ -306,10 +303,10 @@ private fun StoriesTopHeader(
                     onClick = onBack,
                     modifier = Modifier.testTag("stories_back_button"),
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.BACK_ARROW,
                         contentDescription = stringResource(R.string.cd_stories_back),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        size = 24.dp,
                     )
                 }
                 Text(
@@ -378,11 +375,10 @@ private fun StoryListCard(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.TAFSIR_BOOK,
                     contentDescription = null,
-                    tint = HodaTheme.colors.MutedGold,
-                    modifier = Modifier.size(22.dp),
+                    size = 28.dp,
                 )
             }
             Column(
@@ -417,10 +413,11 @@ private fun StoryListCard(
                     )
                 }
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            HodaAssetIcon(
+                assetName = Hoda3DIcons.BACK_ARROW,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = 20.dp,
+                modifier = Modifier.graphicsLayer { scaleX = -1f },
             )
         }
     }
@@ -628,11 +625,10 @@ private fun StoryDetailContent(
                                 contentColor = HodaTheme.colors.OnEmerald,
                             ),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.PlayArrow,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.VIDEO_PLAY,
                                 contentDescription = null,
-                                tint = HodaTheme.colors.HeroCountdownGold,
-                                modifier = Modifier.size(22.dp),
+                                size = 24.dp,
                             )
                             Spacer(modifier = Modifier.size(spacing.sm))
                             Text(

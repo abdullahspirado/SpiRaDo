@@ -20,21 +20,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -67,10 +57,13 @@ import com.example.domain.reflection.ReflectionFocusArea
 import com.example.domain.reflection.ReflectionQuestion
 import com.example.domain.reflection.ReflectionQuestionCatalog
 import com.example.domain.reflection.WeeklyReflectionSummary
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -168,9 +161,10 @@ fun SelfReflectionScreen(
                         onClick = onBack,
                         modifier = Modifier.testTag("reflection_back_button"),
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.BACK_ARROW,
                             contentDescription = stringResource(R.string.cd_reflection_back),
+                            size = 24.dp,
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
@@ -191,13 +185,11 @@ fun SelfReflectionScreen(
 
             // Explicit Local-Only Privacy Banner
             item {
-                Surface(
+                HodaIslamicCardFrame(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("reflection_privacy_badge"),
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ) {
                     Row(
                         modifier = Modifier
@@ -206,11 +198,10 @@ fun SelfReflectionScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Lock,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.LOCK,
                             contentDescription = null,
-                            tint = NoorGold,
-                            modifier = Modifier.size(18.dp),
+                            size = 20.dp,
                         )
                         Text(
                             text = stringResource(R.string.reflection_privacy_note),
@@ -223,13 +214,11 @@ fun SelfReflectionScreen(
 
             // Today's Daily Reflective Question + Free-form Private Editor
             item {
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("reflection_question_card"),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.55f)),
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ) {
                     Column(
                         modifier = Modifier
@@ -289,11 +278,10 @@ fun SelfReflectionScreen(
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.6f)),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Refresh,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.RESET,
                                 contentDescription = null,
-                                tint = NoorGold,
-                                modifier = Modifier.size(16.dp),
+                                size = 18.dp,
                             )
                             Spacer(modifier = Modifier.size(6.dp))
                             Text(stringResource(R.string.reflection_change_question))
@@ -380,11 +368,10 @@ fun SelfReflectionScreen(
                                 contentColor = NoorGoldLight,
                             ),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Save,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CHECK,
                                 contentDescription = null,
-                                tint = NoorGold,
-                                modifier = Modifier.size(18.dp),
+                                size = 18.dp,
                             )
                             Spacer(modifier = Modifier.size(8.dp))
                             Text(
@@ -427,13 +414,11 @@ fun SelfReflectionScreen(
 
             // Optional Weekly Reflection Summary (strictly factual, zero psychological inference)
             item {
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("reflection_weekly_summary_section"),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ) {
                     Column(
                         modifier = Modifier
@@ -567,11 +552,9 @@ fun SelfReflectionScreen(
 
             if (allReflections.isEmpty()) {
                 item {
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        containerColor = MaterialTheme.colorScheme.surface,
                     ) {
                         Text(
                             text = stringResource(R.string.reflection_empty_history),
@@ -584,13 +567,11 @@ fun SelfReflectionScreen(
             } else {
                 items(allReflections, key = { it.id }) { entry ->
                     val focusArea = parseOptionalFocusArea(entry.focusArea)
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("reflection_history_card_${entry.id}"),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        containerColor = MaterialTheme.colorScheme.surface,
                     ) {
                         Column(
                             modifier = Modifier
@@ -621,10 +602,10 @@ fun SelfReflectionScreen(
                                         },
                                         modifier = Modifier.testTag("reflection_edit_btn_${entry.id}"),
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Edit,
+                                        HodaAssetIcon(
+                                            assetName = Hoda3DIcons.EDIT_PEN,
                                             contentDescription = stringResource(R.string.reflection_edit_button),
-                                            tint = MaterialTheme.colorScheme.primary,
+                                            size = 20.dp,
                                         )
                                     }
                                     IconButton(
@@ -634,10 +615,10 @@ fun SelfReflectionScreen(
                                         },
                                         modifier = Modifier.testTag("reflection_delete_btn_${entry.id}"),
                                     ) {
-                                        Icon(
-                                            imageVector = Icons.Filled.DeleteOutline,
+                                        HodaAssetIcon(
+                                            assetName = Hoda3DIcons.CLOSE,
                                             contentDescription = stringResource(R.string.reflection_delete_button),
-                                            tint = MaterialTheme.colorScheme.error,
+                                            size = 20.dp,
                                         )
                                     }
                                 }

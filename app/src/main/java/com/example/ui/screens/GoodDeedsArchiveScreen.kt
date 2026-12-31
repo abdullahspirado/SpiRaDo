@@ -2,7 +2,6 @@ package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,16 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -49,10 +40,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.gooddeeds.ArchivedGoodDeedsMonth
 import com.example.domain.gooddeeds.GoodDeedsArchiveEntry
 import com.example.domain.gooddeeds.GoodDeedsFormatters
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaTheme
 import com.example.ui.theme.hoda.SafeDrawableImage
 
@@ -100,10 +95,10 @@ fun GoodDeedsArchiveScreen(
                             onClick = onBack,
                             modifier = Modifier.testTag("good_deeds_archive_back_button"),
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.BACK_ARROW,
                                 contentDescription = stringResource(R.string.good_deeds_cd_archive_back),
-                                tint = MaterialTheme.colorScheme.onBackground,
+                                size = 24.dp,
                             )
                         }
                         Surface(
@@ -112,12 +107,10 @@ fun GoodDeedsArchiveScreen(
                             modifier = Modifier.size(spacing.minTouchTarget),
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                SafeDrawableImage(
-                                    resId = R.drawable.goals_3d,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.CALENDAR_MONTH,
                                     contentDescription = stringResource(R.string.good_deeds_cd_goals_icon),
-                                    contentScale = ContentScale.Fit,
-                                    maxDimensionPx = 256,
-                                    modifier = Modifier.size(spacing.minTouchTarget - spacing.sm),
+                                    size = spacing.minTouchTarget - spacing.sm,
                                 )
                             }
                         }
@@ -162,13 +155,11 @@ fun GoodDeedsArchiveScreen(
 
                 if (previousMonths.isEmpty()) {
                     item {
-                        Card(
+                        HodaIslamicCardFrame(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("good_deeds_archive_empty"),
-                            shape = HodaTheme.shapes.card,
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+                            containerColor = MaterialTheme.colorScheme.surface,
                         ) {
                             Column(
                                 modifier = Modifier
@@ -177,11 +168,10 @@ fun GoodDeedsArchiveScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(spacing.sm),
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.History,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.HISTORY_CLOCK,
                                     contentDescription = null,
-                                    tint = HodaTheme.colors.MutedGold,
-                                    modifier = Modifier.size(spacing.xxl),
+                                    size = 28.dp,
                                 )
                                 Text(
                                     text = stringResource(R.string.good_deeds_archive_empty),
@@ -222,14 +212,11 @@ private fun ArchivedMonthCard(
         (month.completedGoals.toFloat() / month.totalGoals.toFloat()).coerceIn(0f, 1f)
     }
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("good_deeds_archive_month_${month.monthKey}"),
-        shape = HodaTheme.shapes.card,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
-        border = BorderStroke(spacing.hairline, MaterialTheme.colorScheme.outlineVariant),
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -276,10 +263,11 @@ private fun ArchivedMonthCard(
                     )
                 }
                 Spacer(modifier = Modifier.size(spacing.sm))
-                Icon(
-                    imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.CHEVRON_DOWN,
                     contentDescription = null,
-                    tint = colors.MutedGold,
+                    size = 22.dp,
+                    modifier = if (expanded) Modifier.graphicsLayer { rotationZ = 180f } else Modifier,
                 )
             }
 
@@ -352,11 +340,10 @@ private fun ArchivedEntryRow(entry: GoodDeedsArchiveEntry) {
             horizontalArrangement = Arrangement.spacedBy(spacing.md),
             verticalAlignment = Alignment.Top,
         ) {
-            Icon(
-                imageVector = Icons.Filled.CheckCircle,
+            HodaAssetIcon(
+                assetName = Hoda3DIcons.CHECK,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(spacing.xl),
+                size = 22.dp,
             )
             Column(
                 modifier = Modifier.weight(1f),

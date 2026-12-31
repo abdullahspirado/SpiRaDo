@@ -30,26 +30,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Sensors
-import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material.icons.outlined.DoNotDisturbOn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -74,6 +60,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -90,11 +77,14 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.entities.TasbeehItemEntity
 import com.example.data.local.entities.TasbeehLogEntity
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavyDeep
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
 
 @Composable
 fun TasbeehScreen(
@@ -187,19 +177,32 @@ fun TasbeehScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = stringResource(R.string.tasbeeh_title),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onBackground,
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.COUNTER,
+                            contentDescription = null,
+                            size = 28.dp,
                         )
-                        Text(
-                            text = "${stringResource(R.string.tasbeeh_today_total_label)}: $todayTotalCount",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = NoorGold,
-                            modifier = Modifier.testTag("tasbeeh_today_total_text"),
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(R.string.tasbeeh_title),
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                maxLines = 1,
+                            )
+                            Text(
+                                text = "${stringResource(R.string.tasbeeh_today_total_label)}: $todayTotalCount",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = NoorGold,
+                                maxLines = 1,
+                                modifier = Modifier.testTag("tasbeeh_today_total_text"),
+                            )
+                        }
                     }
 
                     FilterChip(
@@ -215,10 +218,10 @@ fun TasbeehScreen(
                             )
                         },
                         leadingIcon = {
-                            Icon(
-                                imageVector = if (hapticEnabled) Icons.Filled.Vibration else Icons.Outlined.DoNotDisturbOn,
+                            HodaAssetIcon(
+                                assetName = if (hapticEnabled) Hoda3DIcons.VIBRATION else Hoda3DIcons.STOP_SQUARE,
                                 contentDescription = stringResource(R.string.cd_toggle_haptic),
-                                modifier = Modifier.size(16.dp),
+                                size = 18.dp,
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
@@ -232,14 +235,13 @@ fun TasbeehScreen(
 
             if (onOpenSmartTasbeeh != null) {
                 item {
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(onClick = onOpenSmartTasbeeh)
                             .testTag("tasbeeh_open_smart_banner"),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = NoorNavySurface),
-                        border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.65f)),
+                        containerColor = NoorNavySurface,
+                        isOnDarkSurface = true,
+                        onClick = onOpenSmartTasbeeh,
                     ) {
                         Row(
                             modifier = Modifier
@@ -248,11 +250,10 @@ fun TasbeehScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Sensors,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.COUNTER,
                                 contentDescription = null,
-                                tint = NoorGold,
-                                modifier = Modifier.size(26.dp),
+                                size = 30.dp,
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
@@ -274,16 +275,11 @@ fun TasbeehScreen(
 
             if (onToggleFloatingTasbeeh != null) {
                 item {
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("tasbeeh_floating_card"),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(
-                            width = 1.dp,
-                            color = if (floatingTasbeehEnabled) NoorGold else MaterialTheme.colorScheme.outlineVariant,
-                        ),
+                        containerColor = MaterialTheme.colorScheme.surface,
                     ) {
                         Row(
                             modifier = Modifier
@@ -361,11 +357,10 @@ fun TasbeehScreen(
                             modifier = Modifier.testTag("tasbeeh_add_custom_button"),
                             label = { Text(stringResource(R.string.tasbeeh_add_custom)) },
                             leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Filled.Add,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.EDIT_PEN,
                                     contentDescription = null,
-                                    tint = NoorGold,
-                                    modifier = Modifier.size(18.dp),
+                                    size = 18.dp,
                                 )
                             },
                         )
@@ -481,13 +476,11 @@ fun TasbeehScreen(
             // Recent logs card
             if (recentLogs.isNotEmpty()) {
                 item {
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("tasbeeh_recent_logs_card"),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        containerColor = MaterialTheme.colorScheme.surface,
                     ) {
                         Column(
                             modifier = Modifier
@@ -499,11 +492,10 @@ fun TasbeehScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.History,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.HISTORY_CLOCK,
                                     contentDescription = null,
-                                    tint = NoorGold,
-                                    modifier = Modifier.size(18.dp),
+                                    size = 20.dp,
                                 )
                                 Text(
                                     text = stringResource(R.string.tasbeeh_recent_logs_title),
@@ -668,11 +660,9 @@ private fun TasbeehCounterHero(
         label = "tasbeeh_ring_progress",
     )
 
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
             modifier = Modifier
@@ -763,11 +753,10 @@ private fun TasbeehCounterHero(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.CheckCircle,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.CHECK,
                             contentDescription = null,
-                            tint = NoorGold,
-                            modifier = Modifier.size(16.dp),
+                            size = 16.dp,
                         )
                         Text(
                             text = stringResource(R.string.tasbeeh_target_reached),
@@ -796,10 +785,10 @@ private fun TasbeehCounterHero(
                             contentColor = MaterialTheme.colorScheme.onSurface,
                         ),
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.BACK_ARROW,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            size = 18.dp,
                         )
                         Spacer(modifier = Modifier.size(4.dp))
                         Text(stringResource(R.string.tasbeeh_prev_button))
@@ -817,10 +806,11 @@ private fun TasbeehCounterHero(
                     ) {
                         Text(stringResource(R.string.tasbeeh_next_button))
                         Spacer(modifier = Modifier.size(4.dp))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.BACK_ARROW,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            size = 18.dp,
+                            modifier = Modifier.graphicsLayer { scaleX = -1f },
                         )
                     }
                 }
@@ -853,10 +843,10 @@ private fun TasbeehCounterHero(
                                 contentColor = MaterialTheme.colorScheme.error,
                             ),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.DeleteOutline,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CLOSE,
                                 contentDescription = "حذف الذكر",
-                                modifier = Modifier.size(18.dp),
+                                size = 18.dp,
                             )
                         }
                     }
@@ -871,10 +861,10 @@ private fun TasbeehCounterHero(
                             contentColor = MaterialTheme.colorScheme.onSurface,
                         ),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Refresh,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.RESET,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            size = 18.dp,
                         )
                         Spacer(modifier = Modifier.size(6.dp))
                         Text(stringResource(R.string.tasbeeh_reset_button))

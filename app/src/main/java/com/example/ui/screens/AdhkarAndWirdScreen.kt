@@ -18,21 +18,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.NightsStay
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +41,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -72,6 +62,8 @@ import com.example.domain.adhkar.HisnAlMuslimConstants
 import com.example.domain.adhkar.HisnAlMuslimDocument
 import com.example.domain.adhkar.HisnCategory
 import com.example.domain.adhkar.HisnDhikr
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavySurface
@@ -446,11 +438,10 @@ fun MyDailyWirdPane(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.LocalFireDepartment,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.STREAK_FLAME,
                                     contentDescription = null,
-                                    tint = NoorGold,
-                                    modifier = Modifier.size(16.dp),
+                                    size = 18.dp,
                                 )
                                 Text(
                                     text = "$streakCount",
@@ -463,7 +454,11 @@ fun MyDailyWirdPane(
                             onClick = { showAddDialog = true },
                             modifier = Modifier.testTag("add_daily_wird_button"),
                         ) {
-                            Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.EDIT_PEN,
+                                contentDescription = null,
+                                size = 18.dp,
+                            )
                             Spacer(Modifier.size(4.dp))
                             Text("إضافة")
                         }
@@ -517,10 +512,10 @@ fun MyDailyWirdPane(
                                     onClick = { onDeleteWird(item.id) },
                                     modifier = Modifier.testTag("delete_wird_${item.id}"),
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Filled.DeleteOutline,
+                                    HodaAssetIcon(
+                                        assetName = Hoda3DIcons.CLOSE,
                                         contentDescription = "حذف الورد",
-                                        tint = MaterialTheme.colorScheme.error,
+                                        size = 20.dp,
                                     )
                                 }
                             }
@@ -550,7 +545,11 @@ fun MyDailyWirdPane(
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 if (current > 0) {
                                     IconButton(onClick = { onUpdateProgress(item.id, 0) }) {
-                                        Icon(Icons.Filled.Refresh, contentDescription = "تصفير الورد")
+                                        HodaAssetIcon(
+                                            assetName = Hoda3DIcons.RESET,
+                                            contentDescription = "تصفير الورد",
+                                            size = 20.dp,
+                                        )
                                     }
                                 }
                                 val stepAmount = if (item.targetCount >= 50) 10 else 1
@@ -629,11 +628,6 @@ private fun MorningEveningWirdCard(
         } else {
             MaterialTheme.colorScheme.surface
         },
-        outerBorderColor = if (isDone) {
-            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
-        } else {
-            HodaTheme.colors.MutedGold.copy(alpha = 0.40f)
-        },
     ) {
         Column(
             modifier = Modifier
@@ -650,11 +644,10 @@ private fun MorningEveningWirdCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        imageVector = if (isMorning) Icons.Filled.WbSunny else Icons.Filled.NightsStay,
+                    HodaAssetIcon(
+                        assetName = if (isMorning) Hoda3DIcons.DHUHR else Hoda3DIcons.ISHA,
                         contentDescription = null,
-                        tint = if (isDone) MaterialTheme.colorScheme.tertiary else NoorGold,
-                        modifier = Modifier.size(24.dp),
+                        size = 26.dp,
                     )
                     Column {
                         Text(
@@ -709,10 +702,11 @@ private fun MorningEveningWirdCard(
                 ) {
                     Text(if (expanded) "إخفاء التفاصيل" else "عرض الأذكار المكتملة")
                     Spacer(Modifier.size(4.dp))
-                    Icon(
-                        imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.CHEVRON_DOWN,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        size = 18.dp,
+                        modifier = if (expanded) Modifier.graphicsLayer { rotationZ = 180f } else Modifier,
                     )
                 }
 
@@ -750,11 +744,11 @@ private fun MorningEveningWirdCard(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Icon(
-                                imageVector = if (dhikrDone) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CHECK,
                                 contentDescription = null,
-                                tint = if (dhikrDone) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp),
+                                size = 18.dp,
+                                modifier = if (dhikrDone) Modifier else Modifier.alpha(0.28f),
                             )
                             Text(
                                 text = "${idx + 1}. ${dhikr.text}",

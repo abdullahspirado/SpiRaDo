@@ -10,7 +10,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
@@ -293,6 +295,9 @@ class TasbeehAndQuranTest {
         composeTestRule.waitUntil(timeoutMillis = 3_000L) {
             runBlocking { database.tasbeehDao().getTasbeehItemById(itemsInitial[0].id)!!.currentCount == 2 }
         }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("tasbeeh_screen")
+            .performScrollToNode(hasTestTag("tasbeeh_goal_reached_badge"))
         composeTestRule.onNodeWithTag("tasbeeh_goal_reached_badge").assertIsDisplayed()
         composeTestRule.onNodeWithText("تم", substring = true, useUnmergedTree = true).assertIsDisplayed()
 
@@ -314,10 +319,16 @@ class TasbeehAndQuranTest {
             .performScrollToNode(hasTestTag("tasbeeh_prev_button"))
         composeTestRule.onNodeWithTag("tasbeeh_prev_button").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText(firstPhrase, useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNode(
+            hasText(firstPhrase) and hasAnySibling(hasTestTag("tasbeeh_tap_button")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
         composeTestRule.onNodeWithTag("tasbeeh_next_button").performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithText(secondPhrase, useUnmergedTree = true).assertIsDisplayed()
+        composeTestRule.onNode(
+            hasText(secondPhrase) and hasAnySibling(hasTestTag("tasbeeh_tap_button")),
+            useUnmergedTree = true,
+        ).assertIsDisplayed()
     }
 
     @Test
