@@ -279,6 +279,7 @@ private fun NoorMainShell(
     var showPermanentlyDeniedDialog by rememberSaveable { mutableStateOf(false) }
     var showCrashRecoveryDialog by rememberSaveable { mutableStateOf(false) }
     var openQiblaFromHome by rememberSaveable { mutableStateOf(false) }
+    var openPrayerTimesFromHome by rememberSaveable { mutableStateOf(false) }
     var isImsakiyahOpen by rememberSaveable { mutableStateOf(false) }
     var isAdhkarReaderOpen by rememberSaveable { mutableStateOf(false) }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { NoorTab.entries.size })
@@ -395,9 +396,13 @@ private fun NoorMainShell(
         else -> currentRoute == tab.route
     }
 
-    fun navigateToTab(route: String) {
+    fun navigateToTab(route: String, resetPrayerToSchedule: Boolean = true) {
         val targetIndex = NoorTab.entries.indexOfFirst { it.route == route }
         if (targetIndex < 0) return
+        if (route == NoorRoutes.PRAYER && resetPrayerToSchedule) {
+            openQiblaFromHome = false
+            openPrayerTimesFromHome = true
+        }
         if (!isOnRootTabs) {
             navController.popBackStack(NoorRoutes.HOME, inclusive = false)
         }
@@ -467,10 +472,13 @@ private fun NoorMainShell(
                         onNavigateToTab = ::navigateToTab,
                         openQiblaTrigger = openQiblaFromHome,
                         onRequestOpenQibla = {
+                            openPrayerTimesFromHome = false
                             openQiblaFromHome = true
-                            navigateToTab(NoorRoutes.PRAYER)
+                            navigateToTab(NoorRoutes.PRAYER, resetPrayerToSchedule = false)
                         },
                         onConsumeOpenQibla = { openQiblaFromHome = false },
+                        openPrayerTimesTrigger = openPrayerTimesFromHome,
+                        onConsumeOpenPrayerTimes = { openPrayerTimesFromHome = false },
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -499,10 +507,13 @@ private fun NoorMainShell(
                     onNavigateToTab = ::navigateToTab,
                     openQiblaTrigger = openQiblaFromHome,
                     onRequestOpenQibla = {
+                        openPrayerTimesFromHome = false
                         openQiblaFromHome = true
-                        navigateToTab(NoorRoutes.PRAYER)
+                        navigateToTab(NoorRoutes.PRAYER, resetPrayerToSchedule = false)
                     },
                     onConsumeOpenQibla = { openQiblaFromHome = false },
+                    openPrayerTimesTrigger = openPrayerTimesFromHome,
+                    onConsumeOpenPrayerTimes = { openPrayerTimesFromHome = false },
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
@@ -624,6 +635,8 @@ private fun NoorNavHost(
     openQiblaTrigger: Boolean = false,
     onRequestOpenQibla: () -> Unit = {},
     onConsumeOpenQibla: () -> Unit = {},
+    openPrayerTimesTrigger: Boolean = false,
+    onConsumeOpenPrayerTimes: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val appContainer = LocalAppContainer.current
@@ -776,6 +789,8 @@ private fun NoorNavHost(
                                 onOpenImsakiyah = { onImsakiyahOpenChanged(true) },
                                 openQiblaTrigger = openQiblaTrigger,
                                 onConsumeOpenQiblaTrigger = onConsumeOpenQibla,
+                                openPrayerTimesTrigger = openPrayerTimesTrigger,
+                                onConsumeOpenPrayerTimesTrigger = onConsumeOpenPrayerTimes,
                                 prayerAlertConfigs = state.prayerAlertConfigs,
                                 onTogglePrayerAlert = viewModel::setPrayerAlertEnabled,
                                 adhanPreviewState = state.adhanPreviewState,
@@ -856,6 +871,7 @@ private fun NoorNavHost(
                             } else {
                                 null
                             },
+                            tafsirRepository = appContainer.tafsirRepository,
                         )
                     }
                     NoorTab.ADHKAR -> {

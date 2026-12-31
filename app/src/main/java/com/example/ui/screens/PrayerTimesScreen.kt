@@ -123,6 +123,8 @@ fun PrayerTimesScreen(
     onOpenImsakiyah: () -> Unit = {},
     openQiblaTrigger: Boolean = false,
     onConsumeOpenQiblaTrigger: () -> Unit = {},
+    openPrayerTimesTrigger: Boolean = false,
+    onConsumeOpenPrayerTimesTrigger: () -> Unit = {},
     prayerAlertConfigs: List<PrayerAlertConfigEntity> = emptyList(),
     onTogglePrayerAlert: (String, Boolean) -> Unit = { _, _ -> },
     adhanPreviewState: AdhanPreviewState = AdhanPreviewState.Idle,
@@ -157,10 +159,13 @@ fun PrayerTimesScreen(
         mutableStateOf(AdhanSystemStatusHelper.snapshot(context))
     }
 
-    LaunchedEffect(openQiblaTrigger) {
+    LaunchedEffect(openQiblaTrigger, openPrayerTimesTrigger) {
         if (openQiblaTrigger) {
             selectedMode = 1
             onConsumeOpenQiblaTrigger()
+        } else if (openPrayerTimesTrigger) {
+            selectedMode = 0
+            onConsumeOpenPrayerTimesTrigger()
         }
     }
 

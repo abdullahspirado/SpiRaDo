@@ -442,8 +442,8 @@ class TasbeehAndQuranTest {
             .performTouchInput { longClick() }
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag("mushaf_ayah_action_sheet").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("mushaf_action_wird_button").performClick()
+        composeTestRule.onNodeWithTag("mushaf_tafsir_sheet").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("tafsir_action_wird_button").performClick()
 
         composeTestRule.waitUntil(timeoutMillis = 5_000L) {
             runBlocking { database.quranBookmarkDao().observeBookmarks().first().isNotEmpty() }

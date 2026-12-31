@@ -126,6 +126,7 @@ fun QuranScreen(
     precomputedSearchIndex: QuranSearchIndex? = null,
     onPlayCurrentSurah: ((Int) -> Unit)? = null,
     playingSurahNumber: Int? = null,
+    tafsirRepository: com.example.data.repository.TafsirRepository? = null,
 ) {
     // Keep the Mushaf reading surface cream across all 5 app themes for comfortable reading,
     // unless the user explicitly toggles the Mushaf-only night mode button.
@@ -187,7 +188,6 @@ fun QuranScreen(
     var showSearchScreen by rememberSaveable { mutableStateOf(false) }
     var pendingJumpPage by rememberSaveable { mutableStateOf<Int?>(null) }
     var highlightedSearchAyahKey by remember { mutableStateOf<Pair<Int, Int>?>(null) }
-    var selectedAyah by remember { mutableStateOf<SelectedMushafAyah?>(null) }
     var tafsirAyah by remember { mutableStateOf<SelectedMushafAyah?>(null) }
 
     LaunchedEffect(showSearchScreen, pendingJumpPage) {
@@ -312,7 +312,6 @@ fun QuranScreen(
                     isNightMode = isNightMode,
                     bookmarkedKeys = bookmarkedKeys,
                     selectedAyahKey = tafsirAyah?.let { it.surah.number to it.ayah.ayah }
-                        ?: selectedAyah?.let { it.surah.number to it.ayah.ayah }
                         ?: highlightedSearchAyahKey,
                     onAyahTap = { ayah ->
                         highlightedSearchAyahKey = null
@@ -327,7 +326,7 @@ fun QuranScreen(
                     onAyahLongPress = { ayah ->
                         highlightedSearchAyahKey = null
                         val surah = mushaf.surahByNumber(ayah.surah) ?: return@MushafPageView
-                        selectedAyah = SelectedMushafAyah(
+                        tafsirAyah = SelectedMushafAyah(
                             surah = surah,
                             ayah = ayah,
                             pageNumber = page.page,
@@ -357,33 +356,6 @@ fun QuranScreen(
         )
     }
 
-    selectedAyah?.let { chosen ->
-        MushafAyahActionSheet(
-            surah = chosen.surah,
-            ayah = chosen.ayah,
-            pageNumber = chosen.pageNumber,
-            juzNumber = chosen.juzNumber,
-            isBookmarked = (chosen.surah.number to chosen.ayah.ayah) in bookmarkedKeys,
-            onDismiss = { selectedAyah = null },
-            onToggleBookmark = {
-                onToggleAyahBookmark(
-                    chosen.surah,
-                    chosen.ayah,
-                    chosen.pageNumber,
-                    chosen.juzNumber,
-                )
-            },
-            onAddToDailyWird = {
-                onAddAyahToDailyWird(
-                    chosen.surah,
-                    chosen.ayah,
-                    chosen.pageNumber,
-                    chosen.juzNumber,
-                )
-            },
-        )
-    }
-
     tafsirAyah?.let { chosen ->
         TafsirBottomSheet(
             surah = chosen.surah,
@@ -407,6 +379,9 @@ fun QuranScreen(
                     chosen.pageNumber,
                     chosen.juzNumber,
                 )
+            },
+            tafsirLoader = tafsirRepository?.let { repo ->
+                { s, a -> repo.getAyahTafsir(s, a) }
             },
         )
     }

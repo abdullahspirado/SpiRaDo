@@ -54,7 +54,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
-import com.example.di.LocalAppContainer
 import com.example.domain.quran.MushafAyah
 import com.example.domain.quran.MushafFormatting
 import com.example.domain.quran.MushafSurah
@@ -77,17 +76,22 @@ fun TafsirBottomSheet(
     onDismiss: () -> Unit,
     onToggleBookmark: () -> Unit,
     onAddToDailyWird: () -> Unit,
+    tafsirLoader: (suspend (Int, Int) -> AyahTafsirEntry?)? = null,
 ) {
-    val container = LocalAppContainer.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-    var isLoading by remember(surah.number, ayah.ayah) { mutableStateOf(true) }
-    var tafsirEntry by remember(surah.number, ayah.ayah) { mutableStateOf<AyahTafsirEntry?>(null) }
+    var isLoading by remember(surah.number, ayah.ayah, tafsirLoader) { mutableStateOf(tafsirLoader != null) }
+    var tafsirEntry by remember(surah.number, ayah.ayah, tafsirLoader) { mutableStateOf<AyahTafsirEntry?>(null) }
 
-    LaunchedEffect(surah.number, ayah.ayah) {
+    LaunchedEffect(surah.number, ayah.ayah, tafsirLoader) {
+        if (tafsirLoader == null) {
+            tafsirEntry = null
+            isLoading = false
+            return@LaunchedEffect
+        }
         isLoading = true
         tafsirEntry = runCatching {
-            container.tafsirRepository.getAyahTafsir(surah.number, ayah.ayah)
+            tafsirLoader(surah.number, ayah.ayah)
         }.getOrNull()
         isLoading = false
     }
@@ -133,97 +137,63 @@ fun TafsirBottomSheet(
                 )
             }
 
-            // Ayah text card
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
-                border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.45f)),
-            ) {
-                Text(
-                    text = MushafFormatting.formatAyahForDisplay(ayah.text, ayah.ayah),
-                    fontFamily = AmiriQuranFontFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 20.sp,
-                    lineHeight = 36.sp,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    textAlign = TextAlign.Center,
+            // Two tabs: «التفسير» و «معاني الكلمات» (hidden completely when tafsir file/entry is unavailable)
+            if (isLoading) {
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                )
-            }
-
-            // Two tabs: «التفسير» و «معاني الكلمات»
-            TabRow(
-                selectedTabIndex = selectedTabIndex,
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.primary,
-                indicator = { tabPositions ->
-                    if (selectedTabIndex < tabPositions.size) {
-                        TabRowDefaults.SecondaryIndicator(
-                            modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTabIndex]),
-                            color = NoorGold,
-                        )
-                    }
-                },
-            ) {
-                Tab(
-                    selected = selectedTabIndex == 0,
-                    onClick = { selectedTabIndex = 0 },
-                    text = {
-                        Text(
-                            text = stringResource(R.string.tafsir_tab_explanation),
-                            fontWeight = if (selectedTabIndex == 0) FontWeight.Bold else FontWeight.Medium,
-                        )
-                    },
-                    modifier = Modifier.testTag("tafsir_tab_explanation"),
-                )
-                Tab(
-                    selected = selectedTabIndex == 1,
-                    onClick = { selectedTabIndex = 1 },
-                    text = {
-                        Text(
-                            text = stringResource(R.string.tafsir_tab_words),
-                            fontWeight = if (selectedTabIndex == 1) FontWeight.Bold else FontWeight.Medium,
-                        )
-                    },
-                    modifier = Modifier.testTag("tafsir_tab_words"),
-                )
-            }
-
-            // Scrollable tab content
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 120.dp, max = 300.dp)
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                when {
-                    isLoading -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 36.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            CircularProgressIndicator(color = NoorGold, modifier = Modifier.size(28.dp))
+                        .padding(vertical = 20.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(color = NoorGold, modifier = Modifier.size(26.dp))
+                }
+            } else if (tafsirEntry != null) {
+                TabRow(
+                    selectedTabIndex = selectedTabIndex,
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.primary,
+                    indicator = { tabPositions ->
+                        if (selectedTabIndex < tabPositions.size) {
+                            TabRowDefaults.SecondaryIndicator(
+                                modifier = Modifier.tabIndicatorOffset(tabPositions[selectedTabIndex]),
+                                color = NoorGold,
+                            )
                         }
-                    }
+                    },
+                    modifier = Modifier.testTag("tafsir_tabs_row"),
+                ) {
+                    Tab(
+                        selected = selectedTabIndex == 0,
+                        onClick = { selectedTabIndex = 0 },
+                        text = {
+                            Text(
+                                text = stringResource(R.string.tafsir_tab_explanation),
+                                fontWeight = if (selectedTabIndex == 0) FontWeight.Bold else FontWeight.Medium,
+                            )
+                        },
+                        modifier = Modifier.testTag("tafsir_tab_explanation"),
+                    )
+                    Tab(
+                        selected = selectedTabIndex == 1,
+                        onClick = { selectedTabIndex = 1 },
+                        text = {
+                            Text(
+                                text = stringResource(R.string.tafsir_tab_words),
+                                fontWeight = if (selectedTabIndex == 1) FontWeight.Bold else FontWeight.Medium,
+                            )
+                        },
+                        modifier = Modifier.testTag("tafsir_tab_words"),
+                    )
+                }
 
-                    tafsirEntry == null -> {
-                        Text(
-                            text = stringResource(R.string.tafsir_unavailable),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 28.dp),
-                        )
-                    }
-
-                    selectedTabIndex == 0 -> {
+                // Scrollable tab content
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 100.dp, max = 260.dp)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    if (selectedTabIndex == 0) {
                         val explanation = tafsirEntry?.tafsirText.orEmpty()
                         if (explanation.isBlank()) {
                             Text(
@@ -247,9 +217,7 @@ fun TafsirBottomSheet(
                                     .testTag("tafsir_explanation_text"),
                             )
                         }
-                    }
-
-                    else -> {
+                    } else {
                         if (alignedWords.isEmpty()) {
                             Text(
                                 text = stringResource(R.string.tafsir_words_empty),
@@ -309,9 +277,32 @@ fun TafsirBottomSheet(
                         }
                     }
                 }
+
+                HorizontalDivider(color = HodaTheme.colors.MutedGold.copy(alpha = 0.25f))
             }
 
-            HorizontalDivider(color = HodaTheme.colors.MutedGold.copy(alpha = 0.25f))
+            // Ayah text card (always below the tabs)
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("tafsir_ayah_text_card"),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
+                border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.45f)),
+            ) {
+                Text(
+                    text = MushafFormatting.formatAyahForDisplay(ayah.text, ayah.ayah),
+                    fontFamily = AmiriQuranFontFamily,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 20.sp,
+                    lineHeight = 36.sp,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                )
+            }
 
             // Quick actions row (bookmark & daily wird)
             Row(
