@@ -7,10 +7,12 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.example.di.LocalAppContainer
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -113,7 +115,7 @@ class RuqyahFloatingAndCallsTest {
     }
 
     @Test
-    fun ruqyahRepository_loadsThreeRecitersAndReadItems() = runTest {
+    fun ruqyahRepository_loadsBundledAfasyAndReadItems() = runTest {
         val quranRepo = QuranRepository(
             context = context,
             bookmarkDao = database.quranBookmarkDao(),
@@ -123,9 +125,9 @@ class RuqyahFloatingAndCallsTest {
 
         val catalog = repo.loadAudioCatalog()
         assertTrue("Expected playable Ruqyah tracks from assets/ruqyah", catalog.hasPlayableTracks)
-        assertEquals(listOf("afasy", "ghamdi", "qatami"), catalog.reciters.map { it.id })
+        assertEquals(listOf("afasy"), catalog.reciters.map { it.id })
         assertEquals(
-            listOf("مشاري العفاسي", "سعد الغامدي", "ناصر القطامي"),
+            listOf("مشاري العفاسي"),
             catalog.reciters.map { it.nameAr },
         )
 
@@ -320,9 +322,11 @@ class RuqyahFloatingAndCallsTest {
 
     @Test
     fun settingsScreen_rendersFiveConsolidatedSectionsWithSingleNextPrayerSwitch() {
+        val appContainer = (context as NoorApplication).appContainer
         composeTestRule.setContent {
             HodaTheme {
-                SettingsScreen(
+                CompositionLocalProvider(LocalAppContainer provides appContainer) {
+                    SettingsScreen(
                     preferences = UserPreferences(cityNameAr = "القاهرة"),
                     todayDateIso = "2026-12-27",
                     locationSyncState = LocationSyncState.Idle,
@@ -359,6 +363,7 @@ class RuqyahFloatingAndCallsTest {
                     onOpenAppHealth = {},
                     onOpenAbout = {},
                 )
+                }
             }
         }
         composeTestRule.waitForIdle()

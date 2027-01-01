@@ -389,7 +389,7 @@ class AppHealthAndKeepAliveTest {
     }
 
     @Test
-    fun ruqyahRepository_loadsAndCachesCompressedM4aAudioTracks() = kotlinx.coroutines.runBlocking {
+    fun ruqyahRepository_loadsBundledAfasyAudioTrackFromAssets() = kotlinx.coroutines.runBlocking {
         val quranRepo = com.example.data.repository.QuranRepository(
             context = context,
             bookmarkDao = database.quranBookmarkDao(),
@@ -401,10 +401,10 @@ class AppHealthAndKeepAliveTest {
         )
         val catalog1 = ruqyahRepo.loadAudioCatalog()
         val catalog2 = ruqyahRepo.loadAudioCatalog()
-        assertEquals(3, catalog1.reciters.size)
-        assertTrue(catalog1 === catalog2)
+        assertEquals(1, catalog1.reciters.size)
+        assertEquals(1, catalog2.reciters.size)
         val fileNames = catalog1.reciters.flatMap { it.tracks }.map { it.fileName }
-        assertEquals(listOf("ruqyah_afasy.m4a", "ruqyah_ghamdi.m4a", "ruqyah_qatami.m4a"), fileNames)
+        assertEquals(listOf("ruqyah_afasy.m4a"), fileNames)
         fileNames.forEach { fileName ->
             context.assets.open("ruqyah/$fileName").use { stream ->
                 assertTrue("Asset $fileName should be readable", stream.read() >= 0)

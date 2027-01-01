@@ -442,6 +442,53 @@ fun AdhanSoundSectionCard(
                 )
             }
 
+            adhanPreferences.downloadedMuezzins.forEach { muezzin ->
+                val isSelected = if (selectedPrayer == null) {
+                    adhanPreferences.normalizedGlobalSoundId == muezzin.id
+                } else {
+                    adhanPreferences.overrideFor(selectedPrayer) == muezzin.id ||
+                        (!adhanPreferences.hasCustomOverrideFor(selectedPrayer) &&
+                            adhanPreferences.normalizedGlobalSoundId == muezzin.id)
+                }
+                val isExplicitlySelected = if (selectedPrayer == null) {
+                    adhanPreferences.normalizedGlobalSoundId == muezzin.id
+                } else {
+                    adhanPreferences.effectiveSoundIdFor(selectedPrayer) == muezzin.id
+                }
+                val isPlayingPreview = previewState is AdhanPreviewState.Playing &&
+                    previewState.soundId == muezzin.id &&
+                    previewState.isFajrVariant == useFajrVariantForPreview
+
+                val subtitle = buildString {
+                    append(muezzin.availabilitySummaryAr())
+                    if (selectedPrayer == PrayerType.FAJR && muezzin.hasFajr) {
+                        append(" • نسخة الفجر")
+                    }
+                }
+
+                MuezzinSelectionRow(
+                    titleAr = muezzin.displayNameAr,
+                    subtitleAr = subtitle,
+                    selected = isSelected && isExplicitlySelected,
+                    isPlayingPreview = isPlayingPreview,
+                    showDelete = false,
+                    rowTag = "adhan_muezzin_row_${muezzin.id}",
+                    previewButtonTag = "adhan_preview_button_${muezzin.id}",
+                    deleteButtonTag = "",
+                    onSelect = {
+                        if (selectedPrayer == null) {
+                            onSetGlobalSound(muezzin.id)
+                        } else {
+                            onSetPrayerSound(selectedPrayer, muezzin.id)
+                        }
+                    },
+                    onTogglePreview = {
+                        onTogglePreview(muezzin.id, useFajrVariantForPreview)
+                    },
+                    onDelete = {},
+                )
+            }
+
             // Custom uploaded or microphone-recorded Adhan list
             if (adhanPreferences.customRecordings.isNotEmpty()) {
                 Text(

@@ -119,10 +119,13 @@ class AdhanPlaybackService : Service() {
                     val customDir = container?.customAdhanStorage?.getCustomAdhanDir()
                         ?: CustomAdhanStorage(applicationContext).getCustomAdhanDir()
 
+                    val downloadedDir = container?.audioDownloadsManager?.adhanDir
+                        ?: java.io.File(applicationContext.filesDir, "audio/adhan")
                     val audioSource = AdhanSoundResolver.resolveForPrayerKey(
                         prayerKey = prayerKey,
                         preferences = adhanPrefs,
                         customFilesDir = customDir,
+                        downloadedAdhanDir = downloadedDir,
                     )
 
                     activeMuezzinNameAr = audioSource.displayNameAr
@@ -150,6 +153,23 @@ class AdhanPlaybackService : Service() {
                 return START_NOT_STICKY
             }
         }
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // Keep active Adhan audio playing even when the user swipes the app away from recents.
+        val isActive = playbackJob?.isActive == true || runCatching { mediaPlayer?.isPlaying == true }.getOrDefault(false)
+        if (isActive) {
+            acquirePlaybackWakeLock()
+            val ongoingNotification = buildPlaybackNotification(
+                prayerNameAr = activePrayerNameAr,
+                cityNameAr = activeCityNameAr,
+                muezzinNameAr = activeMuezzinNameAr,
+                isTestAdhan = activeIsTestAdhan,
+                ongoing = true,
+            )
+            promoteToForeground(ongoingNotification)
+        }
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
@@ -239,6 +259,10 @@ class AdhanPlaybackService : Service() {
                                 descriptor.length,
                             )
                         }
+                    }
+
+                    is AdhanAudioSource.DownloadedFile -> {
+                        setDataSource(audioSource.file.absolutePath)
                     }
 
                     is AdhanAudioSource.CustomFile -> {

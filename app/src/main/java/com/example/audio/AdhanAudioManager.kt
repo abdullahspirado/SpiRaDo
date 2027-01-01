@@ -9,6 +9,7 @@ import com.example.data.adhan.CustomAdhanStorage
 import com.example.domain.adhan.AdhanAudioSource
 import com.example.domain.adhan.AdhanSoundResolver
 import com.example.domain.adhan.CustomAdhanRecording
+import com.example.domain.adhan.DownloadedMuezzin
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +50,7 @@ sealed interface AdhanVoiceRecordingState {
 class AdhanAudioManager(
     context: Context,
     private val customAdhanStorage: CustomAdhanStorage,
+    private val downloadedAdhanDir: File? = null,
 ) {
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -75,6 +77,7 @@ class AdhanAudioManager(
         soundId: String,
         useFajrVariant: Boolean,
         customRecordings: List<CustomAdhanRecording>,
+        downloadedMuezzins: List<DownloadedMuezzin> = emptyList(),
     ): String? {
         val current = _previewState.value
         if (current is AdhanPreviewState.Playing &&
@@ -85,11 +88,14 @@ class AdhanAudioManager(
             return null
         }
 
+        val resolvedDownloadedDir = downloadedAdhanDir ?: File(appContext.filesDir, "audio/adhan")
         val source = AdhanSoundResolver.resolveForPreview(
             soundId = soundId,
             useFajrVariant = useFajrVariant,
             customRecordings = customRecordings,
             customFilesDir = customAdhanStorage.getCustomAdhanDir(),
+            downloadedMuezzins = downloadedMuezzins,
+            downloadedAdhanDir = resolvedDownloadedDir,
         ) ?: return "تعذر العثور على الملف الصوتي للمعاينة."
 
         return startPreviewSource(source, useFajrVariant)
@@ -123,6 +129,12 @@ class AdhanAudioManager(
         return when (source) {
             is AdhanAudioSource.BuiltInRaw -> startRawPlayer(
                 resId = source.rawResId,
+                soundId = source.soundId,
+                isFajrVariant = isFajrVariant,
+            )
+
+            is AdhanAudioSource.DownloadedFile -> startFilePlayer(
+                file = source.file,
                 soundId = source.soundId,
                 isFajrVariant = isFajrVariant,
             )

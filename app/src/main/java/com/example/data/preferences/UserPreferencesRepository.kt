@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.domain.adhan.AdhanSoundPreferences
 import com.example.domain.adhan.CustomAdhanRecording
+import com.example.domain.adhan.DownloadedMuezzin
 import com.example.domain.model.AppThemeMode
 import com.example.domain.model.AsrMadhab
 import com.example.domain.model.CalculationMethod
@@ -71,6 +72,7 @@ class UserPreferencesRepository(
         val ADHAN_MAGHRIB_SOUND = stringPreferencesKey("adhan_maghrib_sound_id")
         val ADHAN_ISHA_SOUND = stringPreferencesKey("adhan_isha_sound_id")
         val ADHAN_CUSTOM_RECORDINGS = stringPreferencesKey("adhan_custom_recordings_json")
+        val ADHAN_DOWNLOADED_MUEZZINS = stringPreferencesKey("adhan_downloaded_muezzins_json")
         val SHOW_WEEKLY_REFLECTION_SUMMARY = booleanPreferencesKey("show_weekly_reflection_summary")
         val APPLY_ELEVATION_DIP = booleanPreferencesKey("apply_elevation_dip")
         val MUSHAF_NIGHT_MODE = stringPreferencesKey("mushaf_night_mode")
@@ -138,43 +140,66 @@ class UserPreferencesRepository(
                     val customRecordings = AdhanSoundPreferences.decodeCustomRecordingsJson(
                         prefs[Keys.ADHAN_CUSTOM_RECORDINGS],
                     )
+                    val downloadedMuezzins = AdhanSoundPreferences.decodeDownloadedMuezzinsJson(
+                        prefs[Keys.ADHAN_DOWNLOADED_MUEZZINS],
+                    )
                     AdhanSoundPreferences.normalizeSoundId(
                         rawId = prefs[Keys.SELECTED_ADHAN_SOUND],
                         customRecordings = customRecordings,
+                        downloadedMuezzins = downloadedMuezzins,
                     )
                 },
                 adhanSoundPreferences = run {
                     val customRecordings = AdhanSoundPreferences.decodeCustomRecordingsJson(
                         prefs[Keys.ADHAN_CUSTOM_RECORDINGS],
                     )
+                    val downloadedMuezzins = AdhanSoundPreferences.decodeDownloadedMuezzinsJson(
+                        prefs[Keys.ADHAN_DOWNLOADED_MUEZZINS],
+                    )
                     val globalSound = AdhanSoundPreferences.normalizeSoundId(
                         rawId = prefs[Keys.SELECTED_ADHAN_SOUND],
                         customRecordings = customRecordings,
+                        downloadedMuezzins = downloadedMuezzins,
                     )
                     val overrides = buildMap<PrayerType, String?> {
                         prefs[Keys.ADHAN_FAJR_SOUND]?.takeIf { it.isNotBlank() }?.let {
-                            if (AdhanSoundPreferences.isKnownSoundId(it, customRecordings)) {
-                                put(PrayerType.FAJR, AdhanSoundPreferences.normalizeSoundId(it, customRecordings))
+                            if (AdhanSoundPreferences.isKnownSoundId(it, customRecordings, downloadedMuezzins)) {
+                                put(
+                                    PrayerType.FAJR,
+                                    AdhanSoundPreferences.normalizeSoundId(it, customRecordings, downloadedMuezzins),
+                                )
                             }
                         }
                         prefs[Keys.ADHAN_DHUHR_SOUND]?.takeIf { it.isNotBlank() }?.let {
-                            if (AdhanSoundPreferences.isKnownSoundId(it, customRecordings)) {
-                                put(PrayerType.DHUHR, AdhanSoundPreferences.normalizeSoundId(it, customRecordings))
+                            if (AdhanSoundPreferences.isKnownSoundId(it, customRecordings, downloadedMuezzins)) {
+                                put(
+                                    PrayerType.DHUHR,
+                                    AdhanSoundPreferences.normalizeSoundId(it, customRecordings, downloadedMuezzins),
+                                )
                             }
                         }
                         prefs[Keys.ADHAN_ASR_SOUND]?.takeIf { it.isNotBlank() }?.let {
-                            if (AdhanSoundPreferences.isKnownSoundId(it, customRecordings)) {
-                                put(PrayerType.ASR, AdhanSoundPreferences.normalizeSoundId(it, customRecordings))
+                            if (AdhanSoundPreferences.isKnownSoundId(it, customRecordings, downloadedMuezzins)) {
+                                put(
+                                    PrayerType.ASR,
+                                    AdhanSoundPreferences.normalizeSoundId(it, customRecordings, downloadedMuezzins),
+                                )
                             }
                         }
                         prefs[Keys.ADHAN_MAGHRIB_SOUND]?.takeIf { it.isNotBlank() }?.let {
-                            if (AdhanSoundPreferences.isKnownSoundId(it, customRecordings)) {
-                                put(PrayerType.MAGHRIB, AdhanSoundPreferences.normalizeSoundId(it, customRecordings))
+                            if (AdhanSoundPreferences.isKnownSoundId(it, customRecordings, downloadedMuezzins)) {
+                                put(
+                                    PrayerType.MAGHRIB,
+                                    AdhanSoundPreferences.normalizeSoundId(it, customRecordings, downloadedMuezzins),
+                                )
                             }
                         }
                         prefs[Keys.ADHAN_ISHA_SOUND]?.takeIf { it.isNotBlank() }?.let {
-                            if (AdhanSoundPreferences.isKnownSoundId(it, customRecordings)) {
-                                put(PrayerType.ISHA, AdhanSoundPreferences.normalizeSoundId(it, customRecordings))
+                            if (AdhanSoundPreferences.isKnownSoundId(it, customRecordings, downloadedMuezzins)) {
+                                put(
+                                    PrayerType.ISHA,
+                                    AdhanSoundPreferences.normalizeSoundId(it, customRecordings, downloadedMuezzins),
+                                )
                             }
                         }
                     }
@@ -182,6 +207,7 @@ class UserPreferencesRepository(
                         globalSoundId = globalSound,
                         perPrayerOverrides = overrides,
                         customRecordings = customRecordings,
+                        downloadedMuezzins = downloadedMuezzins,
                     )
                 },
                 showWeeklyReflectionSummary = prefs[Keys.SHOW_WEEKLY_REFLECTION_SUMMARY] ?: true,
@@ -387,7 +413,10 @@ class UserPreferencesRepository(
             val recordings = AdhanSoundPreferences.decodeCustomRecordingsJson(
                 prefs[Keys.ADHAN_CUSTOM_RECORDINGS],
             )
-            val normalized = AdhanSoundPreferences.normalizeSoundId(soundId, recordings)
+            val downloaded = AdhanSoundPreferences.decodeDownloadedMuezzinsJson(
+                prefs[Keys.ADHAN_DOWNLOADED_MUEZZINS],
+            )
+            val normalized = AdhanSoundPreferences.normalizeSoundId(soundId, recordings, downloaded)
             prefs[Keys.SELECTED_ADHAN_SOUND] = normalized
         }
     }
@@ -401,10 +430,46 @@ class UserPreferencesRepository(
                 val recordings = AdhanSoundPreferences.decodeCustomRecordingsJson(
                     prefs[Keys.ADHAN_CUSTOM_RECORDINGS],
                 )
-                val normalized = AdhanSoundPreferences.normalizeSoundId(soundId, recordings)
+                val downloaded = AdhanSoundPreferences.decodeDownloadedMuezzinsJson(
+                    prefs[Keys.ADHAN_DOWNLOADED_MUEZZINS],
+                )
+                val normalized = AdhanSoundPreferences.normalizeSoundId(soundId, recordings, downloaded)
                 prefs[key] = normalized
             }
         }
+    }
+
+    suspend fun setDownloadedAdhanMuezzins(muezzins: List<DownloadedMuezzin>): List<String> {
+        val resetNames = LinkedHashSet<String>()
+        dataStore.edit { prefs ->
+            val previousDownloaded = AdhanSoundPreferences.decodeDownloadedMuezzinsJson(
+                prefs[Keys.ADHAN_DOWNLOADED_MUEZZINS],
+            )
+            val prevById = previousDownloaded.associateBy { it.id }
+            val newIds = muezzins.map { it.id }.toSet()
+            prefs[Keys.ADHAN_DOWNLOADED_MUEZZINS] =
+                AdhanSoundPreferences.encodeDownloadedMuezzinsJson(muezzins)
+
+            val globalId = prefs[Keys.SELECTED_ADHAN_SOUND]
+            if (!globalId.isNullOrBlank() && globalId in prevById && globalId !in newIds) {
+                prefs[Keys.SELECTED_ADHAN_SOUND] = AdhanSoundPreferences.DEFAULT_MUEZZIN_ID
+                prevById[globalId]?.displayNameAr?.let { resetNames.add(it) }
+            }
+            listOf(
+                Keys.ADHAN_FAJR_SOUND,
+                Keys.ADHAN_DHUHR_SOUND,
+                Keys.ADHAN_ASR_SOUND,
+                Keys.ADHAN_MAGHRIB_SOUND,
+                Keys.ADHAN_ISHA_SOUND,
+            ).forEach { key ->
+                val selected = prefs[key]
+                if (!selected.isNullOrBlank() && selected in prevById && selected !in newIds) {
+                    prefs[key] = AdhanSoundPreferences.DEFAULT_MUEZZIN_ID
+                    prevById[selected]?.displayNameAr?.let { resetNames.add(it) }
+                }
+            }
+        }
+        return resetNames.toList()
     }
 
     suspend fun addCustomAdhanRecording(recording: CustomAdhanRecording) {

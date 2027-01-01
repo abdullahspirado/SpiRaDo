@@ -318,76 +318,78 @@ class PrayerBootReceiver : BroadcastReceiver() {
     ) {
         if (action == null || action !in SUPPORTED_ACTIONS) return
         val app = appContext as? NoorApplication ?: return
-        val container = app.appContainer
-        container.prayerRepository.ensureDefaultAlertConfigs()
-        val prefs = container.preferencesRepository.preferencesFlow.first()
-        container.prayerRepository.recalculateActiveSchedule(
-            daysAhead = 14,
-            nowEpochMs = nowEpochMs,
-        )
-        val today = CalendarDate.todayIn(prefs.timeZoneId, nowEpochMs)
-        val tomorrow = today.plusDays(1)
-        val todaySchedule = container.prayerRepository.getPrayerTimeForDate(
-            dateIso = today.toIsoString(),
-            cityId = prefs.cityId,
-            calculationMethod = prefs.calculationMethod,
-            asrMadhab = prefs.asrMadhab,
-        )
-        val tomorrowSchedule = container.prayerRepository.getPrayerTimeForDate(
-            dateIso = tomorrow.toIsoString(),
-            cityId = prefs.cityId,
-            calculationMethod = prefs.calculationMethod,
-            asrMadhab = prefs.asrMadhab,
-        )
-        val configs = container.prayerRepository.alertConfigs.first()
-        container.prayerAlertScheduler.scheduleUpcomingAlerts(
-            today = todaySchedule,
-            tomorrow = tomorrowSchedule,
-            alertConfigs = configs,
-            preferences = prefs,
-            nowEpochMs = nowEpochMs,
-        )
-        container.fastingReminderScheduler.syncSchedule(prefs)
-        container.goodDeedsReminderScheduler.syncSchedule(
-            preferences = prefs,
-            todayPrayerTime = todaySchedule,
-            tomorrowPrayerTime = tomorrowSchedule,
-            nowEpochMs = nowEpochMs,
-        )
-        container.salawatReminderScheduler.syncSchedule(
-            preferences = prefs,
-            todayPrayerTime = todaySchedule,
-            tomorrowPrayerTime = tomorrowSchedule,
-            nowEpochMs = nowEpochMs,
-        )
-        container.sunriseReminderScheduler.syncSchedule(
-            preferences = prefs,
-            todayPrayerTime = todaySchedule,
-            tomorrowPrayerTime = tomorrowSchedule,
-            nowEpochMs = nowEpochMs,
-        )
-        container.iqamahAlertScheduler.syncSchedule(
-            preferences = prefs,
-            todayPrayerTime = todaySchedule,
-            tomorrowPrayerTime = tomorrowSchedule,
-            nowEpochMs = nowEpochMs,
-        )
-        NextPrayerForegroundService.sync(
-            context = appContext,
-            enabled = prefs.nextPrayerNotificationEnabled,
-            preferences = prefs,
-            today = todaySchedule,
-            tomorrow = tomorrowSchedule,
-            nowEpochMs = nowEpochMs,
-        )
         runCatching {
-            com.example.widget.PrayerTimesWidgetProvider.updateAllWidgetsNow(
-                context = appContext,
-                explicitPreferences = prefs,
+            val container = app.appContainer
+            container.prayerRepository.ensureDefaultAlertConfigs()
+            val prefs = container.preferencesRepository.preferencesFlow.first()
+            container.prayerRepository.recalculateActiveSchedule(
+                daysAhead = 14,
                 nowEpochMs = nowEpochMs,
             )
+            val today = CalendarDate.todayIn(prefs.timeZoneId, nowEpochMs)
+            val tomorrow = today.plusDays(1)
+            val todaySchedule = container.prayerRepository.getPrayerTimeForDate(
+                dateIso = today.toIsoString(),
+                cityId = prefs.cityId,
+                calculationMethod = prefs.calculationMethod,
+                asrMadhab = prefs.asrMadhab,
+            )
+            val tomorrowSchedule = container.prayerRepository.getPrayerTimeForDate(
+                dateIso = tomorrow.toIsoString(),
+                cityId = prefs.cityId,
+                calculationMethod = prefs.calculationMethod,
+                asrMadhab = prefs.asrMadhab,
+            )
+            val configs = container.prayerRepository.alertConfigs.first()
+            container.prayerAlertScheduler.scheduleUpcomingAlerts(
+                today = todaySchedule,
+                tomorrow = tomorrowSchedule,
+                alertConfigs = configs,
+                preferences = prefs,
+                nowEpochMs = nowEpochMs,
+            )
+            container.fastingReminderScheduler.syncSchedule(prefs)
+            container.goodDeedsReminderScheduler.syncSchedule(
+                preferences = prefs,
+                todayPrayerTime = todaySchedule,
+                tomorrowPrayerTime = tomorrowSchedule,
+                nowEpochMs = nowEpochMs,
+            )
+            container.salawatReminderScheduler.syncSchedule(
+                preferences = prefs,
+                todayPrayerTime = todaySchedule,
+                tomorrowPrayerTime = tomorrowSchedule,
+                nowEpochMs = nowEpochMs,
+            )
+            container.sunriseReminderScheduler.syncSchedule(
+                preferences = prefs,
+                todayPrayerTime = todaySchedule,
+                tomorrowPrayerTime = tomorrowSchedule,
+                nowEpochMs = nowEpochMs,
+            )
+            container.iqamahAlertScheduler.syncSchedule(
+                preferences = prefs,
+                todayPrayerTime = todaySchedule,
+                tomorrowPrayerTime = tomorrowSchedule,
+                nowEpochMs = nowEpochMs,
+            )
+            NextPrayerForegroundService.sync(
+                context = appContext,
+                enabled = prefs.nextPrayerNotificationEnabled,
+                preferences = prefs,
+                today = todaySchedule,
+                tomorrow = tomorrowSchedule,
+                nowEpochMs = nowEpochMs,
+            )
+            runCatching {
+                com.example.widget.PrayerTimesWidgetProvider.updateAllWidgetsNow(
+                    context = appContext,
+                    explicitPreferences = prefs,
+                    nowEpochMs = nowEpochMs,
+                )
+            }
+            PrayerKeepAliveWorker.schedulePeriodicWatchdog(appContext)
         }
-        PrayerKeepAliveWorker.schedulePeriodicWatchdog(appContext)
     }
 
     companion object {

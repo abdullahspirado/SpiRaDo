@@ -25,6 +25,7 @@ import com.example.domain.adhan.AdhanSoundPreferences
 import com.example.domain.adhan.AdhanSoundResolver
 import com.example.domain.adhan.BuiltInMuezzin
 import com.example.domain.adhan.CustomAdhanRecording
+import com.example.domain.adhan.DownloadedMuezzin
 import com.example.domain.model.AppThemeMode
 import com.example.domain.prayer.PrayerType
 import com.example.notifications.AdhanPlaybackService
@@ -87,8 +88,53 @@ class AdhanSoundSelectionTest {
         storage.getCustomAdhanDir().deleteRecursively()
     }
 
+    private val sampleShaA = "a".repeat(64)
+    private val sampleDownloadedMuezzins = listOf(
+        DownloadedMuezzin(
+            id = "madinah",
+            displayNameAr = "المسجد النبوي",
+            normalFileName = "adhan_madinah.mp3",
+            fajrFileName = "adhan_madinah_fajr.mp3",
+            normalSizeBytes = 100L,
+            fajrSizeBytes = 100L,
+            normalSha256 = sampleShaA,
+            fajrSha256 = sampleShaA,
+        ),
+        DownloadedMuezzin(
+            id = "alafasy",
+            displayNameAr = "مشاري العفاسي",
+            normalFileName = "adhan_alafasy.mp3",
+            fajrFileName = "adhan_alafasy_fajr.mp3",
+            normalSizeBytes = 100L,
+            fajrSizeBytes = 100L,
+            normalSha256 = sampleShaA,
+            fajrSha256 = sampleShaA,
+        ),
+        DownloadedMuezzin(
+            id = "dosari",
+            displayNameAr = "ياسر الدوسري",
+            normalFileName = "adhan_dosari.mp3",
+            fajrFileName = "adhan_dosari_fajr.mp3",
+            normalSizeBytes = 100L,
+            fajrSizeBytes = 100L,
+            normalSha256 = sampleShaA,
+            fajrSha256 = sampleShaA,
+        ),
+        DownloadedMuezzin(
+            id = "qatami",
+            displayNameAr = "ناصر القطامي",
+            normalFileName = "adhan_qatami.mp3",
+            fajrFileName = "adhan_qatami_fajr.mp3",
+            normalSizeBytes = 100L,
+            fajrSizeBytes = 100L,
+            normalSha256 = sampleShaA,
+            fajrSha256 = sampleShaA,
+        ),
+    )
+
     @Test
-    fun allTenBundledAdhanMp3RawResourcesExistAndAreNonEmpty() {
+    fun bundledMakkahAdhanMp3RawResourcesExistAndAreNonEmpty() {
+        assertEquals(listOf(BuiltInMuezzin.MAKKAH), BuiltInMuezzin.entries)
         BuiltInMuezzin.entries.forEach { muezzin ->
             val normalSize = context.resources.openRawResource(muezzin.normalRawResId).use { it.readBytes().size }
             val fajrSize = context.resources.openRawResource(muezzin.fajrRawResId).use { it.readBytes().size }
@@ -99,6 +145,7 @@ class AdhanSoundSelectionTest {
 
     @Test
     fun dataStorePersistsGlobalAndPerPrayerOverridesWithMakkahAsDefault() = runBlocking {
+        repository.setDownloadedAdhanMuezzins(sampleDownloadedMuezzins)
         val initial = repository.preferencesFlow.first()
         assertEquals(BuiltInMuezzin.MAKKAH.id, initial.adhanSoundPreferences.normalizedGlobalSoundId)
         AdhanSoundPreferences.OBLIGATORY_PRAYERS.forEach { prayer ->
@@ -106,23 +153,23 @@ class AdhanSoundSelectionTest {
         }
 
         // Override global to Madinah, Fajr to Dosari, Isha to Alafasy
-        repository.setGlobalAdhanSound(BuiltInMuezzin.MADINAH.id)
-        repository.setPrayerAdhanSound(PrayerType.FAJR, BuiltInMuezzin.DOSARI.id)
-        repository.setPrayerAdhanSound(PrayerType.ISHA, BuiltInMuezzin.ALAFASY.id)
+        repository.setGlobalAdhanSound("madinah")
+        repository.setPrayerAdhanSound(PrayerType.FAJR, "dosari")
+        repository.setPrayerAdhanSound(PrayerType.ISHA, "alafasy")
 
         val updated = repository.preferencesFlow.first().adhanSoundPreferences
-        assertEquals(BuiltInMuezzin.MADINAH.id, updated.normalizedGlobalSoundId)
-        assertEquals(BuiltInMuezzin.DOSARI.id, updated.effectiveSoundIdFor(PrayerType.FAJR))
-        assertEquals(BuiltInMuezzin.MADINAH.id, updated.effectiveSoundIdFor(PrayerType.DHUHR))
-        assertEquals(BuiltInMuezzin.MADINAH.id, updated.effectiveSoundIdFor(PrayerType.ASR))
-        assertEquals(BuiltInMuezzin.MADINAH.id, updated.effectiveSoundIdFor(PrayerType.MAGHRIB))
-        assertEquals(BuiltInMuezzin.ALAFASY.id, updated.effectiveSoundIdFor(PrayerType.ISHA))
+        assertEquals("madinah", updated.normalizedGlobalSoundId)
+        assertEquals("dosari", updated.effectiveSoundIdFor(PrayerType.FAJR))
+        assertEquals("madinah", updated.effectiveSoundIdFor(PrayerType.DHUHR))
+        assertEquals("madinah", updated.effectiveSoundIdFor(PrayerType.ASR))
+        assertEquals("madinah", updated.effectiveSoundIdFor(PrayerType.MAGHRIB))
+        assertEquals("alafasy", updated.effectiveSoundIdFor(PrayerType.ISHA))
 
         // Clear Fajr override -> returns to global (Madinah)
         repository.setPrayerAdhanSound(PrayerType.FAJR, null)
         val afterReset = repository.preferencesFlow.first().adhanSoundPreferences
         assertNull(afterReset.overrideFor(PrayerType.FAJR))
-        assertEquals(BuiltInMuezzin.MADINAH.id, afterReset.effectiveSoundIdFor(PrayerType.FAJR))
+        assertEquals("madinah", afterReset.effectiveSoundIdFor(PrayerType.FAJR))
     }
 
     @Test
@@ -195,8 +242,9 @@ class AdhanSoundSelectionTest {
         )
         val adhanPrefs = AdhanSoundPreferences(
             globalSoundId = BuiltInMuezzin.MAKKAH.id,
-            perPrayerOverrides = mapOf(PrayerType.DHUHR to BuiltInMuezzin.ALAFASY.id),
+            perPrayerOverrides = mapOf(PrayerType.DHUHR to "alafasy"),
             customRecordings = listOf(customRecording),
+            downloadedMuezzins = sampleDownloadedMuezzins,
         )
 
         var selectedGlobalId: String? = null
@@ -312,7 +360,8 @@ class AdhanSoundSelectionTest {
         container.prayerRepository.ensureDefaultAlertConfigs()
         container.prayerRepository.setPrayerAlertEnabled(PrayerType.FAJR.key, true)
         container.preferencesRepository.setMeetingModeEnabled(false)
-        container.preferencesRepository.setPrayerAdhanSound(PrayerType.FAJR, BuiltInMuezzin.QATAMI.id)
+        container.preferencesRepository.setDownloadedAdhanMuezzins(sampleDownloadedMuezzins)
+        container.preferencesRepository.setPrayerAdhanSound(PrayerType.FAJR, "qatami")
 
         val shadowApp = Shadows.shadowOf(app as Application)
         shadowApp.clearStartedServices()

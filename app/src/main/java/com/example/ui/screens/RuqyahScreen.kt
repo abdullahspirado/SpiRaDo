@@ -241,6 +241,9 @@ fun RuqyahScreen(
                                     reciterNameAr = track.reciterNameAr,
                                     assetPath = track.assetPath,
                                     repeatEnabled = repeatEnabled,
+                                    localFilePath = track.localFilePath,
+                                    expectedSizeBytes = track.expectedSizeBytes,
+                                    expectedSha256 = track.expectedSha256,
                                 )
                             },
                             onTogglePause = { RuqyahPlaybackService.togglePause(context) },

@@ -41,7 +41,7 @@ class ThemesPaletteTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun selectableThemes_containsNineDistinctThemesWithGoldAndHeroOverlays() {
+    fun selectableThemes_containsFifteenDistinctThemesWithValidContrastAndPureArabicNewNames() {
         val selectable = AppThemeMode.SELECTABLE_THEMES
         assertEquals(
             listOf(
@@ -54,6 +54,12 @@ class ThemesPaletteTest {
                 AppThemeMode.BURGUNDY,
                 AppThemeMode.CHARCOAL,
                 AppThemeMode.SAND_BEIGE,
+                AppThemeMode.CRIMSON_BURGUNDY,
+                AppThemeMode.TURQUOISE_TERRACOTTA,
+                AppThemeMode.NAVY_ORANGE,
+                AppThemeMode.WARM_EMERALD,
+                AppThemeMode.WARM_CREAM,
+                AppThemeMode.CHARCOAL_TERRACOTTA,
             ),
             selectable,
         )
@@ -61,16 +67,17 @@ class ThemesPaletteTest {
         val palettes = selectable.map { resolveHodaPalette(it, systemIsDark = it.isDarkPalette) }
         val byMode = palettes.associateBy { it.mode }
 
-        assertEquals(9, palettes.map { it.background }.toSet().size)
-        assertEquals(9, palettes.map { it.card }.toSet().size)
-        assertEquals(9, palettes.map { it.shortcutTile }.toSet().size)
+        assertEquals(15, palettes.map { it.background }.toSet().size)
+        // LIGHT and WARM_CREAM both explicitly use #FFFFFF for cards
+        assertEquals(14, palettes.map { it.card }.toSet().size)
+        assertEquals(15, palettes.map { it.shortcutTile }.toSet().size)
 
         palettes.forEach { palette ->
             if (palette.mode == AppThemeMode.LIGHT) {
                 assertFalse(palette.isDark)
                 assertEquals(Color.Transparent, palette.heroOverlayTop)
                 assertEquals(Color.Transparent, palette.heroOverlayBottom)
-            } else if (palette.mode == AppThemeMode.SAND_BEIGE) {
+            } else if (palette.mode == AppThemeMode.SAND_BEIGE || palette.mode == AppThemeMode.WARM_CREAM) {
                 assertFalse(palette.isDark)
                 assertTrue(palette.heroOverlayTop.alpha > 0f)
                 assertTrue(palette.heroOverlayBottom.alpha > 0f)
@@ -81,7 +88,7 @@ class ThemesPaletteTest {
             }
         }
 
-        // Exact user-specified values for the 4 new themes
+        // Exact user-specified values for the existing 4 extended themes (untouched)
         val deepEmerald = byMode.getValue(AppThemeMode.DEEP_EMERALD)
         assertEquals(Color(0xFF07231B), deepEmerald.background)
         assertEquals(Color(0xFF0C3128), deepEmerald.card)
@@ -106,6 +113,57 @@ class ThemesPaletteTest {
         assertEquals(Color(0xFF0B4A38), sandBeige.colorScheme.primary)
         assertEquals(Color(0xFFB08D4F), sandBeige.gold)
         assertFalse(sandBeige.isDark)
+
+        // Exact user-specified values & contrast >= 4.5:1 & pure Arabic for the 6 new themes
+        val expectedNew = listOf(
+            Triple(AppThemeMode.CRIMSON_BURGUNDY, Color(0xFF45111F), Color(0xFF5A1829)) to
+                Triple(Color(0xFFE9A13B), Color(0xFFFFF3E3), "عنابي وقرمزي"),
+            Triple(AppThemeMode.TURQUOISE_TERRACOTTA, Color(0xFF1E5A63), Color(0xFF276E78)) to
+                Triple(Color(0xFFE2725B), Color(0xFFFFF7EF), "تركواز وطوبي"),
+            Triple(AppThemeMode.NAVY_ORANGE, Color(0xFF101B3B), Color(0xFF1B2B5A)) to
+                Triple(Color(0xFFFF8A3D), Color(0xFFFFF3E6), "كحلي وبرتقالي"),
+            Triple(AppThemeMode.WARM_EMERALD, Color(0xFF0E3B2E), Color(0xFF14513F)) to
+                Triple(Color(0xFFF2A65A), Color(0xFFFFF8EC), "زمردي دافي"),
+            Triple(AppThemeMode.WARM_CREAM, Color(0xFFFFF4E4), Color(0xFFFFFFFF)) to
+                Triple(Color(0xFFC2410C), Color(0xFF2A1A12), "كريمي دافي"),
+            Triple(AppThemeMode.CHARCOAL_TERRACOTTA, Color(0xFF1C1917), Color(0xFF292524)) to
+                Triple(Color(0xFFE25822), Color(0xFFFDF6EC), "فحمي وطوبي"),
+        )
+        val latinRegex = Regex("[A-Za-z]")
+        expectedNew.forEach { (base, rest) ->
+            val (mode, bg, card) = base
+            val (accent, text, labelAr) = rest
+            val palette = byMode.getValue(mode)
+            assertEquals(labelAr, mode.labelAr)
+            assertEquals(bg, palette.background)
+            assertEquals(card, palette.card)
+            assertEquals(accent, palette.gold)
+            assertEquals(accent, palette.colorScheme.primary)
+            assertEquals(text, palette.primaryText)
+            assertFalse("Theme label contains Latin text: ${mode.labelAr}", latinRegex.containsMatchIn(mode.labelAr))
+            assertFalse("Theme description contains Latin text: ${mode.descriptionAr}", latinRegex.containsMatchIn(mode.descriptionAr))
+            assertTrue("Contrast text/bg < 4.5 for ${mode.name}", contrastRatio(palette.primaryText, palette.background) >= 4.5)
+            assertTrue("Contrast text/card < 4.5 for ${mode.name}", contrastRatio(palette.primaryText, palette.card) >= 4.5)
+            assertTrue("Contrast secondary/bg < 4.5 for ${mode.name}", contrastRatio(palette.secondaryText, palette.background) >= 4.5)
+            assertTrue("Contrast secondary/card < 4.5 for ${mode.name}", contrastRatio(palette.secondaryText, palette.card) >= 4.5)
+            assertTrue("Contrast onPrimary/primary < 4.5 for ${mode.name}", contrastRatio(palette.colorScheme.onPrimary, palette.colorScheme.primary) >= 4.5)
+        }
+    }
+
+    private fun relativeLuminance(color: Color): Double {
+        fun channel(v: Float): Double {
+            val d = v.toDouble()
+            return if (d <= 0.03928) d / 12.92 else Math.pow((d + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * channel(color.red) + 0.7152 * channel(color.green) + 0.0722 * channel(color.blue)
+    }
+
+    private fun contrastRatio(c1: Color, c2: Color): Double {
+        val l1 = relativeLuminance(c1)
+        val l2 = relativeLuminance(c2)
+        val bright = maxOf(l1, l2)
+        val dark = minOf(l1, l2)
+        return (bright + 0.05) / (dark + 0.05)
     }
 
     @Test

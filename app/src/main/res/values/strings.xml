@@ -689,4 +689,67 @@
     <string name="appearance_mushaf_note">تظل صفحة المصحف باللون الكريمي في جميع الثيمات لراحة العين أثناء القراءة.</string>
     <string name="cd_appearance_back">العودة من شاشة المظهر</string>
     <string name="cd_appearance_selected">الثيم المفعّل</string>
+
+    <!-- Audio Downloads (الصوتيات) -->
+    <string name="audio_downloads_title">الصوتيات</string>
+    <string name="audio_downloads_more_subtitle">تحميل أصوات الأذان والرقية الشرعية للعمل دون إنترنت</string>
+    <string name="cd_audio_downloads_back">رجوع</string>
+    <string name="audio_downloads_refresh_cd">تحديث القائمة</string>
+    <string name="audio_downloads_close_cd">إغلاق</string>
+    <string name="audio_downloads_total_size_fmt">الحجم الكلي المحمّل: %1$s</string>
+    <string name="audio_downloads_network_note">التحميل يحتاج إلى اتصال بالإنترنت، واللي اتحمّل بيشتغل أوفلاين دون إنترنت.</string>
+    <string name="audio_downloads_offline_manifest_note">يتم عرض القائمة الاحتياطية المحفوظة محليًا.</string>
+    <string name="audio_downloads_wifi_only_label">التحميل على الواي فاي بس</string>
+    <string name="audio_downloads_section_adhan">الأذان</string>
+    <string name="audio_downloads_section_ruqyah">الرقية</string>
+    <string name="audio_downloads_variant_normal">العادي</string>
+    <string name="audio_downloads_variant_fajr">الفجر</string>
+    <string name="audio_downloads_variant_ruqyah">الرقية الكاملة</string>
+    <string name="audio_downloads_action_download">تحميل</string>
+    <string name="audio_downloads_status_downloaded">محمّل</string>
+    <string name="audio_downloads_delete_button">مسح</string>
+    <string name="audio_downloads_cancel_button">إلغاء</string>
+    <string name="audio_downloads_continue_button">متابعة</string>
+    <string name="audio_downloads_retry_button">إعادة المحاولة</string>
+    <string name="audio_downloads_manifest_error">تعذر تحميل قائمة الصوتيات حاليًا.</string>
+    <string name="audio_downloads_mobile_data_title">تنبيه بيانات الموبايل</string>
+    <string name="audio_downloads_mobile_data_body_fmt">أنت على بيانات الموبايل حاليًا. هل تريد تحميل «%1$s» (%2$s)؟</string>
+    <string name="audio_downloads_delete_title">تأكيد المسح</string>
+    <string name="audio_downloads_delete_body_fmt">هل تريد مسح «%1$s» من الجهاز؟</string>
+
+    <!-- Adhan Reliability Screen (تشغيل الأذان في كل الظروف) -->
+    <string name="adhan_reliability_title">تشغيل الأذان في كل الظروف</string>
+    <string name="adhan_reliability_more_subtitle">فحص الإعدادات الأساسية لضمان الأذان في موعده على أي هاتف</string>
+    <string name="adhan_reliability_back_cd">العودة من شاشة تشغيل الأذان</string>
+    <string name="adhan_reliability_intro">تأكد من تفعيل البنود التالية لكي يعمل الأذان في موعده حتى لو كان الهاتف مقفلًا أو أُغلق التطبيق من التطبيقات الأخيرة.</string>
+    <string name="adhan_reliability_warning_title">تنبيه مهم: الأذان قد لا يعمل في موعده</string>
+    <string name="adhan_reliability_warning_notif_body">إشعارات التطبيق معطّلة حاليًا، لذلك لن يظهر تنبيه الأذان ولن يعمل في وقته حتى تفعّلها.</string>
+    <string name="adhan_reliability_warning_exact_body">صلاحية المنبهات الدقيقة مرفوضة حاليًا، لذلك قد يتأخر الأذان أو لا يعمل في وقته الدقيق.</string>
+    <string name="adhan_reliability_warning_both_body">الإشعارات معطّلة وصلاحية المنبهات الدقيقة مرفوضة، لذلك لن يعمل الأذان في موعده حتى يتم إصلاحهما.</string>
+    <string name="adhan_reliability_all_ready">جميع الإعدادات الأساسية مفعّلة وجاهزة للأذان في موعده بإذن الله.</string>
+    <string name="adhan_reliability_fix_button">إصلاح</string>
+    <string name="adhan_reliability_status_ready">يعمل</string>
+    <string name="adhan_reliability_status_missing">يحتاج ضبط</string>
+    <string name="adhan_reliability_status_reviewed">تم فتح الإعداد</string>
+    <string name="adhan_reliability_status_manual">ضبط يدوي</string>
+    <string name="adhan_reliability_item_notif_title">الإشعارات</string>
+    <string name="adhan_reliability_item_notif_desc">ضرورية لظهور تنبيه الأذان وشريط التشغيل وزر الإيقاف.</string>
+    <string name="adhan_reliability_item_exact_title">المنبهات الدقيقة</string>
+    <string name="adhan_reliability_item_exact_desc">تسمح لنظام الهاتف بإطلاق الأذان في وقته المحدد بالثانية.</string>
+    <string name="adhan_reliability_item_fullscreen_title">الشاشة الكاملة</string>
+    <string name="adhan_reliability_item_fullscreen_desc">تسمح بإظهار شاشة الأذان الكاملة فوق شاشة القفل عند دخول الوقت.</string>
+    <string name="adhan_reliability_item_battery_title">استثناء البطارية</string>
+    <string name="adhan_reliability_item_battery_desc">يمنع النظام من إيقاف الأذان في الخلفية أو تأخيره في وضع السكون.</string>
+    <string name="adhan_reliability_item_autostart_title">التشغيل التلقائي</string>
+    <string name="adhan_reliability_item_autostart_desc">مهم جدًا في بعض الهواتف للسماح بعمل التطبيق بعد إعادة التشغيل أو الإغلاق.</string>
+    <string name="adhan_reliability_item_lock_title">قفل التطبيق في الخلفية</string>
+    <string name="adhan_reliability_item_lock_desc">امنع إغلاق هدى عند مسح التطبيقات الأخيرة عبر قفل بطاقته في قائمة التطبيقات المفتوحة.</string>
+    <string name="adhan_reliability_oem_section_title">إعدادات التشغيل التلقائي حسب نوع هاتفك</string>
+    <string name="adhan_reliability_oem_section_subtitle">اضغط على نوع هاتفك لفتح شاشة التشغيل التلقائي مباشرة، وإن لم تكن متاحة ستُفتح صفحة إعدادات التطبيق بأمان.</string>
+    <string name="adhan_reliability_oem_current_badge">جهازك الحالي</string>
+    <string name="adhan_reliability_oem_open_button">فتح الإعداد</string>
+    <string name="adhan_reliability_test_title">تجربة عملية للأذان</string>
+    <string name="adhan_reliability_test_button">جرّب الأذان بعد دقيقة</string>
+    <string name="adhan_reliability_test_hint">اضغط ثم اقفل الشاشة أو اخرج من التطبيق لتتأكد من عمل الأذان والصوت تلقائيًا.</string>
+    <string name="adhan_reliability_test_scheduled">تمت جدولة الأذان التجريبي بعد دقيقة واحدة. يمكنك الآن إغلاق التطبيق أو قفل الشاشة للتجربة.</string>
 </resources>

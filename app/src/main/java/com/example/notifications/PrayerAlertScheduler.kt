@@ -25,9 +25,9 @@ data class ScheduledPrayerAlarm(
 
 /**
  * Schedules and cancels local offline prayer notifications using AlarmManager.
- * Uses exact alarms (`setExactAndAllowWhileIdle`) for accurate Adhan timing when
- * `SCHEDULE_EXACT_ALARM` is granted, with a safe fallback to `setAndAllowWhileIdle`
- * if exact alarms are not yet enabled in Android 12+ system settings.
+ * Uses `setAlarmClock` as the primary mechanism for accurate, Doze-resilient Adhan timing,
+ * falling back to `setExactAndAllowWhileIdle` (and then `setAndAllowWhileIdle` if exact alarms
+ * are revoked on Android 12+). Never uses `setRepeating`.
  */
 class PrayerAlertScheduler(
     private val context: Context,
@@ -353,21 +353,36 @@ class PrayerAlertScheduler(
         triggerEpochMs: Long,
         pendingIntent: PendingIntent,
     ) {
-        runCatching {
-            if (canScheduleExactAlarms(alarmManager)) {
+        if (canScheduleExactAlarms(alarmManager)) {
+            val showIntent = buildShowAlarmPendingIntent()
+            val alarmClockSet = runCatching {
+                val alarmClockInfo = AlarmManager.AlarmClockInfo(triggerEpochMs, showIntent)
+                alarmManager.setAlarmClock(alarmClockInfo, pendingIntent)
+                true
+            }.getOrDefault(false)
+            if (alarmClockSet) return
+
+            val exactSet = runCatching {
                 alarmManager.setExactAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
                     triggerEpochMs,
                     pendingIntent,
                 )
-            } else {
-                alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    triggerEpochMs,
-                    pendingIntent,
-                )
-            }
-        }.onFailure {
+                true
+            }.getOrDefault(false)
+            if (exactSet) return
+        }
+
+        // Fallback when exact alarm permission is denied or blocked by OEM policy.
+        val fallbackExactSet = runCatching {
+            alarmManager.setExactAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerEpochMs,
+                pendingIntent,
+            )
+            true
+        }.getOrDefault(false)
+        if (!fallbackExactSet) {
             runCatching {
                 alarmManager.setAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
@@ -378,8 +393,21 @@ class PrayerAlertScheduler(
         }
     }
 
+    private fun buildShowAlarmPendingIntent(): PendingIntent {
+        val intent = Intent(appContext, com.example.MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(NextPrayerForegroundService.EXTRA_OPEN_PRAYER_TAB, true)
+        }
+        return PendingIntent.getActivity(
+            appContext,
+            SHOW_ALARM_REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
     private fun canScheduleExactAlarms(alarmManager: AlarmManager): Boolean {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+        return canScheduleExactAlarms(appContext, alarmManager)
     }
 
     private fun cancelAlarm(
@@ -460,6 +488,7 @@ class PrayerAlertScheduler(
         private const val FUTURE_BUFFER_MS = 1_000L
         private const val JUST_TRIGGERED_SKIP_BUFFER_MS = 120_000L
         private const val BASE_REQUEST_CODE = 4200
+        private const val SHOW_ALARM_REQUEST_CODE = 4290
         const val TEST_ADHAN_REQUEST_CODE = 4299
 
         val OBLIGATORY_PRAYERS = listOf(
@@ -470,7 +499,10 @@ class PrayerAlertScheduler(
             PrayerType.ISHA,
         )
 
-        fun canScheduleExactAlarms(context: Context): Boolean {
+        fun canScheduleExactAlarms(
+            context: Context,
+            alarmManager: AlarmManager? = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager,
+        ): Boolean {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
             // USE_EXACT_ALARM is auto-granted on Android 13+ (API 33+) when declared in manifest.
             val hasUseExactAlarm = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -479,8 +511,7 @@ class PrayerAlertScheduler(
                     android.Manifest.permission.USE_EXACT_ALARM,
                 ) == android.content.pm.PackageManager.PERMISSION_GRANTED
             if (hasUseExactAlarm) return true
-            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
-            return alarmManager.canScheduleExactAlarms()
+            return alarmManager?.canScheduleExactAlarms() ?: false
         }
 
         fun buildExactAlarmSettingsIntent(context: Context): Intent {

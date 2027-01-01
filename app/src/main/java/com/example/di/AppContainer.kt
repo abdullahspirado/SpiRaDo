@@ -5,6 +5,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.example.audio.AdhanAudioManager
 import com.example.audio.SalawatAudioPlayer
 import com.example.data.adhan.CustomAdhanStorage
+import com.example.data.audio.AudioDownloadsManager
 import com.example.data.local.AppDatabase
 import com.example.data.local.dao.AthkarDao
 import com.example.data.local.dao.DailyWirdDao
@@ -78,6 +79,7 @@ interface AppContainer {
     val salawatReminderScheduler: SalawatReminderScheduler
     val sunriseReminderScheduler: SunriseReminderScheduler
     val iqamahAlertScheduler: IqamahAlertScheduler
+    val audioDownloadsManager: AudioDownloadsManager
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -167,6 +169,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
         RuqyahRepository(
             context = appContext,
             quranRepository = quranRepository,
+            audioDownloadsManager = audioDownloadsManager,
         )
     }
 
@@ -234,6 +237,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
         AdhanAudioManager(
             context = appContext,
             customAdhanStorage = customAdhanStorage,
+            downloadedAdhanDir = audioDownloadsManager.adhanDir,
         )
     }
 
@@ -251,6 +255,13 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     override val iqamahAlertScheduler: IqamahAlertScheduler by lazy {
         IqamahAlertScheduler(appContext)
+    }
+
+    override val audioDownloadsManager: AudioDownloadsManager by lazy {
+        AudioDownloadsManager(
+            context = appContext,
+            preferencesRepository = preferencesRepository,
+        )
     }
 }
 

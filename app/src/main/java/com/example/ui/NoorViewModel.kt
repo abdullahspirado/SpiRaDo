@@ -1336,12 +1336,12 @@ class NoorViewModel(
     fun toggleAdhanPreview(soundId: String, useFajrVariant: Boolean) {
         viewModelScope.launch {
             salawatAudioPlayer?.stopPreview()
-            val recordings = preferencesRepository.preferencesFlow.first()
-                .adhanSoundPreferences.customRecordings
+            val adhanPrefs = preferencesRepository.preferencesFlow.first().adhanSoundPreferences
             val error = adhanAudioManager?.togglePreview(
                 soundId = soundId,
                 useFajrVariant = useFajrVariant,
-                customRecordings = recordings,
+                customRecordings = adhanPrefs.customRecordings,
+                downloadedMuezzins = adhanPrefs.downloadedMuezzins,
             )
             if (!error.isNullOrBlank()) {
                 postAdhanFeedback(error)

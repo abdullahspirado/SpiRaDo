@@ -77,10 +77,12 @@ import com.example.ui.navigation.NoorRoutes
 import com.example.ui.navigation.NoorTab
 import com.example.diagnostics.AppCrashLogger
 import com.example.ui.screens.AboutScreen
+import com.example.ui.screens.AdhanReliabilityScreen
 import com.example.ui.screens.AdhkarAndWirdScreen
 import com.example.ui.screens.AppErrorLogsScreen
 import com.example.ui.screens.AppHealthScreen
 import com.example.ui.screens.AppearanceScreen
+import com.example.ui.screens.AudioDownloadsScreen
 import com.example.ui.screens.HomeFoundationScreen
 import com.example.domain.gooddeeds.GoodDeedsPlanner
 import com.example.domain.prayer.CalendarDate
@@ -392,7 +394,8 @@ private fun NoorMainShell(
             currentRoute == NoorRoutes.ZAKAT_CALCULATOR ||
             currentRoute == NoorRoutes.SALAWAT_SETTINGS ||
             currentRoute == NoorRoutes.APP_HEALTH ||
-            currentRoute == NoorRoutes.APP_ERROR_LOGS
+            currentRoute == NoorRoutes.APP_ERROR_LOGS ||
+            currentRoute == NoorRoutes.ADHAN_RELIABILITY
         else -> currentRoute == tab.route
     }
 
@@ -955,6 +958,16 @@ private fun NoorNavHost(
                                     }
                                 }
                             },
+                            onOpenAudioDownloads = {
+                                navController.navigate(NoorRoutes.AUDIO_DOWNLOADS) {
+                                    launchSingleTop = true
+                                }
+                            },
+                            onOpenAdhanReliability = {
+                                navController.navigate(NoorRoutes.ADHAN_RELIABILITY) {
+                                    launchSingleTop = true
+                                }
+                            },
                         )
                     }
                 }
@@ -1162,11 +1175,16 @@ private fun NoorNavHost(
             var audioCatalog by remember { mutableStateOf(RuqyahCatalogState(isLoading = true)) }
             val fontSizeSp by container.smartTasbeehStore.ruqyahFontSizeSpFlow
                 .collectAsStateWithLifecycle(initialValue = 22)
+            val audioCatalogVersion by container.audioDownloadsManager.catalogVersion
+                .collectAsStateWithLifecycle()
 
             LaunchedEffect(container) {
                 isReadLoading = true
                 readItems = container.ruqyahRepository.loadReadRuqyahItems()
                 isReadLoading = false
+            }
+
+            LaunchedEffect(container, audioCatalogVersion) {
                 audioCatalog = container.ruqyahRepository.loadAudioCatalog()
             }
 
@@ -1206,6 +1224,48 @@ private fun NoorNavHost(
             RecitationsScreen(
                 catalog = recitersCatalog,
                 onBack = { navController.popBackStack() },
+            )
+        }
+        composable(NoorRoutes.AUDIO_DOWNLOADS) {
+            val container = LocalAppContainer.current
+            val manager = container.audioDownloadsManager
+            val scope = rememberCoroutineScope()
+            val downloadsState by manager.uiState.collectAsStateWithLifecycle()
+            var feedbackMessage by remember { mutableStateOf<String?>(null) }
+
+            LaunchedEffect(manager) {
+                manager.loadManifest()
+            }
+            LaunchedEffect(manager) {
+                manager.feedbackMessages.collect { msg ->
+                    feedbackMessage = msg
+                }
+            }
+
+            AudioDownloadsScreen(
+                uiState = downloadsState,
+                feedbackMessage = feedbackMessage,
+                onBack = { navController.popBackStack() },
+                onRefreshManifest = {
+                    scope.launch { manager.loadManifest() }
+                },
+                onToggleWifiOnly = manager::setWifiOnlyEnabled,
+                onRequestDownload = { item -> manager.requestDownload(item) },
+                onConfirmMobileDataDownload = manager::confirmMobileDataDownload,
+                onDismissMobileDataConfirm = manager::dismissMobileDataConfirm,
+                onDeleteItem = { item ->
+                    scope.launch {
+                        manager.deleteItem(item)
+                    }
+                },
+                onClearFeedback = { feedbackMessage = null },
+            )
+        }
+        composable(NoorRoutes.ADHAN_RELIABILITY) {
+            AdhanReliabilityScreen(
+                onBack = { navController.popBackStack() },
+                onScheduleTestAdhan = viewModel::scheduleTestAdhanInOneMinute,
+                onNotificationPermissionGranted = viewModel::onNotificationPermissionGranted,
             )
         }
     }

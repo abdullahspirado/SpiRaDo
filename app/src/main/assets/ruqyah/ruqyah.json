@@ -11,28 +11,6 @@
           "fileName": "ruqyah_afasy.m4a"
         }
       ]
-    },
-    {
-      "id": "ghamdi",
-      "nameAr": "سعد الغامدي",
-      "tracks": [
-        {
-          "id": "ghamdi_full",
-          "titleAr": "الرقية الشرعية الكاملة — سعد الغامدي",
-          "fileName": "ruqyah_ghamdi.m4a"
-        }
-      ]
-    },
-    {
-      "id": "qatami",
-      "nameAr": "ناصر القطامي",
-      "tracks": [
-        {
-          "id": "qatami_full",
-          "titleAr": "الرقية الشرعية الكاملة — ناصر القطامي",
-          "fileName": "ruqyah_qatami.m4a"
-        }
-      ]
     }
   ]
 }

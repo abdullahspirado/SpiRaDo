@@ -1,6 +1,7 @@
 package com.example.data.repository
 
 import android.content.Context
+import com.example.data.audio.AudioDownloadsManager
 import com.example.domain.quran.MushafFormatting
 import com.example.domain.ruqyah.RuqyahAudioTrack
 import com.example.domain.ruqyah.RuqyahCatalogState
@@ -23,46 +24,56 @@ import org.json.JSONObject
 class RuqyahRepository(
     context: Context,
     private val quranRepository: QuranRepository,
+    private val audioDownloadsManager: AudioDownloadsManager? = null,
 ) {
     private val appContext = context.applicationContext
     private val catalogMutex = Mutex()
     private val readMutex = Mutex()
 
     @Volatile
-    private var cachedAudioCatalog: RuqyahCatalogState? = null
+    private var cachedBundledReciters: List<RuqyahReciter>? = null
 
     @Volatile
     private var cachedReadItems: List<RuqyahReadItem>? = null
 
-    suspend fun loadAudioCatalog(): RuqyahCatalogState {
-        cachedAudioCatalog?.let { return it }
-        return catalogMutex.withLock {
-            cachedAudioCatalog?.let { return@withLock it }
-            withContext(Dispatchers.IO) {
-                val rawJson = runCatching {
-                    appContext.assets.open(RUQYAH_CATALOG_PATH).bufferedReader(Charsets.UTF_8).use {
-                        it.readText()
-                    }
-                }.getOrNull()
+    fun clearAudioCatalogCache() {
+        cachedBundledReciters = null
+    }
 
-                val resolved = if (rawJson.isNullOrBlank()) {
-                    RuqyahCatalogState(
-                        isLoading = false,
-                        reciters = emptyList(),
-                        missingFilesMessageAr = MISSING_FILES_MESSAGE_AR,
-                    )
-                } else {
-                    val parsedReciters = runCatching {
-                        parseCatalogJson(rawJson)
-                    }.getOrDefault(emptyList())
-                    val hasAnyFile = parsedReciters.any { it.tracks.isNotEmpty() }
-                    RuqyahCatalogState(
-                        isLoading = false,
-                        reciters = parsedReciters,
-                        missingFilesMessageAr = if (hasAnyFile) null else MISSING_FILES_MESSAGE_AR,
-                    )
+    suspend fun loadAudioCatalog(): RuqyahCatalogState {
+        return catalogMutex.withLock {
+            withContext(Dispatchers.IO) {
+                val bundledReciters = cachedBundledReciters ?: run {
+                    val rawJson = runCatching {
+                        appContext.assets.open(RUQYAH_CATALOG_PATH).bufferedReader(Charsets.UTF_8).use {
+                            it.readText()
+                        }
+                    }.getOrNull()
+                    if (rawJson.isNullOrBlank()) {
+                        emptyList()
+                    } else {
+                        runCatching { parseCatalogJson(rawJson) }.getOrDefault(emptyList())
+                    }.also { cachedBundledReciters = it }
                 }
-                resolved.also { cachedAudioCatalog = it }
+
+                val downloadedReciters = runCatching {
+                    audioDownloadsManager?.getVerifiedRuqyahReciters().orEmpty()
+                }.getOrDefault(emptyList())
+
+                val mergedById = LinkedHashMap<String, RuqyahReciter>()
+                bundledReciters.forEach { mergedById[it.id] = it }
+                downloadedReciters.forEach { rec ->
+                    if (rec.id !in mergedById && rec.tracks.isNotEmpty()) {
+                        mergedById[rec.id] = rec
+                    }
+                }
+                val mergedReciters = mergedById.values.toList()
+                val hasAnyFile = mergedReciters.any { it.tracks.isNotEmpty() }
+                RuqyahCatalogState(
+                    isLoading = false,
+                    reciters = mergedReciters,
+                    missingFilesMessageAr = if (hasAnyFile) null else MISSING_FILES_MESSAGE_AR,
+                )
             }
         }
     }

@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "adhan": [
+    {
+      "id": "alafasy",
+      "author": "مشاري العفاسي",
+      "normal": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_alafasy.mp3",
+        "size": 1929297,
+        "sha256": "afa4e502d81961dce7052cf3c2887ba80c0b7cc32cab0ed541010b9410a04686"
+      },
+      "fajr": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_alafasy_fajr.mp3",
+        "size": 1501518,
+        "sha256": "5c29b4ca35118cda425de3557f0d0cd9ba90a50a639ce716ca286c164ced3eca"
+      }
+    },
+    {
+      "id": "dosari",
+      "author": "ياسر الدوسري",
+      "normal": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_dosari.mp3",
+        "size": 1461079,
+        "sha256": "92cd894a27c75275be9e362b78dd945998d862dabc016203e0e618116d674993"
+      },
+      "fajr": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_dosari_fajr.mp3",
+        "size": 780899,
+        "sha256": "dd84b231979bc82733cc2660965413030524911f49f36229a9bc19f534fa63de"
+      }
+    },
+    {
+      "id": "madinah",
+      "author": "المسجد النبوي",
+      "normal": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_madinah.mp3",
+        "size": 473216,
+        "sha256": "d65c435bda1f9d517e54cc6a23596ff2e40b6ca39b3dfecfef725e9af6877345"
+      },
+      "fajr": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_madinah_fajr.mp3",
+        "size": 559232,
+        "sha256": "ad3728dffbf63f3fb2d10acf81571881847c12ad8c4e8db7d32a76124357cf77"
+      }
+    },
+    {
+      "id": "qatami",
+      "author": "ناصر القطامي",
+      "normal": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_qatami.mp3",
+        "size": 2174807,
+        "sha256": "0ca3325db135c9db94fa6bb1fa4341ebddc916c18d9dfd7ae065cb76d8fb5c24"
+      },
+      "fajr": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_qatami_fajr.mp3",
+        "size": 2169207,
+        "sha256": "c12fc9f2797453ec4073bed714d7720424ad5f27be754c05f7ddcb041241b7f6"
+      }
+    }
+  ],
+  "ruqyah": [
+    {
+      "id": "ghamdi",
+      "author": "سعد الغامدي",
+      "file": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/ruqyah/ruqyah_ghamdi.m4a",
+        "size": 11658985,
+        "sha256": "e6689c559fbd975fbe28ff6a67a5fcef21a91aea83ef073c4a572d1409a65b52"
+      }
+    },
+    {
+      "id": "qatami",
+      "author": "ناصر القطامي",
+      "file": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/ruqyah/ruqyah_qatami.m4a",
+        "size": 14325703,
+        "sha256": "45eeb9ba0e97bbfd9b226fa45eb2c257ef17cc2006fc1c0c8c861dabc303f8d4"
+      }
+    }
+  ]
+}

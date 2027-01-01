@@ -35,6 +35,8 @@ object NoorRoutes {
     const val STORIES = "stories"
     const val RECITATIONS = "recitations"
     const val APPEARANCE = "appearance"
+    const val AUDIO_DOWNLOADS = "audio_downloads"
+    const val ADHAN_RELIABILITY = "adhan_reliability"
 }
 
 enum class NoorTab(

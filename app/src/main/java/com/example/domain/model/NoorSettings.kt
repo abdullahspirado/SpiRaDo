@@ -19,6 +19,12 @@ enum class AppThemeMode(
     BURGUNDY("عنابي غامق", "عنابي دافئ غامق مع ذهبي", isDarkPalette = true),
     CHARCOAL("فحمي", "رمادي فحمي أنيق مع ذهبي", isDarkPalette = true),
     SAND_BEIGE("بيج رملي فاتح", "بيج رملي دافئ مع أخضر وذهبي", isDarkPalette = false),
+    CRIMSON_BURGUNDY("عنابي وقرمزي", "عنابي غني مع تمييز ذهبي دافئ", isDarkPalette = true),
+    TURQUOISE_TERRACOTTA("تركواز وطوبي", "تركواز هادئ مع تمييز طوبي دافئ", isDarkPalette = true),
+    NAVY_ORANGE("كحلي وبرتقالي", "كحلي ليلي عميق مع تمييز برتقالي", isDarkPalette = true),
+    WARM_EMERALD("زمردي دافي", "زمردي عميق مع تمييز عنبري دافئ", isDarkPalette = true),
+    WARM_CREAM("كريمي دافي", "خلفية كريمية فاتحة مع تمييز طوبي", isDarkPalette = false),
+    CHARCOAL_TERRACOTTA("فحمي وطوبي", "فحمي داكن مع تمييز طوبي دافئ", isDarkPalette = true),
     DARK("داكن", "كحلي وأخضر داكن", isDarkPalette = true);
 
     companion object {
@@ -32,6 +38,12 @@ enum class AppThemeMode(
             BURGUNDY,
             CHARCOAL,
             SAND_BEIGE,
+            CRIMSON_BURGUNDY,
+            TURQUOISE_TERRACOTTA,
+            NAVY_ORANGE,
+            WARM_EMERALD,
+            WARM_CREAM,
+            CHARCOAL_TERRACOTTA,
         )
     }
 }

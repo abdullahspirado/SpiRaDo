@@ -140,9 +140,15 @@ data class RuqyahAudioTrack(
     val fileName: String,
     val reciterId: String,
     val reciterNameAr: String,
+    val localFilePath: String? = null,
+    val expectedSizeBytes: Long = 0L,
+    val expectedSha256: String = "",
 ) {
     val assetPath: String
         get() = "ruqyah/$fileName"
+
+    val isDownloadedLocal: Boolean
+        get() = !localFilePath.isNullOrBlank()
 }
 
 data class RuqyahReciter(

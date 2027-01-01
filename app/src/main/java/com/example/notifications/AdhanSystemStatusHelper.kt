@@ -15,6 +15,9 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
+import android.app.NotificationManager
+import android.content.ComponentName
+
 data class AdhanReadinessStatus(
     val hasNotificationPermission: Boolean,
     val canScheduleExactAlarms: Boolean,
@@ -24,9 +27,105 @@ data class AdhanReadinessStatus(
     val canDrawOverlays: Boolean = false,
     val isFloatingTasbeehRunning: Boolean = false,
     val hasReadPhoneStatePermission: Boolean = false,
+    val canUseFullScreenIntent: Boolean = true,
 ) {
     val isFullyReady: Boolean
         get() = hasNotificationPermission && canScheduleExactAlarms && isIgnoringBatteryOptimizations
+
+    val isAllReliabilityReady: Boolean
+        get() = isFullyReady && canUseFullScreenIntent
+}
+
+enum class OemAutostartTarget(
+    val id: String,
+    val displayNameAr: String,
+    val autostartStepsAr: String,
+    val lockRecentsStepsAr: String,
+    val matchTokens: List<String>,
+    val componentTargets: List<Pair<String, String>>,
+) {
+    REALME(
+        id = "realme",
+        displayNameAr = "ريلمي",
+        autostartStepsAr = "افتح الإعدادات ثم التطبيقات ثم إدارة التطبيقات ثم هدى وفعّل التشغيل التلقائي.",
+        lockRecentsStepsAr = "افتح التطبيقات الأخيرة ثم اضغط على النقاط أعلى بطاقة هدى واختر قفل.",
+        matchTokens = listOf("realme"),
+        componentTargets = listOf(
+            "com.coloros.safecenter" to "com.coloros.safecenter.startupapp.StartupAppListActivity",
+            "com.coloros.safecenter" to "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+            "com.oplus.battery" to "com.oplus.powermanager.fuelgaue.PowerUsageModelActivity",
+            "com.oplus.safecenter" to "com.oplus.safecenter.permission.startup.StartupAppListActivity",
+        ),
+    ),
+    OPPO(
+        id = "oppo",
+        displayNameAr = "أوبو",
+        autostartStepsAr = "افتح الإعدادات ثم التطبيقات ثم إدارة التطبيقات ثم هدى وفعّل السماح بالتشغيل التلقائي.",
+        lockRecentsStepsAr = "افتح التطبيقات الأخيرة ثم اضغط على النقاط أعلى بطاقة هدى واختر قفل.",
+        matchTokens = listOf("oppo", "oneplus"),
+        componentTargets = listOf(
+            "com.coloros.safecenter" to "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+            "com.coloros.safecenter" to "com.coloros.safecenter.startupapp.StartupAppListActivity",
+            "com.oppo.safe" to "com.oppo.safe.permission.startup.StartupAppListActivity",
+            "com.oplus.safecenter" to "com.oplus.safecenter.permission.startup.StartupAppListActivity",
+        ),
+    ),
+    XIAOMI(
+        id = "xiaomi",
+        displayNameAr = "شاومي",
+        autostartStepsAr = "افتح الإعدادات ثم التطبيقات ثم إدارة التطبيقات ثم هدى وفعّل التشغيل التلقائي.",
+        lockRecentsStepsAr = "افتح التطبيقات الأخيرة ثم اضغط مطوّلًا على تطبيق هدى واضغط أيقونة القفل.",
+        matchTokens = listOf("xiaomi", "redmi", "poco"),
+        componentTargets = listOf(
+            "com.miui.securitycenter" to "com.miui.permcenter.autostart.AutoStartManagementActivity",
+            "com.miui.powerkeeper" to "com.miui.powerkeeper.ui.HiddenAppsConfigActivity",
+        ),
+    ),
+    VIVO(
+        id = "vivo",
+        displayNameAr = "فيفو",
+        autostartStepsAr = "افتح الإعدادات ثم التطبيقات ثم هدى ثم الأذونات وفعّل التشغيل التلقائي.",
+        lockRecentsStepsAr = "افتح التطبيقات الأخيرة ثم اسحب بطاقة هدى للأسفل واضغط أيقونة القفل.",
+        matchTokens = listOf("vivo", "iqoo"),
+        componentTargets = listOf(
+            "com.iqoo.secure" to "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity",
+            "com.iqoo.secure" to "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager",
+            "com.vivo.permissionmanager" to "com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
+        ),
+    ),
+    HUAWEI(
+        id = "huawei",
+        displayNameAr = "هواوي",
+        autostartStepsAr = "افتح الإعدادات ثم البطارية ثم تشغيل التطبيقات وأوقف الإدارة التلقائية لتطبيق هدى وفعّل الخيارات الثلاثة.",
+        lockRecentsStepsAr = "افتح التطبيقات الأخيرة ثم اسحب بطاقة هدى للأسفل حتى تظهر علامة القفل.",
+        matchTokens = listOf("huawei", "honor"),
+        componentTargets = listOf(
+            "com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            "com.huawei.systemmanager" to "com.huawei.systemmanager.appcontrol.activity.StartupAppControlActivity",
+            "com.huawei.systemmanager" to "com.huawei.systemmanager.optimize.process.ProtectActivity",
+        ),
+    ),
+    SAMSUNG(
+        id = "samsung",
+        displayNameAr = "سامسونج",
+        autostartStepsAr = "افتح العناية بالجهاز ثم البطارية ثم حدود استخدام الخلفية وأضف هدى إلى التطبيقات التي لا تدخل وضع السكون أبدًا.",
+        lockRecentsStepsAr = "افتح التطبيقات الأخيرة ثم اضغط أيقونة هدى أعلى البطاقة واختر إبقاء التطبيق مفتوحًا.",
+        matchTokens = listOf("samsung"),
+        componentTargets = listOf(
+            "com.samsung.android.lool" to "com.samsung.android.sm.battery.ui.BatteryActivity",
+            "com.samsung.android.sm" to "com.samsung.android.sm.battery.ui.BatteryActivity",
+            "com.samsung.android.lool" to "com.samsung.android.sm.ui.battery.BatteryActivity",
+        ),
+    );
+
+    companion object {
+        fun detect(manufacturer: String = Build.MANUFACTURER.orEmpty()): OemAutostartTarget? {
+            val normalized = manufacturer.lowercase(java.util.Locale.US)
+            return entries.firstOrNull { target ->
+                target.matchTokens.any { token -> normalized.contains(token) }
+            }
+        }
+    }
 }
 
 enum class DeviceManufacturerGuide(
@@ -113,6 +212,8 @@ object AdhanSystemStatusHelper {
 
     private const val PREFS_NAME = "adhan_permission_prefs"
     private const val KEY_NOTIF_REQUESTED = "post_notifications_requested"
+    private const val KEY_AUTOSTART_REVIEWED = "oem_autostart_reviewed"
+    private const val KEY_LOCK_RECENTS_REVIEWED = "oem_lock_recents_reviewed"
 
     fun snapshot(context: Context, activity: Activity? = context.findActivity()): AdhanReadinessStatus {
         val hasPerm = hasNotificationPermission(context)
@@ -128,7 +229,93 @@ object AdhanSystemStatusHelper {
             canDrawOverlays = canDrawOverlays(context),
             isFloatingTasbeehRunning = com.example.smarttasbeeh.FloatingTasbeehService.isServiceRunning(),
             hasReadPhoneStatePermission = hasReadPhoneStatePermission(context),
+            canUseFullScreenIntent = canUseFullScreenIntent(context),
         )
+    }
+
+    fun canUseFullScreenIntent(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return true
+        val notificationManager = context.getSystemService(NotificationManager::class.java) ?: return true
+        return notificationManager.canUseFullScreenIntent()
+    }
+
+    fun buildFullScreenIntentSettingsIntent(context: Context): Intent {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+                data = Uri.parse("package:${context.packageName}")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        } else {
+            buildAppNotificationSettingsIntent(context)
+        }
+    }
+
+    fun openFullScreenIntentSettings(context: Context): Boolean {
+        val launched = runCatching {
+            context.startActivity(buildFullScreenIntentSettingsIntent(context))
+            true
+        }.getOrDefault(false)
+        if (launched) return true
+        val notifLaunched = runCatching {
+            context.startActivity(buildAppNotificationSettingsIntent(context))
+            true
+        }.getOrDefault(false)
+        if (notifLaunched) return true
+        return openAppDetailsSettings(context)
+    }
+
+    fun buildOemAutostartIntents(target: OemAutostartTarget): List<Intent> {
+        return target.componentTargets.map { (pkg, cls) ->
+            Intent().apply {
+                component = ComponentName(pkg, cls)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        }
+    }
+
+    fun openOemAutostartSettings(
+        context: Context,
+        target: OemAutostartTarget? = OemAutostartTarget.detect(),
+    ): Boolean {
+        markAutostartReviewed(context)
+        if (target != null) {
+            for (intent in buildOemAutostartIntents(target)) {
+                val launched = runCatching {
+                    context.startActivity(intent)
+                    true
+                }.getOrDefault(false)
+                if (launched) return true
+            }
+        }
+        return openAppDetailsSettings(context)
+    }
+
+    fun markAutostartReviewed(context: Context) {
+        context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_AUTOSTART_REVIEWED, true)
+            .apply()
+    }
+
+    fun isAutostartReviewed(context: Context): Boolean {
+        return context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_AUTOSTART_REVIEWED, false)
+    }
+
+    fun markLockInRecentsReviewed(context: Context) {
+        context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_LOCK_RECENTS_REVIEWED, true)
+            .apply()
+    }
+
+    fun isLockInRecentsReviewed(context: Context): Boolean {
+        return context.applicationContext
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_LOCK_RECENTS_REVIEWED, false)
     }
 
     fun canDrawOverlays(context: Context): Boolean {

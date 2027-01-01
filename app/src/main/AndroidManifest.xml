@@ -100,6 +100,7 @@
         <service
             android:name=".notifications.AdhanPlaybackService"
             android:exported="false"
+            android:stopWithTask="false"
             android:foregroundServiceType="mediaPlayback" />
 
         <receiver

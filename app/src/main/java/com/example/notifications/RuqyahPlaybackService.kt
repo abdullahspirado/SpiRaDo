@@ -19,6 +19,8 @@ import com.example.R
 import com.example.audio.AdhanPlaybackTracker
 import com.example.audio.AudioInterruptionListener
 import com.example.audio.CallAndFocusAudioCoordinator
+import com.example.domain.audio.AudioSha256
+import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -96,9 +98,12 @@ class RuqyahPlaybackService : Service() {
                 val titleAr = intent.getStringExtra(EXTRA_TITLE_AR).orEmpty().ifBlank { "الرقية الشرعية" }
                 val reciterNameAr = intent.getStringExtra(EXTRA_RECITER_NAME_AR).orEmpty()
                 val assetPath = intent.getStringExtra(EXTRA_ASSET_PATH).orEmpty()
+                val localFilePath = intent.getStringExtra(EXTRA_LOCAL_FILE_PATH).orEmpty()
+                val expectedSize = intent.getLongExtra(EXTRA_EXPECTED_SIZE, 0L)
+                val expectedSha = intent.getStringExtra(EXTRA_EXPECTED_SHA256).orEmpty()
                 val repeat = intent.getBooleanExtra(EXTRA_REPEAT, false)
 
-                if (assetPath.isBlank()) {
+                if (assetPath.isBlank() && localFilePath.isBlank()) {
                     _status.value = RuqyahPlaybackStatus(
                         errorMessageAr = "تعذر العثور على الملف الصوتي للرقية.",
                     )
@@ -124,7 +129,16 @@ class RuqyahPlaybackService : Service() {
                     repeatEnabled = repeat,
                 )
                 promoteToForeground(buildNotification(titleAr, reciterNameAr, isPlaying = true))
-                startAssetPlayback(assetPath = assetPath, repeat = repeat)
+                if (localFilePath.isNotBlank()) {
+                    startVerifiedFilePlayback(
+                        localFilePath = localFilePath,
+                        expectedSize = expectedSize,
+                        expectedSha256 = expectedSha,
+                        repeat = repeat,
+                    )
+                } else {
+                    startAssetPlayback(assetPath = assetPath, repeat = repeat)
+                }
                 return START_NOT_STICKY
             }
 
@@ -192,6 +206,86 @@ class RuqyahPlaybackService : Service() {
                 mediaPlayer = player
                 player.prepareAsync()
             }
+            true
+        }.getOrDefault(false)
+
+        if (!started) {
+            _status.value = RuqyahPlaybackStatus(
+                errorMessageAr = "ملف الرقية الصوتي غير متاح حاليًا.",
+            )
+            stopPlaybackAndSelf(clearError = false)
+        }
+    }
+
+    private fun startVerifiedFilePlayback(
+        localFilePath: String,
+        expectedSize: Long,
+        expectedSha256: String,
+        repeat: Boolean,
+    ) {
+        releasePlayerAndFocus()
+        val file = File(localFilePath)
+        // Strict guard: never play an unverified or tampered file.
+        if (!AudioSha256.verify(file, expectedSize, expectedSha256)) {
+            _status.value = RuqyahPlaybackStatus(
+                errorMessageAr = "ملف الرقية غير موثّق أو غير مكتمل. يُرجى إعادة التحميل.",
+            )
+            stopPlaybackAndSelf(clearError = false)
+            return
+        }
+
+        callCoordinator.registerListener(interruptionListener)
+        callCoordinator.requestAudioFocus(
+            usage = AudioAttributes.USAGE_MEDIA,
+            contentType = AudioAttributes.CONTENT_TYPE_SPEECH,
+            gainType = AudioManager.AUDIOFOCUS_GAIN,
+        ) { permanentLoss, regained ->
+            if (regained && pausedByInterruption) {
+                resumePlayback()
+            } else if (!regained) {
+                if (permanentLoss) stopPlaybackAndSelf() else pausePlayback(fromInterruption = true)
+            }
+        }
+
+        val started = runCatching {
+            val player = MediaPlayer()
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build(),
+            )
+            player.setDataSource(file.absolutePath)
+            player.isLooping = repeat
+            player.setOnPreparedListener { mp ->
+                if (mediaPlayer === mp) {
+                    mp.start()
+                    _status.value = _status.value.copy(
+                        isLoading = false,
+                        isPlaying = true,
+                        isPaused = false,
+                        errorMessageAr = null,
+                    )
+                    updateNotification(isPlaying = true)
+                }
+            }
+            player.setOnCompletionListener {
+                if (!_status.value.repeatEnabled) {
+                    stopPlaybackAndSelf()
+                }
+            }
+            player.setOnErrorListener { _, _, _ ->
+                _status.value = _status.value.copy(
+                    isLoading = false,
+                    isPlaying = false,
+                    isPaused = false,
+                    errorMessageAr = "تعذر تشغيل مقطع الرقية حاليًا.",
+                )
+                stopPlaybackAndSelf(clearError = false)
+                true
+            }
+            mediaPlayer = player
+            player.prepareAsync()
             true
         }.getOrDefault(false)
 
@@ -359,6 +453,9 @@ class RuqyahPlaybackService : Service() {
         const val EXTRA_TITLE_AR = "extra_title_ar"
         const val EXTRA_RECITER_NAME_AR = "extra_reciter_name_ar"
         const val EXTRA_ASSET_PATH = "extra_asset_path"
+        const val EXTRA_LOCAL_FILE_PATH = "extra_local_file_path"
+        const val EXTRA_EXPECTED_SIZE = "extra_expected_size"
+        const val EXTRA_EXPECTED_SHA256 = "extra_expected_sha256"
         const val EXTRA_REPEAT = "extra_repeat"
 
         const val NOTIFICATION_ID = 7701
@@ -376,6 +473,9 @@ class RuqyahPlaybackService : Service() {
             reciterNameAr: String,
             assetPath: String,
             repeatEnabled: Boolean,
+            localFilePath: String? = null,
+            expectedSizeBytes: Long = 0L,
+            expectedSha256: String = "",
         ) {
             val intent = Intent(context.applicationContext, RuqyahPlaybackService::class.java).apply {
                 action = ACTION_PLAY
@@ -384,6 +484,9 @@ class RuqyahPlaybackService : Service() {
                 putExtra(EXTRA_TITLE_AR, titleAr)
                 putExtra(EXTRA_RECITER_NAME_AR, reciterNameAr)
                 putExtra(EXTRA_ASSET_PATH, assetPath)
+                putExtra(EXTRA_LOCAL_FILE_PATH, localFilePath.orEmpty())
+                putExtra(EXTRA_EXPECTED_SIZE, expectedSizeBytes)
+                putExtra(EXTRA_EXPECTED_SHA256, expectedSha256)
                 putExtra(EXTRA_REPEAT, repeatEnabled)
             }
             runCatching {

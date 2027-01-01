@@ -372,6 +372,8 @@ fun MoreShellScreen(
     onOpenSmartTasbeeh: () -> Unit = {},
     onOpenZakatCalculator: () -> Unit = {},
     onOpenRecitations: (() -> Unit)? = null,
+    onOpenAudioDownloads: (() -> Unit)? = null,
+    onOpenAdhanReliability: (() -> Unit)? = null,
     onSendCrashReport: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -481,6 +483,30 @@ fun MoreShellScreen(
                         icon = Icons.Filled.Headphones,
                         onClick = onOpenRecitations,
                         testTag = "more_open_recitations_button",
+                    )
+                }
+            }
+
+            if (onOpenAudioDownloads != null) {
+                item {
+                    MoreToolCard(
+                        title = stringResource(R.string.audio_downloads_title),
+                        subtitle = stringResource(R.string.audio_downloads_more_subtitle),
+                        icon = Icons.Filled.Headphones,
+                        onClick = onOpenAudioDownloads,
+                        testTag = "more_open_audio_downloads_button",
+                    )
+                }
+            }
+
+            if (onOpenAdhanReliability != null) {
+                item {
+                    MoreToolCard(
+                        title = stringResource(R.string.adhan_reliability_title),
+                        subtitle = stringResource(R.string.adhan_reliability_more_subtitle),
+                        icon = Icons.Filled.NotificationsActive,
+                        onClick = onOpenAdhanReliability,
+                        testTag = "more_open_adhan_reliability_button",
                     )
                 }
             }
