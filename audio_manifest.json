@@ -56,6 +56,76 @@
         "size": 2169207,
         "sha256": "c12fc9f2797453ec4073bed714d7720424ad5f27be754c05f7ddcb041241b7f6"
       }
+    },
+    {
+      "id": "kurdi_suraihi",
+      "author": "عبد المجيد السريحي (كردي)",
+      "normal": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_kurdi_suraihi.mp3",
+        "size": 3550509,
+        "sha256": "315ef1571fbd696150359076252173d9a0691adb55c78e6bc8baf3ee75b0d624"
+      },
+      "fajr": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_kurdi_suraihi.mp3",
+        "size": 3550509,
+        "sha256": "315ef1571fbd696150359076252173d9a0691adb55c78e6bc8baf3ee75b0d624"
+      }
+    },
+    {
+      "id": "kurdi_jazi",
+      "author": "محمد جازي (كردي)",
+      "normal": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_kurdi_jazi.mp3",
+        "size": 4399149,
+        "sha256": "91a31843d74a9d69fd8bdfb4b1fd1a5df1538097763a64da27bdf994c148707a"
+      },
+      "fajr": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_kurdi_jazi_fajr.mp3",
+        "size": 5862957,
+        "sha256": "a4b4564484bb71632c74679d58e6d47290c3e42538c97244332ae31829963bd7"
+      }
+    },
+    {
+      "id": "ali_mulla",
+      "author": "علي ملا",
+      "normal": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_ali_mulla.mp3",
+        "size": 4112301,
+        "sha256": "8af2bf3a46efe3def489ec7a00b4a4c587102b970a87373c81e186fe3d092aa4"
+      },
+      "fajr": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_ali_mulla_fajr.mp3",
+        "size": 4053933,
+        "sha256": "002d27c6aac8a93499c45d8d8f5a59e91ab757d17d0b2d69bb4763cb8b36ec5f"
+      }
+    },
+    {
+      "id": "refaat",
+      "author": "محمد رفعت",
+      "normal": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_refaat.mp3",
+        "size": 4145325,
+        "sha256": "a702495073d8bef18878e78552f914c2164b89193d8c2f6fc3f00d3e5aa6381b"
+      },
+      "fajr": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_refaat.mp3",
+        "size": 4145325,
+        "sha256": "a702495073d8bef18878e78552f914c2164b89193d8c2f6fc3f00d3e5aa6381b"
+      }
+    },
+    {
+      "id": "tobar",
+      "author": "نصر الدين طوبار",
+      "normal": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_tobar.mp3",
+        "size": 4259373,
+        "sha256": "af2816915732d93ff484fb02851293dfce79786b091264d1b4c2bafaf286ae89"
+      },
+      "fajr": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/adhan/adhan_tobar_fajr.mp3",
+        "size": 4612269,
+        "sha256": "a8c926bf0a3879d117acd92faef9dc6b2e8a4eb2208568f47b099d68a854a994"
+      }
     }
   ],
   "ruqyah": [
@@ -75,6 +145,42 @@
         "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/media/ruqyah/ruqyah_qatami.m4a",
         "size": 14325703,
         "sha256": "45eeb9ba0e97bbfd9b226fa45eb2c257ef17cc2006fc1c0c8c861dabc303f8d4"
+      }
+    },
+    {
+      "id": "fares_abbad",
+      "author": "فارس عباد",
+      "file": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/ruqyah_fares_abbad.m4a",
+        "size": 19019784,
+        "sha256": "7a4ec91bd8689511b9b2845dd290cc57e70dffe7b8e550533ed662d16eeb36f1"
+      }
+    },
+    {
+      "id": "jibril",
+      "author": "محمد جبريل",
+      "file": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/ruqyah_muhammad_jibril.m4a",
+        "size": 19317141,
+        "sha256": "7eceb6f38e7994d2054a06e02fa77a3166fa603d2b31d9baf47396c7045e2635"
+      }
+    },
+    {
+      "id": "ajmi",
+      "author": "أحمد العجمي",
+      "file": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/ruqyah_ahmed_alajmi.m4a",
+        "size": 19561682,
+        "sha256": "8129fb3d5442b7db8d44b3291d2cd7cf0495f52b9d381092d4fae255b9610837"
+      }
+    },
+    {
+      "id": "muaiqly",
+      "author": "ماهر المعيقلي",
+      "file": {
+        "url": "https://raw.githubusercontent.com/abdullahspirado/SpiRaDo/main/ruqyah_maher_almuaiqly.m4a",
+        "size": 14128997,
+        "sha256": "825dfa6b400b54bbcd655208bd5cbf7cacf00b71502843ecf22aa58ec37bf426"
       }
     }
   ]
