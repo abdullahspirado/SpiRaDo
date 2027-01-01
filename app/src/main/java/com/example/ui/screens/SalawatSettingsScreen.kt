@@ -605,7 +605,7 @@ fun SalawatSettingsScreen(
                                         }
                                     },
                                     modifier = Modifier
-                                        .height(54.dp)
+                                        .heightIn(min = 54.dp)
                                         .testTag("salawat_custom_interval_apply"),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = NoorNavySurface,

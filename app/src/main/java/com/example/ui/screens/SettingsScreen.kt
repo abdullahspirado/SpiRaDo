@@ -2,9 +2,7 @@ package com.example.ui.screens
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,37 +12,22 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,37 +36,41 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.di.LocalAppContainer
-import com.example.domain.recitations.RecitationFormatters
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.audio.AdhanPreviewState
 import com.example.audio.AdhanVoiceRecordingState
 import com.example.data.local.entities.PrayerTime
+import com.example.di.LocalAppContainer
 import com.example.domain.model.AppThemeMode
 import com.example.domain.model.LocationMode
 import com.example.domain.model.UserPreferences
 import com.example.domain.prayer.CalendarDate
 import com.example.domain.prayer.IqamahDurations
 import com.example.domain.prayer.PrayerType
+import com.example.domain.recitations.RecitationFormatters
 import com.example.ui.LocationSyncState
-import java.util.Locale
 import com.example.ui.components.AdhanReadinessAndTestCard
 import com.example.ui.components.CalculationDetailsCard
 import com.example.ui.components.DetectMyLocationCard
 import com.example.ui.components.HijriAndFastingSettingsCard
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.hoda.HodaGoldHairline
 import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaOrnamentDivider
 import com.example.ui.theme.hoda.HodaTheme
+import java.util.Locale
+import kotlinx.coroutines.launch
 
 /**
  * Consolidated Settings screen accessed from «المزيد ← الإعدادات» (and the Home settings icon).
@@ -173,12 +160,17 @@ fun SettingsScreen(
                             onClick = onBack,
                             modifier = Modifier.testTag("settings_back_button"),
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.BACK_ARROW,
                                 contentDescription = stringResource(R.string.cd_settings_back),
-                                tint = MaterialTheme.colorScheme.onBackground,
+                                size = 26.dp,
                             )
                         }
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.SETTINGS_GEAR,
+                            contentDescription = null,
+                            size = 32.dp,
+                        )
                         Text(
                             text = stringResource(R.string.settings_screen_title),
                             style = MaterialTheme.typography.headlineMedium,
@@ -194,7 +186,7 @@ fun SettingsScreen(
             item {
                 SettingsSectionHeader(
                     title = stringResource(R.string.settings_section_appearance),
-                    icon = Icons.Filled.Palette,
+                    iconAsset = Hoda3DIcons.PALETTE,
                     testTag = "settings_section_appearance",
                 )
             }
@@ -207,7 +199,7 @@ fun SettingsScreen(
                 SettingsActionRowCard(
                     title = stringResource(R.string.appearance_screen_title),
                     subtitle = stringResource(R.string.appearance_current_value, displayTheme.labelAr),
-                    icon = Icons.Filled.Palette,
+                    iconAsset = Hoda3DIcons.PALETTE,
                     onClick = onOpenAppearance,
                     testTag = "settings_open_appearance_button",
                 )
@@ -217,7 +209,7 @@ fun SettingsScreen(
             item {
                 SettingsSectionHeader(
                     title = stringResource(R.string.settings_section_notifications),
-                    icon = Icons.Filled.NotificationsActive,
+                    iconAsset = Hoda3DIcons.ADHAN_BELL,
                     testTag = "settings_section_notifications",
                 )
             }
@@ -256,7 +248,7 @@ fun SettingsScreen(
                 SettingsActionRowCard(
                     title = stringResource(R.string.salawat_title),
                     subtitle = stringResource(R.string.salawat_subtitle),
-                    icon = Icons.Filled.NotificationsActive,
+                    iconAsset = Hoda3DIcons.ADHAN_BELL,
                     onClick = onOpenSalawatSettings,
                     testTag = "settings_open_salawat_button",
                 )
@@ -276,7 +268,7 @@ fun SettingsScreen(
             item {
                 SettingsSectionHeader(
                     title = stringResource(R.string.settings_section_location),
-                    icon = Icons.Filled.LocationOn,
+                    iconAsset = Hoda3DIcons.LOCATION_PIN,
                     testTag = "settings_section_location",
                 )
             }
@@ -301,7 +293,7 @@ fun SettingsScreen(
                     onClick = onOpenCitySetup,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(spacing.minTouchTarget + spacing.xs)
+                        .heightIn(min = spacing.minTouchTarget + spacing.xs)
                         .testTag("settings_change_city_button"),
                     shape = HodaTheme.shapes.capsule,
                     colors = ButtonDefaults.buttonColors(
@@ -309,10 +301,10 @@ fun SettingsScreen(
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.LocationOn,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.LOCATION_PIN,
                         contentDescription = null,
-                        modifier = Modifier.size(spacing.lg),
+                        size = spacing.lg + 4.dp,
                     )
                     Spacer(modifier = Modifier.size(spacing.sm))
                     Text(
@@ -326,15 +318,14 @@ fun SettingsScreen(
                     onClick = onOpenPrayerSettings,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(spacing.minTouchTarget + spacing.xs)
+                        .heightIn(min = spacing.minTouchTarget + spacing.xs)
                         .testTag("settings_open_prayer_sheet_button"),
                     shape = HodaTheme.shapes.capsule,
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Tune,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.SETTINGS_GEAR,
                         contentDescription = null,
-                        tint = HodaTheme.colors.MutedGold,
-                        modifier = Modifier.size(spacing.lg),
+                        size = spacing.lg + 4.dp,
                     )
                     Spacer(modifier = Modifier.size(spacing.sm))
                     Text(
@@ -372,7 +363,7 @@ fun SettingsScreen(
             item {
                 SettingsSectionHeader(
                     title = stringResource(R.string.settings_section_about),
-                    icon = Icons.Filled.Info,
+                    iconAsset = Hoda3DIcons.INFO,
                     testTag = "settings_section_about",
                 )
             }
@@ -380,7 +371,7 @@ fun SettingsScreen(
                 SettingsActionRowCard(
                     title = stringResource(R.string.app_health_open_button),
                     subtitle = stringResource(R.string.app_health_subtitle),
-                    icon = Icons.Filled.Shield,
+                    iconAsset = Hoda3DIcons.LOCK,
                     onClick = onOpenAppHealth,
                     testTag = "settings_open_app_health_button",
                 )
@@ -389,18 +380,16 @@ fun SettingsScreen(
                 SettingsActionRowCard(
                     title = stringResource(R.string.about_title),
                     subtitle = stringResource(R.string.app_tagline),
-                    icon = Icons.Filled.Info,
+                    iconAsset = Hoda3DIcons.INFO,
                     onClick = onOpenAbout,
                     testTag = "settings_open_about_button",
                 )
             }
             item {
-                Card(
+                HodaIslamicCardFrame(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = HodaTheme.shapes.card,
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                    ),
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    elevation = spacing.cardElevation,
                 ) {
                     Row(
                         modifier = Modifier
@@ -409,10 +398,10 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(spacing.md),
                         verticalAlignment = Alignment.Top,
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Shield,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.LOCK,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            size = 24.dp,
                         )
                         Text(
                             text = stringResource(R.string.settings_privacy_note),
@@ -432,7 +421,7 @@ fun SettingsScreen(
 @Composable
 private fun SettingsSectionHeader(
     title: String,
-    icon: ImageVector,
+    iconAsset: String,
     testTag: String,
 ) {
     val spacing = HodaTheme.spacing
@@ -447,11 +436,10 @@ private fun SettingsSectionHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
-            Icon(
-                imageVector = icon,
+            HodaAssetIcon(
+                assetName = iconAsset,
                 contentDescription = null,
-                tint = HodaTheme.colors.MutedGold,
-                modifier = Modifier.size(spacing.xl),
+                size = 24.dp,
             )
             Text(
                 text = title,
@@ -468,7 +456,7 @@ private fun SettingsSectionHeader(
 private fun SettingsActionRowCard(
     title: String,
     subtitle: String,
-    icon: ImageVector,
+    iconAsset: String,
     onClick: () -> Unit,
     testTag: String,
 ) {
@@ -495,10 +483,10 @@ private fun SettingsActionRowCard(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = icon,
+                HodaAssetIcon(
+                    assetName = iconAsset,
                     contentDescription = null,
-                    tint = HodaTheme.colors.MutedGold,
+                    size = 28.dp,
                 )
             }
             Column(
@@ -517,10 +505,11 @@ private fun SettingsActionRowCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            HodaAssetIcon(
+                assetName = Hoda3DIcons.BACK_ARROW,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = 18.dp,
+                modifier = Modifier.graphicsLayer { scaleX = -1f },
             )
         }
     }
@@ -557,10 +546,11 @@ private fun SettingsToggleRowCard(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.Filled.NotificationsActive,
+                HodaAssetIcon(
+                    assetName = if (checked) Hoda3DIcons.ADHAN_BELL else Hoda3DIcons.BELL,
                     contentDescription = null,
-                    tint = HodaTheme.colors.MutedGold,
+                    size = 26.dp,
+                    modifier = Modifier.alpha(if (checked) 1f else 0.55f),
                 )
             }
             Column(
@@ -652,6 +642,7 @@ private fun IqamahDurationsCard(
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
                     )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -666,10 +657,11 @@ private fun IqamahDurationsCard(
                             enabled = currentMinutes > IqamahDurations.MIN_MINUTES,
                             modifier = Modifier.testTag("settings_iqamah_minus_$key"),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Remove,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CHEVRON_DOWN,
                                 contentDescription = stringResource(R.string.cd_iqamah_decrease, prayer.displayNameAr),
-                                tint = HodaTheme.colors.MutedGoldDeep,
+                                size = 20.dp,
+                                modifier = Modifier.alpha(if (currentMinutes > IqamahDurations.MIN_MINUTES) 1f else 0.4f),
                             )
                         }
                         Text(
@@ -688,10 +680,13 @@ private fun IqamahDurationsCard(
                             enabled = currentMinutes < IqamahDurations.MAX_MINUTES,
                             modifier = Modifier.testTag("settings_iqamah_plus_$key"),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Add,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CHEVRON_DOWN,
                                 contentDescription = stringResource(R.string.cd_iqamah_increase, prayer.displayNameAr),
-                                tint = HodaTheme.colors.MutedGoldDeep,
+                                size = 20.dp,
+                                modifier = Modifier
+                                    .graphicsLayer { rotationZ = 180f }
+                                    .alpha(if (currentMinutes < IqamahDurations.MAX_MINUTES) 1f else 0.4f),
                             )
                         }
                     }
@@ -735,10 +730,10 @@ private fun RecitationsStorageSettingsCard() {
                 horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Headphones,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.HEADPHONE,
                     contentDescription = null,
-                    tint = HodaTheme.colors.MutedGold,
+                    size = 26.dp,
                 )
                 Text(
                     text = stringResource(R.string.settings_recitations_storage_title),
@@ -762,17 +757,17 @@ private fun RecitationsStorageSettingsCard() {
                     onClick = { showDeleteConfirm = true },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(spacing.minTouchTarget)
+                        .heightIn(min = spacing.minTouchTarget)
                         .testTag("settings_delete_recitations_button"),
                     shape = HodaTheme.shapes.capsule,
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Delete,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.CLOSE,
                         contentDescription = null,
-                        modifier = Modifier.size(spacing.lg),
+                        size = 18.dp,
                     )
                     Spacer(modifier = Modifier.size(spacing.sm))
                     Text(

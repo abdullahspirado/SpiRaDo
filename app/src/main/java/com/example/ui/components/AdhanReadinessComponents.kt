@@ -10,18 +10,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -135,11 +131,10 @@ fun AdhanReadinessAndTestCard(
                         size = 24.dp,
                     )
                 } else {
-                    Icon(
-                        imageVector = Icons.Filled.Warning,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.INFO,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp),
+                        size = 24.dp,
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
@@ -218,7 +213,7 @@ fun AdhanReadinessAndTestCard(
                             AdhanSystemStatusHelper.openAppDetailsSettings(context)
                         },
                         modifier = Modifier
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("adhan_status_open_settings_button"),
                     ) {
                         HodaAssetIcon(
@@ -293,7 +288,7 @@ fun AdhanReadinessAndTestCard(
                                     },
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(48.dp)
+                                        .heightIn(min = 48.dp)
                                         .testTag("adhan_grant_notifications_button"),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.error,
@@ -315,7 +310,7 @@ fun AdhanReadinessAndTestCard(
                                     },
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(48.dp)
+                                        .heightIn(min = 48.dp)
                                         .testTag("adhan_open_notifications_settings_button"),
                                 ) {
                                     Text(
@@ -330,7 +325,7 @@ fun AdhanReadinessAndTestCard(
                                     },
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(48.dp)
+                                        .heightIn(min = 48.dp)
                                         .testTag("adhan_open_app_settings_button"),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.error,
@@ -460,7 +455,7 @@ fun AdhanReadinessAndTestCard(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp)
+                                .heightIn(min = 48.dp)
                                 .testTag("adhan_exact_alarm_button"),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = NoorNavySurface,
@@ -502,11 +497,10 @@ fun AdhanReadinessAndTestCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.BatteryChargingFull,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.LOCK,
                             contentDescription = null,
-                            tint = NoorGold,
-                            modifier = Modifier.size(18.dp),
+                            size = 22.dp,
                         )
                         Text(
                             text = stringResource(R.string.adhan_battery_title),
@@ -545,15 +539,14 @@ fun AdhanReadinessAndTestCard(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp)
+                                .heightIn(min = 48.dp)
                                 .testTag("adhan_battery_optimization_button"),
                             border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.8f)),
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.BatteryChargingFull,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.LOCK,
                                 contentDescription = null,
-                                tint = NoorGold,
-                                modifier = Modifier.size(18.dp),
+                                size = 20.dp,
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
@@ -579,7 +572,7 @@ fun AdhanReadinessAndTestCard(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
+                        .heightIn(min = 50.dp)
                         .testTag("adhan_test_one_minute_button"),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(

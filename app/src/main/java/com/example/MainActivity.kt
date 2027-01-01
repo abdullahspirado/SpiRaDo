@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.di.LocalAppContainer
+import com.example.domain.model.AppFontSize
 import com.example.domain.model.AppThemeMode
 import com.example.notifications.GoodDeedsReminderScheduler
 import com.example.notifications.NextPrayerForegroundService
@@ -107,8 +108,12 @@ class MainActivity : ComponentActivity() {
                     is NoorUiState.Ready -> state.preferences.themeMode
                     NoorUiState.Loading -> AppThemeMode.LIGHT
                 }
+                val activeFontSize = when (val state = uiState) {
+                    is NoorUiState.Ready -> state.preferences.appFontSize
+                    NoorUiState.Loading -> AppFontSize.NORMAL
+                }
 
-                HodaTheme(themeMode = activeTheme) {
+                HodaTheme(themeMode = activeTheme, appFontSize = activeFontSize) {
                     NoorApp(
                         viewModel = viewModel,
                         openSmartTasbeehTrigger = openSmartTasbeehFromNotification,

@@ -12,8 +12,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import com.example.domain.model.AppFontSize
 import com.example.domain.model.AppThemeMode
 
 /**
@@ -633,9 +636,12 @@ fun resolveHodaPalette(mode: AppThemeMode, systemIsDark: Boolean): HodaThemePale
     )
 }
 
+const val HODA_MAX_CONSTRAINED_FONT_SCALE = 1.3f
+
 val LocalHodaSpacing = staticCompositionLocalOf { HodaSpacing }
 val LocalHodaIsDark = staticCompositionLocalOf { false }
 val LocalHodaPalette = staticCompositionLocalOf { resolveHodaPalette(AppThemeMode.LIGHT, false) }
+val LocalHodaAppFontSize = staticCompositionLocalOf { AppFontSize.NORMAL }
 
 object HodaTheme {
     val colors: HodaColors = HodaColors
@@ -652,11 +658,41 @@ object HodaTheme {
         @Composable
         @ReadOnlyComposable
         get() = LocalHodaPalette.current
+    val appFontSize: AppFontSize
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalHodaAppFontSize.current
+}
+
+/**
+ * Caps effective font scaling above [maxFontScale] (130% by default).
+ * Used strictly inside the Mushaf reading page and Prayer Times screen so
+ * extreme system font scales (>130%) do not break page geometry or time grids,
+ * while preserving full proportional scaling up to 130%.
+ */
+@Composable
+fun HodaCappedFontScale(
+    maxFontScale: Float = HODA_MAX_CONSTRAINED_FONT_SCALE,
+    content: @Composable () -> Unit,
+) {
+    val currentDensity = LocalDensity.current
+    val cappedDensity = remember(currentDensity.density, currentDensity.fontScale, maxFontScale) {
+        if (currentDensity.fontScale > maxFontScale) {
+            Density(density = currentDensity.density, fontScale = maxFontScale)
+        } else {
+            currentDensity
+        }
+    }
+    CompositionLocalProvider(
+        LocalDensity provides cappedDensity,
+        content = content,
+    )
 }
 
 @Composable
 fun HodaTheme(
     themeMode: AppThemeMode = AppThemeMode.LIGHT,
+    appFontSize: AppFontSize = AppFontSize.NORMAL,
     content: @Composable () -> Unit,
 ) {
     val systemIsDark = isSystemInDarkTheme()
@@ -664,6 +700,13 @@ fun HodaTheme(
         resolveHodaPalette(themeMode, systemIsDark)
     }
     val context = LocalContext.current
+    val baseDensity = LocalDensity.current
+    val scaledDensity = remember(baseDensity.density, baseDensity.fontScale, appFontSize) {
+        Density(
+            density = baseDensity.density,
+            fontScale = (baseDensity.fontScale * appFontSize.scaleFactor).coerceAtLeast(0.5f),
+        )
+    }
     val safeTypography = remember(context) {
         runCatching { resolveHodaTypography(context) }
             .getOrDefault(buildHodaTypography(androidx.compose.ui.text.font.FontFamily.Default))
@@ -671,9 +714,11 @@ fun HodaTheme(
 
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalDensity provides scaledDensity,
         LocalHodaSpacing provides HodaSpacing,
         LocalHodaIsDark provides palette.isDark,
         LocalHodaPalette provides palette,
+        LocalHodaAppFontSize provides appFontSize,
     ) {
         MaterialTheme(
             colorScheme = palette.colorScheme,

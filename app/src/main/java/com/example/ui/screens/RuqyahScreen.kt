@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -176,7 +177,11 @@ fun RuqyahScreen(
                                 )
                             },
                         ) {
-                            Text(stringResource(R.string.ruqyah_tab_read), maxLines = 1)
+                            Text(
+                                text = stringResource(R.string.ruqyah_tab_read),
+                                maxLines = 2,
+                                textAlign = TextAlign.Center,
+                            )
                         }
                         SegmentedButton(
                             selected = selectedTab == 1,
@@ -197,7 +202,11 @@ fun RuqyahScreen(
                                 )
                             },
                         ) {
-                            Text(stringResource(R.string.ruqyah_tab_audio), maxLines = 1)
+                            Text(
+                                text = stringResource(R.string.ruqyah_tab_audio),
+                                maxLines = 2,
+                                textAlign = TextAlign.Center,
+                            )
                         }
                     }
 
@@ -520,7 +529,7 @@ private fun RuqyahReadSection(
                                     enabled = !completed,
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(spacing.minTouchTarget)
+                                        .heightIn(min = spacing.minTouchTarget)
                                         .testTag("ruqyah_repeat_btn_${item.id}"),
                                     shape = HodaTheme.shapes.capsule,
                                     colors = ButtonDefaults.buttonColors(
@@ -554,7 +563,7 @@ private fun RuqyahReadSection(
                                 OutlinedButton(
                                     onClick = { onResetItem(item) },
                                     modifier = Modifier
-                                        .height(spacing.minTouchTarget)
+                                        .heightIn(min = spacing.minTouchTarget)
                                         .testTag("ruqyah_reset_btn_${item.id}"),
                                     shape = HodaTheme.shapes.capsule,
                                 ) {

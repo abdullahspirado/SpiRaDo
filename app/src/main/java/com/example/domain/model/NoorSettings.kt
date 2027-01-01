@@ -48,6 +48,15 @@ enum class AppThemeMode(
     }
 }
 
+enum class AppFontSize(
+    val labelAr: String,
+    val scaleFactor: Float,
+) {
+    SMALL("صغير", 0.88f),
+    NORMAL("عادي", 1.0f),
+    LARGE("كبير", 1.15f),
+}
+
 enum class LocationMode(val labelAr: String) {
     MANUAL_CITY("اختيار المدينة يدويًا"),
     AUTO_GPS("تحديد الموقع تلقائيًا"),
@@ -161,6 +170,7 @@ data class UserPreferences(
     val asrMadhab: AsrMadhab = AsrMadhab.SHAFI,
     val adjustments: PrayerMinuteAdjustments = PrayerMinuteAdjustments(),
     val themeMode: AppThemeMode = AppThemeMode.LIGHT,
+    val appFontSize: AppFontSize = AppFontSize.NORMAL,
     val quranFontSizeSp: Float = 22f,
     val lastQuranPage: Int = 1,
     val hapticEnabled: Boolean = true,

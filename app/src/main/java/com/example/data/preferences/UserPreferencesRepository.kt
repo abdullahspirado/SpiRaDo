@@ -14,6 +14,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.example.domain.adhan.AdhanSoundPreferences
 import com.example.domain.adhan.CustomAdhanRecording
 import com.example.domain.adhan.DownloadedMuezzin
+import com.example.domain.model.AppFontSize
 import com.example.domain.model.AppThemeMode
 import com.example.domain.model.AsrMadhab
 import com.example.domain.model.CalculationMethod
@@ -56,6 +57,7 @@ class UserPreferencesRepository(
         val ADJ_MAGHRIB = intPreferencesKey("adj_maghrib")
         val ADJ_ISHA = intPreferencesKey("adj_isha")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val APP_FONT_SIZE = stringPreferencesKey("app_font_size")
         val QURAN_FONT_SIZE = floatPreferencesKey("quran_font_size_sp")
         val LAST_QURAN_PAGE = intPreferencesKey("last_quran_page")
         val HAPTIC_ENABLED = booleanPreferencesKey("haptic_enabled")
@@ -127,6 +129,7 @@ class UserPreferencesRepository(
                     isha = prefs[Keys.ADJ_ISHA] ?: 0,
                 ),
                 themeMode = prefs[Keys.THEME_MODE].toEnumOrDefault(AppThemeMode.LIGHT),
+                appFontSize = prefs[Keys.APP_FONT_SIZE].toEnumOrDefault(AppFontSize.NORMAL),
                 quranFontSizeSp = prefs[Keys.QURAN_FONT_SIZE] ?: 22f,
                 lastQuranPage = (prefs[Keys.LAST_QURAN_PAGE] ?: 1).coerceIn(1, 604),
                 hapticEnabled = prefs[Keys.HAPTIC_ENABLED] ?: true,
@@ -338,6 +341,10 @@ class UserPreferencesRepository(
 
     suspend fun setThemeMode(mode: AppThemeMode) {
         dataStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    suspend fun setAppFontSize(size: AppFontSize) {
+        dataStore.edit { it[Keys.APP_FONT_SIZE] = size.name }
     }
 
     suspend fun setMeetingModeEnabled(enabled: Boolean) {

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -187,19 +188,22 @@ fun TasbeehScreen(
                             contentDescription = null,
                             size = 28.dp,
                         )
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Column(
+                            modifier = Modifier.weight(1f, fill = false),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
                             Text(
                                 text = stringResource(R.string.tasbeeh_title),
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onBackground,
-                                maxLines = 1,
+                                maxLines = 2,
                             )
                             Text(
                                 text = "${stringResource(R.string.tasbeeh_today_total_label)}: $todayTotalCount",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = NoorGold,
-                                maxLines = 1,
+                                maxLines = 2,
                                 modifier = Modifier.testTag("tasbeeh_today_total_text"),
                             )
                         }
@@ -778,7 +782,7 @@ private fun TasbeehCounterHero(
                         onClick = onPrevious,
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("tasbeeh_prev_button"),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
@@ -797,7 +801,7 @@ private fun TasbeehCounterHero(
                         onClick = onNext,
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("tasbeeh_next_button"),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
@@ -836,7 +840,7 @@ private fun TasbeehCounterHero(
                         OutlinedButton(
                             onClick = onRequestDelete,
                             modifier = Modifier
-                                .height(48.dp)
+                                .heightIn(min = 48.dp)
                                 .testTag("tasbeeh_delete_button"),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.outlinedButtonColors(
@@ -854,7 +858,7 @@ private fun TasbeehCounterHero(
                     OutlinedButton(
                         onClick = onRequestReset,
                         modifier = Modifier
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("tasbeeh_reset_button"),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.outlinedButtonColors(

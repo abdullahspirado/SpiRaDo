@@ -1,19 +1,10 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +16,8 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.entities.PrayerTime
 import com.example.domain.model.UserPreferences
-import com.example.ui.theme.NoorGold
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaTheme
 import java.util.Locale
 
 @Composable
@@ -34,13 +26,12 @@ fun CalculationDetailsCard(
     todayPrayerTime: PrayerTime? = null,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    HodaIslamicCardFrame(
         modifier = modifier
             .fillMaxWidth()
             .testTag("prayer_calc_details_card"),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = HodaTheme.spacing.cardElevation,
     ) {
         Column(
             modifier = Modifier
@@ -52,11 +43,10 @@ fun CalculationDetailsCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Filled.Public,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.LOCATION_PIN,
                     contentDescription = null,
-                    tint = NoorGold,
-                    modifier = Modifier.size(20.dp),
+                    size = 24.dp,
                 )
                 Text(
                     text = stringResource(R.string.prayer_calc_details_title),
@@ -96,11 +86,10 @@ fun CalculationDetailsCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.CheckCircle,
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.CHECK,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.size(16.dp),
+                        size = 18.dp,
                     )
                     Text(
                         text = stringResource(R.string.prayer_offline_cache_note),

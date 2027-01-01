@@ -1,8 +1,6 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,31 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.DarkMode
-import androidx.compose.material.icons.filled.DoNotDisturbOn
-import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.SelfImprovement
-import androidx.compose.material.icons.filled.Sensors
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SettingsBrightness
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -45,21 +24,26 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.entities.PrayerTime
+import com.example.diagnostics.AppCrashLogger
+import com.example.domain.model.AppFontSize
 import com.example.domain.model.AppThemeMode
 import com.example.domain.model.UserPreferences
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.ui.platform.LocalContext
-import com.example.diagnostics.AppCrashLogger
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaOrnamentDivider
 import com.example.ui.theme.hoda.HodaTheme
@@ -122,17 +106,18 @@ fun HomeBrandHeroCard(
     onOpenCitySetup: () -> Unit,
 ) {
     val spacing = HodaTheme.spacing
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("home_hero_card"),
-        shape = HodaTheme.shapes.card,
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
+        containerColor = HodaTheme.colors.PrimaryEmerald,
+        isOnDarkSurface = true,
+        elevation = spacing.cardElevation,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(spacing.heroDomeSize * 2 - spacing.xl),
+                .heightIn(min = spacing.heroDomeSize * 2 - spacing.xl),
         ) {
             SafeDrawableImage(
                 resId = R.drawable.img_noor_hero_bg_1795975610212,
@@ -183,15 +168,13 @@ fun HomeBrandHeroCard(
                                 text = stringResource(R.string.app_name),
                                 style = MaterialTheme.typography.titleLarge,
                                 color = HodaTheme.colors.OnEmerald,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                maxLines = 2,
                             )
                             Text(
                                 text = stringResource(R.string.home_greeting_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = HodaTheme.colors.OnEmeraldMuted,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                maxLines = 2,
                             )
                         }
                     }
@@ -203,17 +186,14 @@ fun HomeBrandHeroCard(
                                 text = preferences.cityNameAr,
                                 color = HodaTheme.colors.OnEmerald,
                                 style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
+                                maxLines = 2,
                             )
                         },
                         leadingIcon = {
-                            Icon(
-                                imageVector = Icons.Filled.LocationOn,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.LOCATION_PIN,
                                 contentDescription = null,
-                                tint = HodaTheme.colors.MutedGold,
-                                modifier = Modifier.size(spacing.lg),
+                                size = spacing.lg,
                             )
                         },
                     )
@@ -242,23 +222,17 @@ fun MeetingModeQuickCard(
     onToggle: (Boolean) -> Unit,
 ) {
     val spacing = HodaTheme.spacing
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("meeting_mode_card"),
-        shape = HodaTheme.shapes.card,
-        colors = CardDefaults.cardColors(
-            containerColor = if (enabled) {
-                HodaTheme.colors.PrimaryEmerald
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = spacing.cardElevation),
-        border = BorderStroke(
-            width = spacing.hairline,
-            color = if (enabled) HodaTheme.colors.MutedGold else MaterialTheme.colorScheme.outlineVariant,
-        ),
+        containerColor = if (enabled) {
+            HodaTheme.colors.PrimaryEmerald
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        isOnDarkSurface = enabled || HodaTheme.isDark,
+        elevation = spacing.cardElevation,
     ) {
         Row(
             modifier = Modifier
@@ -272,10 +246,11 @@ fun MeetingModeQuickCard(
                 horizontalArrangement = Arrangement.spacedBy(spacing.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = if (enabled) Icons.Filled.DoNotDisturbOn else Icons.Filled.NotificationsActive,
+                HodaAssetIcon(
+                    assetName = if (enabled) Hoda3DIcons.BELL else Hoda3DIcons.ADHAN_BELL,
                     contentDescription = null,
-                    tint = HodaTheme.colors.MutedGold,
+                    size = 28.dp,
+                    modifier = Modifier.alpha(if (enabled) 0.72f else 1f),
                 )
                 Column {
                     Text(
@@ -325,28 +300,29 @@ fun ThemeModeSelectorCard(
             )
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 val modes = listOf(
-                    Triple(AppThemeMode.LIGHT, "فاتح", Icons.Filled.LightMode),
-                    Triple(AppThemeMode.DARK, "داكن", Icons.Filled.DarkMode),
-                    Triple(AppThemeMode.SYSTEM, "حسب النظام", Icons.Filled.SettingsBrightness),
+                    Triple(AppThemeMode.LIGHT, "فاتح", Hoda3DIcons.DHUHR),
+                    Triple(AppThemeMode.DARK, "داكن", Hoda3DIcons.CRESCENT),
+                    Triple(AppThemeMode.SYSTEM, "حسب النظام", Hoda3DIcons.SETTINGS_GEAR),
                 )
-                modes.forEachIndexed { index, (mode, shortLabel, icon) ->
+                modes.forEachIndexed { index, (mode, shortLabel, iconAsset) ->
                     SegmentedButton(
                         selected = selectedMode == mode,
                         onClick = { onThemeModeChange(mode) },
                         shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
                         modifier = Modifier.testTag("theme_mode_${mode.name}"),
                         icon = {
-                            Icon(
-                                imageVector = icon,
+                            HodaAssetIcon(
+                                assetName = iconAsset,
                                 contentDescription = null,
-                                modifier = Modifier.size(spacing.lg),
+                                size = spacing.lg,
                             )
                         },
                     ) {
                         Text(
                             text = shortLabel,
                             style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
+                            maxLines = 2,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
@@ -364,6 +340,8 @@ fun ThemeModeSelectorCard(
 fun MoreShellScreen(
     wirdCount: Int = 0,
     adhkarCount: Int = 0,
+    appFontSize: AppFontSize = AppFontSize.NORMAL,
+    onAppFontSizeChange: (AppFontSize) -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenAdhkar: () -> Unit = {},
     onOpenRuqyah: () -> Unit = {},
@@ -393,12 +371,23 @@ fun MoreShellScreen(
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             item {
-                Text(
-                    text = stringResource(R.string.nav_more),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                ) {
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.MORE_GRID,
+                        contentDescription = null,
+                        size = 34.dp,
+                    )
+                    Text(
+                        text = stringResource(R.string.nav_more),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
             }
 
             // Prominent entry to consolidated Settings
@@ -426,10 +415,10 @@ fun MoreShellScreen(
                                 .background(HodaTheme.colors.EmeraldGradientLight),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Settings,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.SETTINGS_GEAR,
                                 contentDescription = null,
-                                tint = HodaTheme.colors.MutedGold,
+                                size = 30.dp,
                             )
                         }
                         Column(
@@ -448,13 +437,22 @@ fun MoreShellScreen(
                                 color = HodaTheme.colors.OnEmeraldMuted,
                             )
                         }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.BACK_ARROW,
                             contentDescription = null,
-                            tint = HodaTheme.colors.OnEmeraldMuted,
+                            size = 20.dp,
+                            modifier = Modifier.graphicsLayer { scaleX = -1f },
                         )
                     }
                 }
+            }
+
+            // Persisted app-wide Font Size preference («صغير / عادي / كبير»)
+            item {
+                AppFontSizeSelectorCard(
+                    selectedSize = appFontSize,
+                    onSelectSize = onAppFontSizeChange,
+                )
             }
 
             item {
@@ -480,7 +478,7 @@ fun MoreShellScreen(
                     MoreToolCard(
                         title = stringResource(R.string.recitations_screen_title),
                         subtitle = stringResource(R.string.recitations_more_subtitle),
-                        icon = Icons.Filled.Headphones,
+                        iconAsset = Hoda3DIcons.HEADPHONE,
                         onClick = onOpenRecitations,
                         testTag = "more_open_recitations_button",
                     )
@@ -492,7 +490,7 @@ fun MoreShellScreen(
                     MoreToolCard(
                         title = stringResource(R.string.audio_downloads_title),
                         subtitle = stringResource(R.string.audio_downloads_more_subtitle),
-                        icon = Icons.Filled.Headphones,
+                        iconAsset = Hoda3DIcons.DOWNLOAD,
                         onClick = onOpenAudioDownloads,
                         testTag = "more_open_audio_downloads_button",
                     )
@@ -504,7 +502,7 @@ fun MoreShellScreen(
                     MoreToolCard(
                         title = stringResource(R.string.adhan_reliability_title),
                         subtitle = stringResource(R.string.adhan_reliability_more_subtitle),
-                        icon = Icons.Filled.NotificationsActive,
+                        iconAsset = Hoda3DIcons.ADHAN_BELL,
                         onClick = onOpenAdhanReliability,
                         testTag = "more_open_adhan_reliability_button",
                     )
@@ -515,7 +513,7 @@ fun MoreShellScreen(
                 MoreToolCard(
                     title = stringResource(R.string.module_adhkar_title),
                     subtitle = "الأوراد اليومية: $wirdCount • الأذكار: $adhkarCount",
-                    icon = Icons.Filled.AutoAwesome,
+                    iconAsset = Hoda3DIcons.CRESCENT,
                     onClick = onOpenAdhkar,
                     testTag = "more_wird_preview_card",
                 )
@@ -525,7 +523,7 @@ fun MoreShellScreen(
                 MoreToolCard(
                     title = stringResource(R.string.ruqyah_title),
                     subtitle = stringResource(R.string.ruqyah_home_subtitle),
-                    icon = Icons.Filled.Shield,
+                    iconAsset = Hoda3DIcons.LOCK,
                     onClick = onOpenRuqyah,
                     testTag = "more_open_ruqyah_button",
                 )
@@ -535,7 +533,7 @@ fun MoreShellScreen(
                 MoreToolCard(
                     title = stringResource(R.string.reflection_title),
                     subtitle = stringResource(R.string.reflection_subtitle),
-                    icon = Icons.Filled.SelfImprovement,
+                    iconAsset = Hoda3DIcons.HEART_HANDS,
                     onClick = onOpenSelfReflection,
                     testTag = "more_open_reflection_button",
                 )
@@ -545,7 +543,7 @@ fun MoreShellScreen(
                 MoreToolCard(
                     title = stringResource(R.string.tasbeeh_title),
                     subtitle = stringResource(R.string.tasbeeh_open_button),
-                    icon = Icons.Outlined.RadioButtonChecked,
+                    iconAsset = Hoda3DIcons.COUNTER,
                     onClick = onOpenTasbeeh,
                     testTag = "more_open_tasbeeh_button",
                 )
@@ -555,7 +553,7 @@ fun MoreShellScreen(
                 MoreToolCard(
                     title = stringResource(R.string.smart_tasbeeh_title),
                     subtitle = stringResource(R.string.smart_tasbeeh_subtitle),
-                    icon = Icons.Filled.Sensors,
+                    iconAsset = Hoda3DIcons.SOUND_WAVE,
                     onClick = onOpenSmartTasbeeh,
                     testTag = "more_open_smart_tasbeeh_button",
                 )
@@ -565,7 +563,7 @@ fun MoreShellScreen(
                 MoreToolCard(
                     title = stringResource(R.string.zakat_title),
                     subtitle = stringResource(R.string.zakat_subtitle),
-                    icon = Icons.Filled.Calculate,
+                    iconAsset = Hoda3DIcons.ZAKAT_SCALE,
                     onClick = onOpenZakatCalculator,
                     testTag = "more_open_zakat_button",
                 )
@@ -575,7 +573,7 @@ fun MoreShellScreen(
                 MoreToolCard(
                     title = stringResource(R.string.more_send_crash_report_title),
                     subtitle = stringResource(R.string.more_send_crash_report_subtitle),
-                    icon = Icons.Filled.BugReport,
+                    iconAsset = Hoda3DIcons.ENVELOPE,
                     onClick = {
                         if (onSendCrashReport != null) {
                             onSendCrashReport()
@@ -594,7 +592,7 @@ fun MoreShellScreen(
 private fun MoreToolCard(
     title: String,
     subtitle: String,
-    icon: ImageVector,
+    iconAsset: String,
     onClick: () -> Unit,
     testTag: String,
 ) {
@@ -621,10 +619,10 @@ private fun MoreToolCard(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = icon,
+                HodaAssetIcon(
+                    assetName = iconAsset,
                     contentDescription = null,
-                    tint = HodaTheme.colors.MutedGold,
+                    size = 30.dp,
                 )
             }
             Column(
@@ -641,15 +639,97 @@ private fun MoreToolCard(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+            HodaAssetIcon(
+                assetName = Hoda3DIcons.BACK_ARROW,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = 18.dp,
+                modifier = Modifier.graphicsLayer { scaleX = -1f },
             )
+        }
+    }
+}
+
+@Composable
+private fun AppFontSizeSelectorCard(
+    selectedSize: AppFontSize,
+    onSelectSize: (AppFontSize) -> Unit,
+) {
+    val spacing = HodaTheme.spacing
+    val options = listOf(
+        AppFontSize.SMALL to stringResource(R.string.more_font_size_small),
+        AppFontSize.NORMAL to stringResource(R.string.more_font_size_normal),
+        AppFontSize.LARGE to stringResource(R.string.more_font_size_large),
+    )
+    HodaIslamicCardFrame(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("more_font_size_card"),
+        containerColor = MaterialTheme.colorScheme.surface,
+        elevation = spacing.cardElevation,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(spacing.md),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(spacing.minTouchTarget)
+                        .clip(HodaTheme.shapes.iconBox)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    HodaAssetIcon(
+                        assetName = Hoda3DIcons.FONT_SIZE,
+                        contentDescription = null,
+                        size = 28.dp,
+                    )
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                ) {
+                    Text(
+                        text = stringResource(R.string.more_font_size_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.more_font_size_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                options.forEachIndexed { index, (size, label) ->
+                    SegmentedButton(
+                        selected = selectedSize == size,
+                        onClick = { onSelectSize(size) },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                        modifier = Modifier
+                            .heightIn(min = spacing.minTouchTarget)
+                            .testTag("more_font_size_${size.name}"),
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = if (selectedSize == size) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 2,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
         }
     }
 }

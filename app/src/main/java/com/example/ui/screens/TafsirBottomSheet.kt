@@ -327,7 +327,7 @@ fun TafsirBottomSheet(
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("tafsir_action_bookmark_button"),
                     shape = RoundedCornerShape(14.dp),
                     border = BorderStroke(1.dp, NoorGold),
@@ -343,8 +343,8 @@ fun TafsirBottomSheet(
                         text = stringResource(
                             if (isBookmarked) R.string.quran_remove_bookmark else R.string.quran_bookmark_verse,
                         ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
                     )
                 }
 
@@ -355,7 +355,7 @@ fun TafsirBottomSheet(
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("tafsir_action_wird_button"),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -371,8 +371,8 @@ fun TafsirBottomSheet(
                     Spacer(modifier = Modifier.size(6.dp))
                     Text(
                         text = stringResource(R.string.mushaf_add_to_my_wird),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
                     )
                 }
             }

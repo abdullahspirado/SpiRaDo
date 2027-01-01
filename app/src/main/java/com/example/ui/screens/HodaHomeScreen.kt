@@ -299,8 +299,7 @@ private fun HomeTopBar(
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 2,
                         )
                     }
                 }
@@ -309,9 +308,9 @@ private fun HomeTopBar(
                     text = hijriDateText,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
                     modifier = Modifier
+                        .weight(1f, fill = false)
                         .clickable(onClick = onClickHijri)
                         .padding(vertical = spacing.sm)
                         .testTag("home_hijri_gregorian_banner"),
@@ -443,7 +442,7 @@ private fun HomeNextPrayerHeroCard(
                 ),
                 color = Color.White.copy(alpha = 0.70f),
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                maxLines = 2,
                 modifier = Modifier.testTag("home_next_prayer_label"),
             )
 
@@ -457,8 +456,7 @@ private fun HomeNextPrayerHeroCard(
                 ),
                 color = Color.White,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
                 modifier = Modifier.testTag("home_next_prayer_name"),
             )
 
@@ -472,7 +470,7 @@ private fun HomeNextPrayerHeroCard(
                 ),
                 color = HodaTheme.colors.HeroCountdownGold,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                maxLines = 2,
                 modifier = Modifier.testTag("home_next_prayer_countdown"),
             )
 
@@ -487,7 +485,7 @@ private fun HomeNextPrayerHeroCard(
                     ),
                     color = Color.White.copy(alpha = 0.80f),
                     textAlign = TextAlign.Center,
-                    maxLines = 1,
+                    maxLines = 2,
                     modifier = Modifier.testTag("home_next_prayer_time"),
                 )
             }
@@ -521,8 +519,8 @@ private fun HomeNextPrayerHeroCard(
                             platformStyle = PlatformTextStyle(includeFontPadding = false),
                         ),
                         color = Color.White.copy(alpha = 0.75f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
@@ -927,8 +925,7 @@ private fun HomeShortcutTile(
             },
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onBackground,
-            maxLines = if (item.id == "adhkar") 2 else 1,
-            overflow = if (item.id == "adhkar") TextOverflow.Clip else TextOverflow.Ellipsis,
+            maxLines = 2,
             textAlign = TextAlign.Center,
         )
     }
@@ -989,8 +986,6 @@ private fun HomeSalawatCard(
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (enabled) HodaTheme.colors.MutedGoldDeep else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("home_salawat_status_text"),
                 )
             }
@@ -1051,8 +1046,6 @@ private fun HomeRecitationsCard(
                     text = stringResource(R.string.recitations_home_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
             HodaAssetIcon(
@@ -1120,8 +1113,6 @@ private fun HomeContinueQuranCard(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
             HodaAssetIcon(

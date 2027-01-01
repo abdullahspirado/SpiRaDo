@@ -192,6 +192,14 @@
     <string name="mushaf_empty_bookmarks">لا توجد علامات محفوظة بعد. اضغط مطولًا على أي آية في صفحة المصحف لحفظ علامة أو إضافتها إلى وردي اليومي.</string>
     <string name="mushaf_add_to_my_wird">إضافة إلى وردي اليومي</string>
     <string name="mushaf_long_press_hint">اضغط مطولًا على أي آية للحفظ أو الإضافة لوردي اليومي</string>
+    <string name="mushaf_zoom_reset">إعادة ضبط التكبير</string>
+    <string name="mushaf_zoom_out_cd">تصغير صفحة المصحف</string>
+    <string name="mushaf_zoom_in_cd">تكبير صفحة المصحف</string>
+    <string name="more_font_size_title">حجم الخط</string>
+    <string name="more_font_size_subtitle">اختر حجم الخط المناسب لك في جميع شاشات التطبيق</string>
+    <string name="more_font_size_small">صغير</string>
+    <string name="more_font_size_normal">عادي</string>
+    <string name="more_font_size_large">كبير</string>
 
     <!-- About Screen & Tanzil Attribution -->
     <string name="about_title">حول التطبيق</string>

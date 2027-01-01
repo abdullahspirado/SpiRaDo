@@ -3,13 +3,22 @@ package com.example.ui.screens
 import android.util.LruCache
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,9 +49,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -54,6 +69,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
@@ -76,6 +92,8 @@ import com.example.ui.theme.NoorGoldDeep
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavyDeep
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HODA_MAX_CONSTRAINED_FONT_SCALE
+import com.example.ui.theme.hoda.HodaCappedFontScale
 import com.example.ui.theme.hoda.HodaColors
 import com.example.ui.theme.hoda.HodaGoldHairline
 import com.example.ui.theme.hoda.HodaOrnamentDivider
@@ -179,6 +197,8 @@ fun QuranScreen(
     var pendingJumpPage by rememberSaveable { mutableStateOf<Int?>(null) }
     var highlightedSearchAyahKey by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     var tafsirAyah by remember { mutableStateOf<SelectedMushafAyah?>(null) }
+    var pageZoom by remember { mutableFloatStateOf(1f) }
+    var pagePan by remember { mutableStateOf(Offset.Zero) }
 
     LaunchedEffect(showSearchScreen, pendingJumpPage) {
         val target = pendingJumpPage
@@ -190,6 +210,8 @@ fun QuranScreen(
     }
 
     LaunchedEffect(pagerState.settledPage) {
+        pageZoom = 1f
+        pagePan = Offset.Zero
         val settledPageNumber = pagerState.settledPage + 1
         if (settledPageNumber != lastQuranPage && pendingJumpPage == null) {
             onLastPageChanged(settledPageNumber)
@@ -248,11 +270,26 @@ fun QuranScreen(
                 pageNumber = currentPageObj.page,
                 bookmarkCount = bookmarks.size,
                 fontSizeSp = fontSizeSp,
+                pageZoom = pageZoom,
                 isNightMode = isNightMode,
                 onOpenSearch = { showSearchScreen = true },
                 onOpenIndex = { showIndexSheet = true },
-                onDecreaseFont = { onFontSizeChange((fontSizeSp - 2f).coerceAtLeast(16f)) },
-                onIncreaseFont = { onFontSizeChange((fontSizeSp + 2f).coerceAtMost(36f)) },
+                onDecreaseFont = {
+                    onFontSizeChange((fontSizeSp - 2f).coerceAtLeast(16f))
+                    val nextZoom = (pageZoom - 0.15f).coerceIn(1f, 2.5f)
+                    pageZoom = nextZoom
+                    if (nextZoom <= 1.01f) {
+                        pagePan = Offset.Zero
+                    }
+                },
+                onIncreaseFont = {
+                    onFontSizeChange((fontSizeSp + 2f).coerceAtMost(36f))
+                    pageZoom = (pageZoom + 0.15f).coerceIn(1f, 2.5f)
+                },
+                onResetZoom = {
+                    pageZoom = 1f
+                    pagePan = Offset.Zero
+                },
                 onToggleNightMode = { onToggleNightMode(!isNightMode) },
                 onOpenAbout = onOpenAbout,
                 onPlaySurah = onPlayCurrentSurah?.let { playFn ->
@@ -286,8 +323,11 @@ fun QuranScreen(
             }
 
             // 604-Page RTL HorizontalPager (flipping right-to-left under LayoutDirection.Rtl)
+            // Swipe disabled while zoomed in (>1x) so panning works smoothly.
+            // Font scale above 130% is capped strictly inside the Mushaf page reading frame.
             HorizontalPager(
                 state = pagerState,
+                userScrollEnabled = pageZoom <= 1.01f,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
@@ -295,35 +335,46 @@ fun QuranScreen(
                 beyondViewportPageCount = 1,
             ) { pageIndex ->
                 val page = mushaf.pages[pageIndex]
-                MushafPageView(
-                    mushaf = mushaf,
-                    page = page,
-                    fontSizeSp = fontSizeSp,
-                    isNightMode = isNightMode,
-                    bookmarkedKeys = bookmarkedKeys,
-                    selectedAyahKey = tafsirAyah?.let { it.surah.number to it.ayah.ayah }
-                        ?: highlightedSearchAyahKey,
-                    onAyahTap = { ayah ->
-                        highlightedSearchAyahKey = null
-                        val surah = mushaf.surahByNumber(ayah.surah) ?: return@MushafPageView
-                        tafsirAyah = SelectedMushafAyah(
-                            surah = surah,
-                            ayah = ayah,
-                            pageNumber = page.page,
-                            juzNumber = page.juz,
-                        )
-                    },
-                    onAyahLongPress = { ayah ->
-                        highlightedSearchAyahKey = null
-                        val surah = mushaf.surahByNumber(ayah.surah) ?: return@MushafPageView
-                        tafsirAyah = SelectedMushafAyah(
-                            surah = surah,
-                            ayah = ayah,
-                            pageNumber = page.page,
-                            juzNumber = page.juz,
-                        )
-                    },
-                )
+                val isActivePage = pageIndex == pagerState.currentPage
+                HodaCappedFontScale(maxFontScale = HODA_MAX_CONSTRAINED_FONT_SCALE) {
+                    MushafPageView(
+                        mushaf = mushaf,
+                        page = page,
+                        fontSizeSp = fontSizeSp,
+                        pageZoom = if (isActivePage) pageZoom else 1f,
+                        pagePan = if (isActivePage) pagePan else Offset.Zero,
+                        onZoomPanChange = { newZoom, newPan ->
+                            if (isActivePage) {
+                                pageZoom = newZoom
+                                pagePan = newPan
+                            }
+                        },
+                        isNightMode = isNightMode,
+                        bookmarkedKeys = bookmarkedKeys,
+                        selectedAyahKey = tafsirAyah?.let { it.surah.number to it.ayah.ayah }
+                            ?: highlightedSearchAyahKey,
+                        onAyahTap = { ayah ->
+                            highlightedSearchAyahKey = null
+                            val surah = mushaf.surahByNumber(ayah.surah) ?: return@MushafPageView
+                            tafsirAyah = SelectedMushafAyah(
+                                surah = surah,
+                                ayah = ayah,
+                                pageNumber = page.page,
+                                juzNumber = page.juz,
+                            )
+                        },
+                        onAyahLongPress = { ayah ->
+                            highlightedSearchAyahKey = null
+                            val surah = mushaf.surahByNumber(ayah.surah) ?: return@MushafPageView
+                            tafsirAyah = SelectedMushafAyah(
+                                surah = surah,
+                                ayah = ayah,
+                                pageNumber = page.page,
+                                juzNumber = page.juz,
+                            )
+                        },
+                    )
+                }
             }
         }
     }
@@ -377,6 +428,7 @@ fun QuranScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MushafTopBar(
     surahTitle: String,
@@ -384,11 +436,13 @@ private fun MushafTopBar(
     pageNumber: Int,
     bookmarkCount: Int,
     fontSizeSp: Float,
+    pageZoom: Float,
     isNightMode: Boolean,
     onOpenSearch: () -> Unit,
     onOpenIndex: () -> Unit,
     onDecreaseFont: () -> Unit,
     onIncreaseFont: () -> Unit,
+    onResetZoom: () -> Unit,
     onToggleNightMode: () -> Unit,
     onOpenAbout: () -> Unit,
     onPlaySurah: (() -> Unit)? = null,
@@ -419,8 +473,7 @@ private fun MushafTopBar(
                     style = MaterialTheme.typography.titleMedium,
                     color = primaryText,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
                     modifier = Modifier
                         .weight(1f)
                         .testTag("mushaf_header_surah"),
@@ -483,17 +536,18 @@ private fun MushafTopBar(
 
             HodaGoldHairline(color = HodaColors.MutedGold.copy(alpha = 0.40f))
 
-            // Reader Action Controls: Index, Font A-/A+, Night Mode, About
-            Row(
+            // Reader Action Controls: wraps cleanly via FlowRow at enlarged font scales (up to 130%+)
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Surface(
                     onClick = onOpenIndex,
                     modifier = Modifier
+                        .align(Alignment.CenterVertically)
                         .heightIn(min = 48.dp)
                         .testTag("mushaf_index_button"),
                     shape = RoundedCornerShape(12.dp),
@@ -526,7 +580,10 @@ private fun MushafTopBar(
                     }
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     IconButton(
                         onClick = onDecreaseFont,
                         modifier = Modifier.testTag("mushaf_font_decrease"),
@@ -553,6 +610,30 @@ private fun MushafTopBar(
                             contentDescription = stringResource(R.string.cd_increase_font),
                             size = 26.dp,
                         )
+                    }
+                    if (pageZoom > 1.01f) {
+                        Surface(
+                            onClick = onResetZoom,
+                            shape = RoundedCornerShape(10.dp),
+                            color = accentGold.copy(alpha = 0.18f),
+                            border = BorderStroke(1.dp, borderColor),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 4.dp)
+                                .testTag("mushaf_zoom_reset_button"),
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.mushaf_zoom_reset),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = primaryText,
+                                )
+                            }
+                        }
                     }
                     IconButton(
                         onClick = onToggleNightMode,
@@ -591,6 +672,9 @@ private fun MushafPageView(
     mushaf: MushafDocument,
     page: MushafPage,
     fontSizeSp: Float,
+    pageZoom: Float,
+    pagePan: Offset,
+    onZoomPanChange: (Float, Offset) -> Unit,
     isNightMode: Boolean,
     bookmarkedKeys: Set<Pair<Int, Int>>,
     selectedAyahKey: Pair<Int, Int>?,
@@ -622,19 +706,82 @@ private fun MushafPageView(
         mushaf.juzEntries.any { it.juz == page.juz && it.startPage == page.page }
     }
     val scrollState = rememberScrollState()
+    var contentSize by remember { mutableStateOf(IntSize.Zero) }
+    val currentZoom = androidx.compose.runtime.rememberUpdatedState(pageZoom)
+    val currentPan = androidx.compose.runtime.rememberUpdatedState(pagePan)
+    val currentOnChange = androidx.compose.runtime.rememberUpdatedState(onZoomPanChange)
 
-    Column(
+    // Bounded printed-Mushaf viewport:
+    // - Keeps a single printed page portrait aspect ratio (0.68f) centered inside available space.
+    // - Zooming (A+ / A- buttons or 2-finger pinch, 1.0x..2.5x) scales the ENTIRE printed page frame
+    //   as one unit inside clipToBounds(), and dragging pans smoothly when zoomed > 1.01x.
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 10.dp, vertical = 8.dp)
+            .clipToBounds()
+            .onSizeChanged { contentSize = it }
+            .pointerInput(page.page) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        val pointerCount = event.changes.count { it.pressed }
+                        val activeZoom = currentZoom.value
+                        if (pointerCount >= 2 || activeZoom > 1.01f) {
+                            val zoomDelta = if (pointerCount >= 2) event.calculateZoom() else 1f
+                            val panDelta = event.calculatePan()
+                            if (zoomDelta != 1f || (activeZoom > 1.01f && panDelta != Offset.Zero)) {
+                                val nextZoom = (activeZoom * zoomDelta).coerceIn(1f, 2.5f)
+                                val nextPan = if (nextZoom <= 1.01f) {
+                                    Offset.Zero
+                                } else {
+                                    val maxX = ((nextZoom - 1f) * contentSize.width) / 2f
+                                    val maxY = ((nextZoom - 1f) * contentSize.height) / 2f
+                                    Offset(
+                                        x = (currentPan.value.x + panDelta.x).coerceIn(-maxX, maxX),
+                                        y = (currentPan.value.y + panDelta.y).coerceIn(-maxY, maxY),
+                                    )
+                                }
+                                currentOnChange.value(nextZoom, nextPan)
+                                event.changes.forEach { change ->
+                                    if (change.positionChanged()) {
+                                        change.consume()
+                                    }
+                                }
+                            }
+                        }
+                    } while (event.changes.any { it.pressed })
+                }
+            }
             .testTag("mushaf_page_${page.page}"),
+        contentAlignment = Alignment.Center,
     ) {
+        val useHeightBound = if (maxHeight > 0.dp && maxWidth > 0.dp) {
+            (maxWidth / maxHeight) > MUSHAF_PRINTED_ASPECT_RATIO
+        } else {
+            false
+        }
+        val frameSizeModifier = if (useHeightBound) {
+            Modifier
+                .fillMaxHeight()
+                .aspectRatio(MUSHAF_PRINTED_ASPECT_RATIO, matchHeightConstraintsFirst = true)
+        } else {
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(MUSHAF_PRINTED_ASPECT_RATIO, matchHeightConstraintsFirst = false)
+        }
+
         MushafPrintedPageFrame(
             pageNumber = page.page,
             isNightMode = isNightMode,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
+            modifier = frameSizeModifier
+                .graphicsLayer {
+                    scaleX = pageZoom
+                    scaleY = pageZoom
+                    translationX = pagePan.x
+                    translationY = pagePan.y
+                },
         ) {
             Column(
                 modifier = Modifier
@@ -652,60 +799,63 @@ private fun MushafPageView(
                     modifier = Modifier.padding(bottom = 6.dp),
                 )
 
+                // Inner reading viewport scrolls vertically only if enlarged font needs more room
+                // so no word ever leaks outside the printed border and no lines ever overlap.
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
-                        .verticalScroll(scrollState),
+                        .clipToBounds()
+                        .verticalScroll(scrollState, enabled = pageZoom <= 1.01f),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     if (page.page <= 2) {
                         Spacer(modifier = Modifier.height(6.dp))
                     }
 
-                    segments.forEachIndexed { segIdx, segment ->
-                        val surahInfo = mushaf.surahByNumber(segment.surahNumber)
-                        val startsSurah = segment.ayahs.firstOrNull()?.ayah == 1
+                        segments.forEachIndexed { segIdx, segment ->
+                            val surahInfo = mushaf.surahByNumber(segment.surahNumber)
+                            val startsSurah = segment.ayahs.firstOrNull()?.ayah == 1
 
-                        if (startsSurah && surahInfo != null) {
-                            MushafSurahHeaderBanner(
-                                surah = surahInfo,
-                                isNightMode = isNightMode,
-                            )
-                            if (MushafFormatting.shouldShowStaticBasmalah(surahInfo.number, 1)) {
-                                Text(
-                                    text = MushafFormatting.STATIC_BASMALAH,
-                                    fontFamily = AmiriQuranFontFamily,
-                                    fontSize = (fontSizeSp * 1.02f).sp,
-                                    lineHeight = (fontSizeSp * 1.80f).sp,
-                                    fontWeight = FontWeight.Normal,
-                                    color = ayahMarkerColor,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 2.dp)
-                                        .testTag("mushaf_basmalah_${surahInfo.number}"),
+                            if (startsSurah && surahInfo != null) {
+                                MushafSurahHeaderBanner(
+                                    surah = surahInfo,
+                                    isNightMode = isNightMode,
                                 )
+                                if (MushafFormatting.shouldShowStaticBasmalah(surahInfo.number, 1)) {
+                                    Text(
+                                        text = MushafFormatting.STATIC_BASMALAH,
+                                        fontFamily = AmiriQuranFontFamily,
+                                        fontSize = (fontSizeSp * 1.02f).sp,
+                                        lineHeight = (fontSizeSp * 1.80f).sp,
+                                        fontWeight = FontWeight.Normal,
+                                        color = ayahMarkerColor,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 2.dp)
+                                            .testTag("mushaf_basmalah_${surahInfo.number}"),
+                                    )
+                                }
                             }
-                        }
 
-                        MushafContinuousAyahParagraph(
-                            pageNumber = page.page,
-                            segmentIndex = segIdx,
-                            segment = segment,
-                            fontSizeSp = fontSizeSp,
-                            isNightMode = isNightMode,
-                            inkColor = inkColor,
-                            bookmarkHighlight = bookmarkHighlight,
-                            selectedHighlight = selectedHighlight,
-                            bookmarkedKeys = bookmarkedKeys,
-                            selectedAyahKey = selectedAyahKey,
-                            centeredLayout = page.page <= 2,
-                            onAyahTap = onAyahTap,
-                            onAyahLongPress = onAyahLongPress,
-                        )
+                            MushafContinuousAyahParagraph(
+                                pageNumber = page.page,
+                                segmentIndex = segIdx,
+                                segment = segment,
+                                fontSizeSp = fontSizeSp,
+                                isNightMode = isNightMode,
+                                inkColor = inkColor,
+                                bookmarkHighlight = bookmarkHighlight,
+                                selectedHighlight = selectedHighlight,
+                                bookmarkedKeys = bookmarkedKeys,
+                                selectedAyahKey = selectedAyahKey,
+                                centeredLayout = page.page <= 2,
+                                onAyahTap = onAyahTap,
+                                onAyahLongPress = onAyahLongPress,
+                            )
+                        }
                     }
-                }
 
                 Spacer(modifier = Modifier.height(6.dp))
                 HodaOrnamentDivider(
@@ -724,9 +874,10 @@ private fun MushafPageView(
                         text = stringResource(R.string.mushaf_long_press_hint),
                         style = MaterialTheme.typography.labelSmall,
                         color = inkColor.copy(alpha = 0.58f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
+                        maxLines = 2,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 8.dp),
                     )
                     Surface(
                         shape = RoundedCornerShape(8.dp),
@@ -897,4 +1048,5 @@ private fun groupPageAyahsBySurah(ayahs: List<MushafAyah>): List<PageSurahSegmen
 }
 
 private const val AYAH_ANNOTATION_TAG = "AYAH"
+private const val MUSHAF_PRINTED_ASPECT_RATIO = 0.68f
 private val pageSegmentsCache = LruCache<Int, List<PageSurahSegment>>(20)

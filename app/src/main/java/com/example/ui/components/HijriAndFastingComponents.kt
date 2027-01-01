@@ -14,22 +14,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.NightsStay
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -51,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -112,11 +107,10 @@ fun HomeHijriGregorianBanner(
                     .background(NoorGold.copy(alpha = 0.16f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.Filled.CalendarMonth,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.HIJRI_CALENDAR,
                     contentDescription = stringResource(R.string.hijri_banner_title),
-                    tint = NoorGold,
-                    modifier = Modifier.size(24.dp),
+                    size = 30.dp,
                 )
             }
             Column(
@@ -228,10 +222,10 @@ fun HijriAndFastingSettingsCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Filled.NightsStay,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.CRESCENT,
                     contentDescription = null,
-                    tint = NoorGold,
+                    size = 26.dp,
                 )
                 Text(
                     text = stringResource(R.string.hijri_settings_title),
@@ -384,7 +378,7 @@ fun HijriAndFastingSettingsCard(
                 onClick = { showTimePickerDialog = true },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .heightIn(min = 48.dp)
                     .testTag("fasting_time_button"),
                 shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.65f)),
@@ -496,7 +490,11 @@ private fun FastingReminderTimeDialog(
                                 onClick = { selectedHour = (selectedHour + 23) % 24 },
                                 modifier = Modifier.testTag("fasting_hour_dec"),
                             ) {
-                                Icon(Icons.Filled.Remove, contentDescription = "إنقاص الساعة")
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.CHEVRON_DOWN,
+                                    contentDescription = "إنقاص الساعة",
+                                    size = 20.dp,
+                                )
                             }
                             Text(
                                 text = selectedHour.toString().padStart(2, '0'),
@@ -507,7 +505,12 @@ private fun FastingReminderTimeDialog(
                                 onClick = { selectedHour = (selectedHour + 1) % 24 },
                                 modifier = Modifier.testTag("fasting_hour_inc"),
                             ) {
-                                Icon(Icons.Filled.Add, contentDescription = "زيادة الساعة")
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.CHEVRON_DOWN,
+                                    contentDescription = "زيادة الساعة",
+                                    size = 20.dp,
+                                    modifier = Modifier.graphicsLayer { rotationZ = 180f },
+                                )
                             }
                         }
                     }
@@ -523,7 +526,11 @@ private fun FastingReminderTimeDialog(
                                 onClick = { selectedMinute = (selectedMinute + 55) % 60 },
                                 modifier = Modifier.testTag("fasting_minute_dec"),
                             ) {
-                                Icon(Icons.Filled.Remove, contentDescription = "إنقاص الدقائق")
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.CHEVRON_DOWN,
+                                    contentDescription = "إنقاص الدقائق",
+                                    size = 20.dp,
+                                )
                             }
                             Text(
                                 text = selectedMinute.toString().padStart(2, '0'),
@@ -534,7 +541,12 @@ private fun FastingReminderTimeDialog(
                                 onClick = { selectedMinute = (selectedMinute + 5) % 60 },
                                 modifier = Modifier.testTag("fasting_minute_inc"),
                             ) {
-                                Icon(Icons.Filled.Add, contentDescription = "زيادة الدقائق")
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.CHEVRON_DOWN,
+                                    contentDescription = "زيادة الدقائق",
+                                    size = 20.dp,
+                                    modifier = Modifier.graphicsLayer { rotationZ = 180f },
+                                )
                             }
                         }
                     }

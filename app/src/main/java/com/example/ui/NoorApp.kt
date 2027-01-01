@@ -65,6 +65,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.data.preferences.FloatingTasbeehPersistedState
 import com.example.di.LocalAppContainer
+import com.example.domain.model.AppFontSize
 import com.example.domain.model.AppThemeMode
 import com.example.domain.model.LocationMode
 import com.example.domain.ruqyah.RuqyahCatalogState
@@ -126,6 +127,10 @@ fun NoorApp(
     val activeTheme = when (val state = uiState) {
         is NoorUiState.Ready -> state.preferences.themeMode
         NoorUiState.Loading -> AppThemeMode.LIGHT
+    }
+    val activeFontSize = when (val state = uiState) {
+        is NoorUiState.Ready -> state.preferences.appFontSize
+        NoorUiState.Loading -> AppFontSize.NORMAL
     }
 
     val isDark = when (activeTheme) {
@@ -228,7 +233,7 @@ fun NoorApp(
     }
 
     if (wrapWithTheme) {
-        HodaTheme(themeMode = activeTheme) {
+        HodaTheme(themeMode = activeTheme, appFontSize = activeFontSize) {
             appContent()
         }
     } else {
@@ -453,8 +458,8 @@ private fun NoorMainShell(
                                 label = {
                                     Text(
                                         text = stringResource(tab.labelRes),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
+                                        maxLines = 2,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     )
                                 },
                             )
@@ -920,6 +925,8 @@ private fun NoorNavHost(
                         MoreShellScreen(
                             wirdCount = state.wirdItems.size,
                             adhkarCount = state.hisnDocument?.totalDhikrCount ?: 0,
+                            appFontSize = state.preferences.appFontSize,
+                            onAppFontSizeChange = viewModel::setAppFontSize,
                             onOpenSettings = {
                                 navController.navigate(NoorRoutes.SETTINGS) {
                                     launchSingleTop = true

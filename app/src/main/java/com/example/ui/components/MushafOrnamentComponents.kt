@@ -344,7 +344,7 @@ fun MushafPageMarginHeader(
                 style = MaterialTheme.typography.labelSmall,
                 color = if (isJuzStartPage) juzTextColor else metaTextColor,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
+                maxLines = 2,
             )
         }
     }
@@ -356,8 +356,8 @@ fun MushafPageMarginHeader(
             style = MaterialTheme.typography.labelSmall,
             color = metaTextColor,
             fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            textAlign = if (isOddPage) TextAlign.End else TextAlign.Start,
+            maxLines = 2,
         )
     }
 
@@ -455,7 +455,7 @@ fun MushafSurahHeaderBanner(
                         style = MaterialTheme.typography.labelSmall,
                         color = metaColor,
                         fontWeight = FontWeight.Medium,
-                        maxLines = 1,
+                        maxLines = 2,
                     )
                 }
 
@@ -466,9 +466,10 @@ fun MushafSurahHeaderBanner(
                     color = titleColor,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 6.dp),
+                    maxLines = 2,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 6.dp),
                 )
 
                 Row(
@@ -480,7 +481,7 @@ fun MushafSurahHeaderBanner(
                         style = MaterialTheme.typography.labelSmall,
                         color = metaColor,
                         fontWeight = FontWeight.Medium,
-                        maxLines = 1,
+                        maxLines = 2,
                     )
                     SurahSideOrnament(
                         goldColor = goldColor,

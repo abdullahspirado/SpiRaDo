@@ -568,8 +568,6 @@ private fun MorningEveningQuickCard(
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = HodaTheme.colors.OnEmerald,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = "$completed / $total مكتمل اليوم",
@@ -661,8 +659,6 @@ fun HisnCategoryReader(
                     text = category.nameAr,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = "أُنجز $completedInCategory من ${category.adhkar.size}",

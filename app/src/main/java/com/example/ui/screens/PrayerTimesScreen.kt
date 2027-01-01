@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -64,6 +65,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -95,6 +97,8 @@ import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
 import com.example.ui.theme.NoorNavyDeep
 import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HODA_MAX_CONSTRAINED_FONT_SCALE
+import com.example.ui.theme.hoda.HodaCappedFontScale
 import com.example.ui.theme.hoda.HodaGoldHairline
 import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaTheme
@@ -255,6 +259,8 @@ fun PrayerTimesScreen(
         }
     }
 
+    // Font scale above 130% is capped strictly inside Prayer Times so schedule rows stay aligned.
+    HodaCappedFontScale(maxFontScale = HODA_MAX_CONSTRAINED_FONT_SCALE) {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,
@@ -291,7 +297,11 @@ fun PrayerTimesScreen(
                                 )
                             },
                         ) {
-                            Text("مواقيت الصلاة")
+                            Text(
+                                text = "مواقيت الصلاة",
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                            )
                         }
                         SegmentedButton(
                             selected = selectedMode == 1,
@@ -308,7 +318,11 @@ fun PrayerTimesScreen(
                                 )
                             },
                         ) {
-                            Text("بوصلة القبلة")
+                            Text(
+                                text = "بوصلة القبلة",
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                            )
                         }
                     }
                     HodaGoldHairline(color = HodaTheme.colors.MutedGold.copy(alpha = 0.55f))
@@ -349,7 +363,7 @@ fun PrayerTimesScreen(
                             enabled = locationSyncState !is LocationSyncState.Locating,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(50.dp)
+                                .heightIn(min = 50.dp)
                                 .testTag("prayer_use_gps_button"),
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -375,7 +389,8 @@ fun PrayerTimesScreen(
                             Text(
                                 text = stringResource(R.string.prayer_use_gps_button),
                                 style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
                             )
                         }
 
@@ -383,7 +398,7 @@ fun PrayerTimesScreen(
                             onClick = onOpenCitySetup,
                             modifier = Modifier
                                 .weight(1f)
-                                .height(50.dp)
+                                .heightIn(min = 50.dp)
                                 .testTag("prayer_change_city_button"),
                             shape = RoundedCornerShape(14.dp),
                             border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.7f)),
@@ -398,7 +413,8 @@ fun PrayerTimesScreen(
                             Text(
                                 text = stringResource(R.string.prayer_change_city_button),
                                 style = MaterialTheme.typography.labelLarge,
-                                maxLines = 1,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
                             )
                         }
                     }
@@ -421,7 +437,7 @@ fun PrayerTimesScreen(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(52.dp)
+                            .heightIn(min = 52.dp)
                             .testTag("prayer_top_adhan_sound_button"),
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(
@@ -439,6 +455,7 @@ fun PrayerTimesScreen(
                             text = stringResource(R.string.adhan_sound_button_top),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
@@ -448,7 +465,7 @@ fun PrayerTimesScreen(
                         onClick = onOpenPrayerSettings,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("prayer_open_settings_button"),
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -636,6 +653,7 @@ fun PrayerTimesScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Row(
+                                    modifier = Modifier.weight(1f),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -712,7 +730,7 @@ fun PrayerTimesScreen(
                                         ),
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                         modifier = Modifier
-                                            .height(48.dp)
+                                            .heightIn(min = 48.dp)
                                             .testTag("prayer_play_adhan_$rowKey"),
                                     ) {
                                         HodaAssetIcon(
@@ -726,7 +744,7 @@ fun PrayerTimesScreen(
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
                                             color = if (isNext) Color.White else MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
+                                            maxLines = 2,
                                         )
                                     }
 
@@ -739,7 +757,9 @@ fun PrayerTimesScreen(
                                                 MaterialTheme.colorScheme.primaryContainer
                                             },
                                             border = BorderStroke(1.dp, HodaTheme.colors.MutedGold.copy(alpha = 0.7f)),
-                                            modifier = Modifier.testTag("prayer_iqamah_countdown_$rowKey"),
+                                            modifier = Modifier
+                                                .weight(1f, fill = false)
+                                                .testTag("prayer_iqamah_countdown_$rowKey"),
                                         ) {
                                             Text(
                                                 text = IqamahCountdownResolver.formatLabelArabicIndic(activeIqamah.remainingMs),
@@ -747,7 +767,7 @@ fun PrayerTimesScreen(
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (isNext) NoorGoldLight else MaterialTheme.colorScheme.onPrimaryContainer,
                                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                                maxLines = 1,
+                                                maxLines = 2,
                                             )
                                         }
                                     }
@@ -892,6 +912,7 @@ fun PrayerTimesScreen(
             }
         }
     }
+    }
 }
 
 private data class PrayerScheduleRow(
@@ -937,7 +958,10 @@ private fun NextPrayerHeroCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
                         Text(
                             text = "${preferences.cityNameAr}، ${preferences.countryNameAr}",
                             style = MaterialTheme.typography.titleMedium,
@@ -1067,7 +1091,8 @@ private fun AdhanPerPrayerTogglesCard(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .heightIn(min = 48.dp)
+                        .padding(vertical = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

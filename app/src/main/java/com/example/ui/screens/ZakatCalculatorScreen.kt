@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,19 +19,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -62,9 +51,11 @@ import com.example.domain.zakat.ZakatCalculationResult
 import com.example.domain.zakat.ZakatCalculator
 import com.example.domain.zakat.ZakatInput
 import com.example.domain.zakat.ZakatResultStatus
-import com.example.ui.theme.NoorGold
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.NoorGoldLight
-import com.example.ui.theme.NoorNavySurface
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
+import com.example.ui.theme.hoda.HodaTheme
 import java.math.BigDecimal
 
 /**
@@ -113,20 +104,31 @@ fun ZakatCalculatorScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = stringResource(R.string.zakat_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.ZAKAT_SCALE,
+                            contentDescription = null,
+                            size = 32.dp,
+                        )
+                        Text(
+                            text = stringResource(R.string.zakat_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                 },
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier.testTag("zakat_back_button"),
                     ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.BACK_ARROW,
                             contentDescription = stringResource(R.string.cd_zakat_back),
+                            size = 26.dp,
                         )
                     }
                 },
@@ -152,23 +154,22 @@ fun ZakatCalculatorScreen(
             ) {
                 // Offline & zero-storage privacy notice
                 item {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                    HodaIslamicCardFrame(
                         modifier = Modifier.fillMaxWidth(),
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        elevation = HodaTheme.spacing.cardElevation,
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Lock,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.LOCK,
                                 contentDescription = null,
-                                tint = NoorGold,
-                                modifier = Modifier.size(18.dp),
+                                size = 24.dp,
                             )
                             Text(
                                 text = stringResource(R.string.zakat_privacy_badge),
@@ -181,11 +182,10 @@ fun ZakatCalculatorScreen(
 
                 // Section 1: 24K gold price & live Nisab (85g)
                 item {
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.6f)),
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        elevation = HodaTheme.spacing.cardElevation,
                     ) {
                         Column(
                             modifier = Modifier
@@ -193,12 +193,22 @@ fun ZakatCalculatorScreen(
                                 .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text(
-                                text = stringResource(R.string.zakat_gold_section_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.COIN,
+                                    contentDescription = null,
+                                    size = 26.dp,
+                                )
+                                Text(
+                                    text = stringResource(R.string.zakat_gold_section_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
                             OutlinedTextField(
                                 value = goldPriceText,
                                 onValueChange = { goldPriceText = sanitizeNumericInput(it) },
@@ -212,7 +222,7 @@ fun ZakatCalculatorScreen(
                             )
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = NoorNavySurface,
+                                color = HodaTheme.colors.PrimaryEmerald,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Column(
@@ -232,7 +242,7 @@ fun ZakatCalculatorScreen(
                                         },
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White,
+                                        color = HodaTheme.colors.OnEmerald,
                                         modifier = Modifier.testTag("zakat_nisab_preview"),
                                     )
                                 }
@@ -243,11 +253,10 @@ fun ZakatCalculatorScreen(
 
                 // Section 2: Assets & Debts
                 item {
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        elevation = HodaTheme.spacing.cardElevation,
                     ) {
                         Column(
                             modifier = Modifier
@@ -255,12 +264,22 @@ fun ZakatCalculatorScreen(
                                 .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text(
-                                text = stringResource(R.string.zakat_wealth_section_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.COIN,
+                                    contentDescription = null,
+                                    size = 26.dp,
+                                )
+                                Text(
+                                    text = stringResource(R.string.zakat_wealth_section_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
                             OutlinedTextField(
                                 value = cashText,
                                 onValueChange = { cashText = sanitizeNumericInput(it) },
@@ -316,11 +335,10 @@ fun ZakatCalculatorScreen(
 
                 // Section 3: Hawl Question
                 item {
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        elevation = HodaTheme.spacing.cardElevation,
                     ) {
                         Column(
                             modifier = Modifier
@@ -328,12 +346,22 @@ fun ZakatCalculatorScreen(
                                 .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text(
-                                text = stringResource(R.string.zakat_hawl_section_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.CRESCENT,
+                                    contentDescription = null,
+                                    size = 24.dp,
+                                )
+                                Text(
+                                    text = stringResource(R.string.zakat_hawl_section_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
                             Text(
                                 text = stringResource(R.string.zakat_hawl_question),
                                 style = MaterialTheme.typography.bodyLarge,
@@ -380,14 +408,14 @@ fun ZakatCalculatorScreen(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp)
+                            .heightIn(min = 48.dp)
                             .testTag("zakat_clear_button"),
                         shape = RoundedCornerShape(14.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Refresh,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.RESET,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            size = 20.dp,
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(stringResource(R.string.zakat_clear_button))
@@ -396,12 +424,10 @@ fun ZakatCalculatorScreen(
 
                 // Bottom Scholar Disclaimer (exact verbatim text)
                 item {
-                    Card(
+                    HodaIslamicCardFrame(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-                        ),
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        elevation = HodaTheme.spacing.cardElevation,
                     ) {
                         Row(
                             modifier = Modifier
@@ -410,11 +436,10 @@ fun ZakatCalculatorScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.Top,
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Info,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.INFO,
                                 contentDescription = null,
-                                tint = NoorGold,
-                                modifier = Modifier.size(20.dp),
+                                size = 22.dp,
                             )
                             Text(
                                 text = stringResource(R.string.zakat_disclaimer),
@@ -435,18 +460,13 @@ private fun ZakatResultCard(
     result: ZakatCalculationResult,
 ) {
     val isDue = result.status == ZakatResultStatus.ZAKAT_DUE
-    Card(
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("zakat_result_card"),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDue) NoorNavySurface else MaterialTheme.colorScheme.surface,
-        ),
-        border = BorderStroke(
-            width = if (isDue) 1.5.dp else 1.dp,
-            color = if (isDue) NoorGold else MaterialTheme.colorScheme.outlineVariant,
-        ),
+        containerColor = if (isDue) HodaTheme.colors.PrimaryEmerald else MaterialTheme.colorScheme.surface,
+        isOnDarkSurface = isDue || HodaTheme.isDark,
+        elevation = if (isDue) 10.dp else HodaTheme.spacing.cardElevation,
     ) {
         Column(
             modifier = Modifier
@@ -458,20 +478,20 @@ private fun ZakatResultCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = when (result.status) {
-                        ZakatResultStatus.ZAKAT_DUE -> Icons.Filled.CheckCircle
-                        ZakatResultStatus.HAWL_NOT_COMPLETED -> Icons.Filled.Schedule
-                        else -> Icons.Filled.Calculate
+                HodaAssetIcon(
+                    assetName = when (result.status) {
+                        ZakatResultStatus.ZAKAT_DUE -> Hoda3DIcons.CHECK
+                        ZakatResultStatus.HAWL_NOT_COMPLETED -> Hoda3DIcons.HISTORY_CLOCK
+                        else -> Hoda3DIcons.ZAKAT_SCALE
                     },
                     contentDescription = null,
-                    tint = NoorGold,
+                    size = 28.dp,
                 )
                 Text(
                     text = stringResource(R.string.zakat_result_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = if (isDue) Color.White else MaterialTheme.colorScheme.onSurface,
+                    color = if (isDue) HodaTheme.colors.OnEmerald else MaterialTheme.colorScheme.onSurface,
                 )
             }
 
@@ -526,8 +546,8 @@ private fun ZakatResultCard(
                 ZakatResultStatus.ZAKAT_DUE -> {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = NoorGold.copy(alpha = 0.16f),
-                        border = BorderStroke(1.dp, NoorGold.copy(alpha = 0.7f)),
+                        color = HodaTheme.colors.MutedGold.copy(alpha = 0.16f),
+                        border = BorderStroke(1.dp, HodaTheme.colors.MutedGold.copy(alpha = 0.7f)),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(
@@ -545,7 +565,7 @@ private fun ZakatResultCard(
                                 text = ZakatCalculator.formatMoney(result.zakatDue),
                                 style = MaterialTheme.typography.headlineLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White,
+                                color = HodaTheme.colors.OnEmerald,
                                 modifier = Modifier.testTag("zakat_final_amount_text"),
                             )
                         }

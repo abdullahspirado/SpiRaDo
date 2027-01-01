@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -205,8 +206,7 @@ fun AdhanReliabilityScreen(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.weight(1f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 3,
                     )
                 }
             }
@@ -276,7 +276,7 @@ fun AdhanReliabilityScreen(
                                 onClick = if (!status.hasNotificationPermission) onFixNotifications else onFixExactAlarms,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .testTag("adhan_reliability_warning_fix_button"),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MaterialTheme.colorScheme.error,
@@ -471,7 +471,7 @@ fun AdhanReliabilityScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp)
+                                .heightIn(min = 48.dp)
                                 .testTag("adhan_reliability_test_button"),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = colors.PrimaryEmerald,
@@ -580,7 +580,7 @@ fun AdhanReliabilityScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp)
+                                .heightIn(min = 48.dp)
                                 .testTag("adhan_reliability_oem_open_${oem.id}"),
                         ) {
                             Text(
@@ -690,7 +690,7 @@ private fun ReliabilityChecklistCard(
                 onClick = onFix,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .heightIn(min = 48.dp)
                     .testTag(fixButtonTag),
             ) {
                 Text(

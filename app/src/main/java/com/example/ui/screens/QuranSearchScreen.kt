@@ -185,8 +185,7 @@ fun QuranSearchScreen(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = primaryText,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 2,
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("quran_search_title"),
@@ -211,8 +210,7 @@ fun QuranSearchScreen(
                             Text(
                                 text = stringResource(R.string.quran_search_input_placeholder),
                                 color = secondaryText.copy(alpha = 0.78f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                maxLines = 2,
                             )
                         },
                         leadingIcon = {

@@ -1281,6 +1281,12 @@ class NoorViewModel(
         }
     }
 
+    fun setAppFontSize(size: com.example.domain.model.AppFontSize) {
+        viewModelScope.launch {
+            preferencesRepository.setAppFontSize(size)
+        }
+    }
+
     fun setMeetingModeEnabled(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setMeetingModeEnabled(enabled)

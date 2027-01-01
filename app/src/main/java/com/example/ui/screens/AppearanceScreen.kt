@@ -20,10 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -39,7 +35,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.domain.model.AppThemeMode
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.hoda.HodaGoldHairline
+import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaTheme
 import com.example.ui.theme.hoda.resolveHodaPalette
 
@@ -82,12 +81,17 @@ fun AppearanceScreen(
                             onClick = onBack,
                             modifier = Modifier.testTag("appearance_back_button"),
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.BACK_ARROW,
                                 contentDescription = stringResource(R.string.cd_appearance_back),
-                                tint = MaterialTheme.colorScheme.onBackground,
+                                size = 26.dp,
                             )
                         }
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.PALETTE,
+                            contentDescription = null,
+                            size = 32.dp,
+                        )
                         Text(
                             text = stringResource(R.string.appearance_screen_title),
                             style = MaterialTheme.typography.headlineSmall,
@@ -140,20 +144,19 @@ private fun ThemePreviewCard(
     onClick: () -> Unit,
 ) {
     val palette = remember(mode) { resolveHodaPalette(mode, systemIsDark = mode.isDarkPalette) }
-    val borderColor = if (isSelected) palette.gold else MaterialTheme.colorScheme.outlineVariant
+    val cardContainer = if (isSelected) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
 
-    Surface(
-        onClick = onClick,
+    HodaIslamicCardFrame(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("appearance_theme_card_${mode.name}"),
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(
-            width = if (isSelected) 2.dp else 1.dp,
-            color = borderColor,
-        ),
-        shadowElevation = if (isSelected) 3.dp else 1.dp,
+        containerColor = cardContainer,
+        elevation = if (isSelected) 10.dp else HodaTheme.spacing.cardElevation,
+        onClick = onClick,
     ) {
         Row(
             modifier = Modifier
@@ -246,16 +249,14 @@ private fun ThemePreviewCard(
             }
 
             if (isSelected) {
-                Icon(
-                    imageVector = Icons.Filled.CheckCircle,
+                HodaAssetIcon(
+                    assetName = Hoda3DIcons.CHECK,
                     contentDescription = stringResource(R.string.cd_appearance_selected),
-                    tint = palette.gold,
-                    modifier = Modifier
-                        .size(26.dp)
-                        .testTag("appearance_theme_selected_${mode.name}"),
+                    size = 28.dp,
+                    modifier = Modifier.testTag("appearance_theme_selected_${mode.name}"),
                 )
             } else {
-                Spacer(modifier = Modifier.size(26.dp))
+                Spacer(modifier = Modifier.size(28.dp))
             }
         }
     }

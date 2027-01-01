@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,27 +8,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,12 +32,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.ui.components.Hoda3DIcons
+import com.example.ui.components.HodaAssetIcon
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
-import com.example.ui.theme.NoorNavySurface
 import com.example.ui.theme.hoda.HodaGoldHairline
 import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaOrnamentDivider
+import com.example.ui.theme.hoda.HodaTheme
 import com.example.ui.theme.hoda.SafeDrawableImage
 
 @Composable
@@ -88,9 +77,10 @@ fun AboutScreen(
                             onClick = onBack,
                             modifier = Modifier.testTag("about_back_button"),
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.BACK_ARROW,
                                 contentDescription = stringResource(R.string.cd_about_back),
+                                size = 26.dp,
                             )
                         }
                         Text(
@@ -107,7 +97,7 @@ fun AboutScreen(
             item {
                 HodaIslamicCardFrame(
                     modifier = Modifier.fillMaxWidth(),
-                    containerColor = NoorNavySurface,
+                    containerColor = HodaTheme.colors.PrimaryEmerald,
                     isOnDarkSurface = true,
                 ) {
                     Row(
@@ -161,10 +151,10 @@ fun AboutScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.TAFSIR_BOOK,
                                 contentDescription = null,
-                                tint = NoorGold,
+                                size = 28.dp,
                             )
                             Text(
                                 text = stringResource(R.string.about_quran_source_title),
@@ -184,11 +174,10 @@ fun AboutScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Verified,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CHECK,
                                 contentDescription = null,
-                                tint = NoorGold,
-                                modifier = Modifier.size(18.dp),
+                                size = 20.dp,
                             )
                             Text(
                                 text = stringResource(R.string.about_license_label),
@@ -203,19 +192,18 @@ fun AboutScreen(
                             onClick = { uriHandler.openUri(tanzilUrl) },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(50.dp)
+                                .heightIn(min = 50.dp)
                                 .testTag("about_tanzil_link"),
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = NoorNavySurface,
-                                contentColor = NoorGoldLight,
+                                containerColor = HodaTheme.colors.PrimaryEmerald,
+                                contentColor = HodaTheme.colors.OnEmerald,
                             ),
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.SHARE,
                                 contentDescription = null,
-                                tint = NoorGold,
-                                modifier = Modifier.size(18.dp),
+                                size = 20.dp,
                             )
                             Spacer(modifier = Modifier.size(8.dp))
                             Text(
@@ -246,10 +234,10 @@ fun AboutScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.TAFSIR_BOOK,
                                 contentDescription = null,
-                                tint = NoorGold,
+                                size = 28.dp,
                             )
                             Text(
                                 text = stringResource(R.string.about_hisn_source_title),
@@ -263,11 +251,10 @@ fun AboutScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Verified,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CHECK,
                                 contentDescription = null,
-                                tint = NoorGold,
-                                modifier = Modifier.size(18.dp),
+                                size = 20.dp,
                             )
                             Text(
                                 text = stringResource(R.string.about_hisn_source_name),
@@ -305,10 +292,10 @@ fun AboutScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.MenuBook,
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.TAFSIR_BOOK,
                                 contentDescription = null,
-                                tint = NoorGold,
+                                size = 28.dp,
                             )
                             Text(
                                 text = stringResource(R.string.about_tafsir_source_title),
@@ -339,10 +326,10 @@ fun AboutScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.Top,
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Shield,
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.LOCK,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.tertiary,
+                            size = 26.dp,
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(
@@ -384,10 +371,10 @@ fun AboutScreen(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(
-                                    imageVector = Icons.Filled.Person,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.ENVELOPE,
                                     contentDescription = null,
-                                    tint = NoorGold,
+                                    size = 32.dp,
                                 )
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
@@ -417,7 +404,7 @@ fun AboutScreen(
                                 onClick = { runCatching { uriHandler.openUri(whatsappUrl) } },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(50.dp)
+                                    .heightIn(min = 50.dp)
                                     .testTag("about_whatsapp_button"),
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
@@ -425,10 +412,10 @@ fun AboutScreen(
                                     contentColor = MaterialTheme.colorScheme.onTertiary,
                                 ),
                             ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.Chat,
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.ENVELOPE,
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
+                                    size = 22.dp,
                                 )
                                 Spacer(modifier = Modifier.size(8.dp))
                                 Text(
@@ -449,21 +436,31 @@ fun AboutScreen(
                             .fillMaxWidth()
                             .testTag("about_dedication_card"),
                         containerColor = MaterialTheme.colorScheme.surface,
-                        elevation = 1.dp,
+                        elevation = HodaTheme.spacing.cardElevation,
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(5.dp),
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(
-                                text = stringResource(R.string.about_dedication_title),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.testTag("about_dedication_title"),
-                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                HodaAssetIcon(
+                                    assetName = Hoda3DIcons.HEART_HANDS,
+                                    contentDescription = null,
+                                    size = 36.dp,
+                                )
+                                Text(
+                                    text = stringResource(R.string.about_dedication_title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.testTag("about_dedication_title"),
+                                )
+                            }
                             dedicationParagraphs.forEach { paragraph ->
                                 Text(
                                     text = paragraph,

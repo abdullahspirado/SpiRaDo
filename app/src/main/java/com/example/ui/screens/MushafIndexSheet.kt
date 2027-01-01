@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -151,8 +152,8 @@ fun MushafIndexSheet(
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
                         )
                     }
                 }
@@ -244,11 +245,9 @@ fun MushafIndexSheet(
                                             fontWeight = FontWeight.Normal,
                                         )
                                         Text(
-                                            text = "${surah.revelationTypeAr} • ${MushafFormatting.toArabicIndicDigits(surah.ayahCount)} آية • ${surah.nameEn}",
+                                            text = "${surah.revelationTypeAr} • ${MushafFormatting.toArabicIndicDigits(surah.ayahCount)} آية",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                     Text(
@@ -383,7 +382,7 @@ fun MushafIndexSheet(
                             onClick = tryJump,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(50.dp)
+                                .heightIn(min = 50.dp)
                                 .testTag("mushaf_jump_page_button"),
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -582,7 +581,7 @@ fun MushafAyahActionSheet(
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .height(50.dp)
+                        .heightIn(min = 50.dp)
                         .testTag("mushaf_action_bookmark_button"),
                     shape = RoundedCornerShape(14.dp),
                     border = BorderStroke(1.dp, NoorGold),
@@ -598,8 +597,8 @@ fun MushafAyahActionSheet(
                         text = stringResource(
                             if (isBookmarked) R.string.quran_remove_bookmark else R.string.quran_bookmark_verse,
                         ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
                     )
                 }
 
@@ -610,7 +609,7 @@ fun MushafAyahActionSheet(
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .height(50.dp)
+                        .heightIn(min = 50.dp)
                         .testTag("mushaf_action_wird_button"),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -626,8 +625,8 @@ fun MushafAyahActionSheet(
                     Spacer(modifier = Modifier.size(6.dp))
                     Text(
                         text = stringResource(R.string.mushaf_add_to_my_wird),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
                     )
                 }
             }

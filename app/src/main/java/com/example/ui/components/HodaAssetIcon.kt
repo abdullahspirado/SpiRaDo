@@ -124,4 +124,16 @@ object Hoda3DIcons {
     const val LOCK = "lock_3d.png"
     const val CHEVRON_DOWN = "chevron_down_3d.png"
     const val STOP_SQUARE = "stop_square_3d.png"
+
+    // Phase 4 (More, Settings, Appearance, About/Dedication/Contact, Zakat, Widget)
+    const val MORE_GRID = "more_grid_3d.png"
+    const val PALETTE = "palette_3d.png"
+    const val HEART_HANDS = "heart_hands_3d.png"
+    const val ENVELOPE = "envelope_3d.png"
+    const val ZAKAT_SCALE = "zakat_scale_3d.png"
+    const val COIN = "coin_3d.png"
+    const val WIDGET = "widget_3d.png"
+    const val CRESCENT = "crescent_3d.png"
+    const val HIJRI_CALENDAR = "hijri_calendar_3d.png"
+    const val LOCATION_PIN = "location_pin_3d.png"
 }
