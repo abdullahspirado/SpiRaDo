@@ -37,6 +37,9 @@ interface AudioInterruptionListener {
 
     /** Called when the call returns to IDLE or transient focus is regained. */
     fun onInterruptionEnded() {}
+
+    /** Called when another app requests transient audio ducking (true = lower volume, false = restore). */
+    fun onDuckChanged(ducked: Boolean) {}
 }
 
 /**
@@ -116,17 +119,19 @@ class CallAndFocusAudioCoordinator(
                     notifyInterrupted(permanentLoss = true)
                 }
 
-                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                    focusHeld = false
+                    onFocusChange(false, false)
+                    notifyInterrupted(permanentLoss = false)
+                }
+
                 AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                    if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-                        focusHeld = false
-                        onFocusChange(false, false)
-                        notifyInterrupted(permanentLoss = false)
-                    }
+                    notifyDuckChanged(ducked = true)
                 }
 
                 AudioManager.AUDIOFOCUS_GAIN -> {
                     focusHeld = true
+                    notifyDuckChanged(ducked = false)
                     onFocusChange(false, true)
                     if (!globalCallActive.get()) {
                         notifyInterruptionEnded()
@@ -262,6 +267,12 @@ class CallAndFocusAudioCoordinator(
     private fun notifyInterruptionEnded() {
         listeners.forEach { listener ->
             runCatching { listener.onInterruptionEnded() }
+        }
+    }
+
+    private fun notifyDuckChanged(ducked: Boolean) {
+        listeners.forEach { listener ->
+            runCatching { listener.onDuckChanged(ducked) }
         }
     }
 

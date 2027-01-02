@@ -173,6 +173,18 @@ class PrayerAlertScheduler(
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
 
+        val unifiedAudioChannel = NotificationChannel(
+            CHANNEL_UNIFIED_AUDIO,
+            appContext.getString(com.example.R.string.unified_player_notif_channel_name),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = appContext.getString(com.example.R.string.unified_player_notif_channel_desc)
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+
         manager.createNotificationChannel(normalChannel)
         manager.createNotificationChannel(adhanAlarmChannel)
         manager.createNotificationChannel(adhanHeadsUpV3Channel)
@@ -183,6 +195,7 @@ class PrayerAlertScheduler(
         manager.createNotificationChannel(ruqyahPlaybackChannel)
         manager.createNotificationChannel(recitationDownloadChannel)
         manager.createNotificationChannel(recitationPlaybackChannel)
+        manager.createNotificationChannel(unifiedAudioChannel)
         manager.createNotificationChannel(floatingTasbeehChannel)
         SunriseReminderScheduler(appContext).ensureNotificationChannel()
         IqamahAlertScheduler(appContext).ensureNotificationChannel()
@@ -475,6 +488,7 @@ class PrayerAlertScheduler(
         const val CHANNEL_RUQYAH_PLAYBACK = "ruqyah_playback_v1"
         const val CHANNEL_RECITATION_DOWNLOAD = "recitation_download_v1"
         const val CHANNEL_RECITATION_PLAYBACK = "recitation_playback_v1"
+        const val CHANNEL_UNIFIED_AUDIO = "unified_audio_player_v1"
         const val CHANNEL_FLOATING_TASBEEH = "floating_tasbeeh_v1"
 
         const val ACTION_PRAYER_ALERT = "com.example.hoda.ACTION_PRAYER_ALERT"

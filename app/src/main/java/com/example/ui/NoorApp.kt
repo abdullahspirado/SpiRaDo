@@ -15,9 +15,11 @@ import com.example.notifications.AdhanSystemStatusHelper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.pager.HorizontalPager
@@ -63,8 +65,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.data.audio.AudioDownloadsManager
 import com.example.data.preferences.FloatingTasbeehPersistedState
 import com.example.di.LocalAppContainer
+import com.example.domain.audio.AudioDownloadCategory
+import com.example.domain.audio.DownloadableAudioItem
 import com.example.domain.model.AppFontSize
 import com.example.domain.model.AppThemeMode
 import com.example.domain.model.LocationMode
@@ -74,6 +79,9 @@ import com.example.smarttasbeeh.FloatingTasbeehService
 import com.example.ui.components.AdhanSoundSettingsSheet
 import com.example.ui.components.HodaBottomNavigationBar
 import com.example.ui.components.PrayerSettingsSheet
+import com.example.ui.components.UnifiedFullPlayerSheet
+import com.example.ui.components.UnifiedMiniPlayerBar
+import com.example.notifications.UnifiedAudioPlayerService
 import com.example.ui.navigation.NoorRoutes
 import com.example.ui.navigation.NoorTab
 import com.example.diagnostics.AppCrashLogger
@@ -120,6 +128,8 @@ fun NoorApp(
     onConsumeOpenPrayerTabTrigger: () -> Unit = {},
     openSelfReflectionTrigger: Boolean = false,
     onConsumeOpenSelfReflectionTrigger: () -> Unit = {},
+    openUnifiedPlayerTrigger: Boolean = false,
+    onConsumeOpenUnifiedPlayerTrigger: () -> Unit = {},
     wrapWithTheme: Boolean = true,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -225,6 +235,8 @@ fun NoorApp(
                             onConsumeOpenPrayerTabTrigger = onConsumeOpenPrayerTabTrigger,
                             openSelfReflectionTrigger = openSelfReflectionTrigger,
                             onConsumeOpenSelfReflectionTrigger = onConsumeOpenSelfReflectionTrigger,
+                            openUnifiedPlayerTrigger = openUnifiedPlayerTrigger,
+                            onConsumeOpenUnifiedPlayerTrigger = onConsumeOpenUnifiedPlayerTrigger,
                         )
                     }
                 }
@@ -275,6 +287,8 @@ private fun NoorMainShell(
     onConsumeOpenPrayerTabTrigger: () -> Unit = {},
     openSelfReflectionTrigger: Boolean = false,
     onConsumeOpenSelfReflectionTrigger: () -> Unit = {},
+    openUnifiedPlayerTrigger: Boolean = false,
+    onConsumeOpenUnifiedPlayerTrigger: () -> Unit = {},
 ) {
     val shellContext = LocalContext.current
     val navController = rememberNavController()
@@ -282,6 +296,7 @@ private fun NoorMainShell(
     val currentRoute = navBackStackEntry?.destination?.route ?: NoorRoutes.HOME
     var showPrayerSettingsSheet by rememberSaveable { mutableStateOf(false) }
     var showAdhanSoundSheet by rememberSaveable { mutableStateOf(false) }
+    var showUnifiedFullPlayer by rememberSaveable { mutableStateOf(false) }
     var hasRequestedNotificationPermission by rememberSaveable { mutableStateOf(false) }
     var showPermanentlyDeniedDialog by rememberSaveable { mutableStateOf(false) }
     var showCrashRecoveryDialog by rememberSaveable { mutableStateOf(false) }
@@ -289,6 +304,30 @@ private fun NoorMainShell(
     var openPrayerTimesFromHome by rememberSaveable { mutableStateOf(false) }
     var isImsakiyahOpen by rememberSaveable { mutableStateOf(false) }
     var isAdhkarReaderOpen by rememberSaveable { mutableStateOf(false) }
+    val unifiedAudioState by UnifiedAudioPlayerService.state.collectAsStateWithLifecycle()
+    LaunchedEffect(shellContext) {
+        UnifiedAudioPlayerService.restorePersistedStateIfEmpty(shellContext)
+    }
+    LaunchedEffect(unifiedAudioState.errorMessageAr) {
+        val msg = unifiedAudioState.errorMessageAr
+        if (msg != null) {
+            android.widget.Toast.makeText(shellContext, msg, android.widget.Toast.LENGTH_SHORT).show()
+            UnifiedAudioPlayerService.clearError()
+        }
+    }
+    LaunchedEffect(openUnifiedPlayerTrigger, unifiedAudioState.hasActiveItem) {
+        if (openUnifiedPlayerTrigger) {
+            if (unifiedAudioState.hasActiveItem) {
+                showUnifiedFullPlayer = true
+            }
+            onConsumeOpenUnifiedPlayerTrigger()
+        }
+    }
+    LaunchedEffect(unifiedAudioState.hasActiveItem) {
+        if (!unifiedAudioState.hasActiveItem && showUnifiedFullPlayer) {
+            showUnifiedFullPlayer = false
+        }
+    }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { NoorTab.entries.size })
     val shellScope = rememberCoroutineScope()
     val isOnRootTabs = currentRoute == NoorRoutes.HOME
@@ -466,39 +505,65 @@ private fun NoorMainShell(
                         }
                     }
 
-                    NoorNavHost(
-                        navController = navController,
-                        pagerState = pagerState,
-                        isTabSwipeEnabled = isTabSwipeEnabled,
-                        isImsakiyahOpen = isImsakiyahOpen,
-                        onImsakiyahOpenChanged = { isImsakiyahOpen = it },
-                        onAdhkarReaderOpenChanged = { isAdhkarReaderOpen = it },
-                        state = state,
-                        viewModel = viewModel,
-                        onOpenCitySetup = onOpenCitySetup,
-                        onOpenPrayerSettings = { showPrayerSettingsSheet = true },
-                        onNavigateToTab = ::navigateToTab,
-                        openQiblaTrigger = openQiblaFromHome,
-                        onRequestOpenQibla = {
-                            openPrayerTimesFromHome = false
-                            openQiblaFromHome = true
-                            navigateToTab(NoorRoutes.PRAYER, resetPrayerToSchedule = false)
-                        },
-                        onConsumeOpenQibla = { openQiblaFromHome = false },
-                        openPrayerTimesTrigger = openPrayerTimesFromHome,
-                        onConsumeOpenPrayerTimes = { openPrayerTimesFromHome = false },
-                        modifier = Modifier.weight(1f),
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        NoorNavHost(
+                            navController = navController,
+                            pagerState = pagerState,
+                            isTabSwipeEnabled = isTabSwipeEnabled,
+                            isImsakiyahOpen = isImsakiyahOpen,
+                            onImsakiyahOpenChanged = { isImsakiyahOpen = it },
+                            onAdhkarReaderOpenChanged = { isAdhkarReaderOpen = it },
+                            state = state,
+                            viewModel = viewModel,
+                            onOpenCitySetup = onOpenCitySetup,
+                            onOpenPrayerSettings = { showPrayerSettingsSheet = true },
+                            onNavigateToTab = ::navigateToTab,
+                            openQiblaTrigger = openQiblaFromHome,
+                            onRequestOpenQibla = {
+                                openPrayerTimesFromHome = false
+                                openQiblaFromHome = true
+                                navigateToTab(NoorRoutes.PRAYER, resetPrayerToSchedule = false)
+                            },
+                            onConsumeOpenQibla = { openQiblaFromHome = false },
+                            openPrayerTimesTrigger = openPrayerTimesFromHome,
+                            onConsumeOpenPrayerTimes = { openPrayerTimesFromHome = false },
+                            modifier = Modifier.weight(1f),
+                        )
+                        UnifiedMiniPlayerBar(
+                            state = unifiedAudioState,
+                            onExpand = { showUnifiedFullPlayer = true },
+                            onTogglePause = { UnifiedAudioPlayerService.togglePause(shellContext) },
+                            onNext = { UnifiedAudioPlayerService.playNext(shellContext) },
+                            onPrevious = { UnifiedAudioPlayerService.playPrevious(shellContext) },
+                            onClose = {
+                                showUnifiedFullPlayer = false
+                                UnifiedAudioPlayerService.stop(shellContext)
+                            },
+                        )
+                    }
                 }
             }
         } else {
             Scaffold(
                 contentWindowInsets = WindowInsets.safeDrawing,
                 bottomBar = {
-                    HodaBottomNavigationBar(
-                        isTabSelected = ::isTabSelected,
-                        onSelectTab = { tab -> navigateToTab(tab.route) },
-                    )
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        UnifiedMiniPlayerBar(
+                            state = unifiedAudioState,
+                            onExpand = { showUnifiedFullPlayer = true },
+                            onTogglePause = { UnifiedAudioPlayerService.togglePause(shellContext) },
+                            onNext = { UnifiedAudioPlayerService.playNext(shellContext) },
+                            onPrevious = { UnifiedAudioPlayerService.playPrevious(shellContext) },
+                            onClose = {
+                                showUnifiedFullPlayer = false
+                                UnifiedAudioPlayerService.stop(shellContext)
+                            },
+                        )
+                        HodaBottomNavigationBar(
+                            isTabSelected = ::isTabSelected,
+                            onSelectTab = { tab -> navigateToTab(tab.route) },
+                        )
+                    }
                 },
             ) { innerPadding ->
                 NoorNavHost(
@@ -553,6 +618,14 @@ private fun NoorMainShell(
     }
 
     if (showAdhanSoundSheet) {
+        val sheetContainer = LocalAppContainer.current
+        val sheetDownloadsManager = sheetContainer.audioDownloadsManager
+        val sheetDownloadsState by sheetDownloadsManager.uiState.collectAsStateWithLifecycle()
+        LaunchedEffect(sheetDownloadsManager) {
+            if (sheetDownloadsState.manifest == null && !sheetDownloadsState.isLoadingManifest) {
+                sheetDownloadsManager.loadManifest()
+            }
+        }
         AdhanSoundSettingsSheet(
             adhanPreferences = state.preferences.adhanSoundPreferences,
             previewState = state.adhanPreviewState,
@@ -576,6 +649,24 @@ private fun NoorMainShell(
             nextPrayerNotificationEnabled = state.preferences.nextPrayerNotificationEnabled,
             onToggleNextPrayerNotification = viewModel::setNextPrayerNotificationEnabled,
             onNotificationPermissionGranted = viewModel::onNotificationPermissionGranted,
+            audioDownloadsState = sheetDownloadsState,
+            onRefreshAudioManifest = {
+                shellScope.launch { sheetDownloadsManager.loadManifest() }
+            },
+            onDownloadAdhanItems = { items ->
+                sheetDownloadsManager.requestDownloadBatch(items)
+            },
+            onDownloadAllAdhan = {
+                val adhanItems = sheetDownloadsState.manifest?.let { manifest ->
+                    AudioDownloadsManager.manifestItems(manifest).filter {
+                        it.category == AudioDownloadCategory.ADHAN_NORMAL ||
+                            it.category == AudioDownloadCategory.ADHAN_FAJR
+                    }
+                }.orEmpty()
+                sheetDownloadsManager.requestDownloadBatch(adhanItems)
+            },
+            onConfirmMobileDataDownload = sheetDownloadsManager::confirmMobileDataDownload,
+            onDismissMobileDataConfirm = sheetDownloadsManager::dismissMobileDataConfirm,
         )
     }
 
@@ -625,6 +716,23 @@ private fun NoorMainShell(
             },
         )
     }
+
+    if (showUnifiedFullPlayer && unifiedAudioState.hasActiveItem) {
+        UnifiedFullPlayerSheet(
+            state = unifiedAudioState,
+            onDismiss = { showUnifiedFullPlayer = false },
+            onTogglePause = { UnifiedAudioPlayerService.togglePause(shellContext) },
+            onSeekTo = { positionMs -> UnifiedAudioPlayerService.seekTo(shellContext, positionMs) },
+            onNext = { UnifiedAudioPlayerService.playNext(shellContext) },
+            onPrevious = { UnifiedAudioPlayerService.playPrevious(shellContext) },
+            onCycleRepeat = { UnifiedAudioPlayerService.cycleRepeatMode(shellContext) },
+            onSelectSpeed = { speed -> UnifiedAudioPlayerService.setPlaybackSpeed(shellContext, speed) },
+            onStopAndClose = {
+                showUnifiedFullPlayer = false
+                UnifiedAudioPlayerService.stop(shellContext)
+            },
+        )
+    }
 }
 
 @Composable
@@ -654,14 +762,6 @@ private fun NoorNavHost(
     var recitersCatalog by remember { mutableStateOf<RecitersCatalog?>(null) }
     val selectedReciterId by appContainer.recitersRepository.selectedReciterId.collectAsStateWithLifecycle()
     val recitationPlaybackState by RecitationPlaybackService.state.collectAsStateWithLifecycle()
-    val currentNavRoute = navController.currentBackStackEntryAsState().value?.destination?.route
-    LaunchedEffect(recitationPlaybackState.errorMessageAr, currentNavRoute) {
-        val msg = recitationPlaybackState.errorMessageAr
-        if (msg != null && currentNavRoute != NoorRoutes.RECITATIONS) {
-            android.widget.Toast.makeText(navContext, msg, android.widget.Toast.LENGTH_SHORT).show()
-            RecitationPlaybackService.clearError()
-        }
-    }
     LaunchedEffect(appContainer) {
         recitersCatalog = runCatching { appContainer.recitersRepository.loadCatalog() }.getOrNull()
     }
@@ -785,6 +885,13 @@ private fun NoorNavHost(
                                 onBack = { onImsakiyahOpenChanged(false) },
                             )
                         } else {
+                            val audioDownloadsManager = appContainer.audioDownloadsManager
+                            val audioDownloadsState by audioDownloadsManager.uiState.collectAsStateWithLifecycle()
+                            LaunchedEffect(audioDownloadsManager) {
+                                if (audioDownloadsState.manifest == null && !audioDownloadsState.isLoadingManifest) {
+                                    audioDownloadsManager.loadManifest()
+                                }
+                            }
                             PrayerTimesScreen(
                                 preferences = state.preferences,
                                 todayPrayerTime = state.todayPrayerTime,
@@ -820,6 +927,24 @@ private fun NoorNavHost(
                                 onScheduleTestAdhan = viewModel::scheduleTestAdhanInOneMinute,
                                 onToggleNextPrayerNotification = viewModel::setNextPrayerNotificationEnabled,
                                 onNotificationPermissionGranted = viewModel::onNotificationPermissionGranted,
+                                audioDownloadsState = audioDownloadsState,
+                                onRefreshAudioManifest = {
+                                    goodDeedsScope.launch { audioDownloadsManager.loadManifest() }
+                                },
+                                onDownloadAdhanItems = { items ->
+                                    audioDownloadsManager.requestDownloadBatch(items)
+                                },
+                                onDownloadAllAdhan = {
+                                    val adhanItems = audioDownloadsState.manifest?.let { manifest ->
+                                        AudioDownloadsManager.manifestItems(manifest).filter {
+                                            it.category == AudioDownloadCategory.ADHAN_NORMAL ||
+                                                it.category == AudioDownloadCategory.ADHAN_FAJR
+                                        }
+                                    }.orEmpty()
+                                    audioDownloadsManager.requestDownloadBatch(adhanItems)
+                                },
+                                onConfirmMobileDataDownload = audioDownloadsManager::confirmMobileDataDownload,
+                                onDismissMobileDataConfirm = audioDownloadsManager::dismissMobileDataConfirm,
                                 onOpenSettings = {
                                     navController.navigate(NoorRoutes.SETTINGS) {
                                         launchSingleTop = true
@@ -1182,8 +1307,10 @@ private fun NoorNavHost(
             var audioCatalog by remember { mutableStateOf(RuqyahCatalogState(isLoading = true)) }
             val fontSizeSp by container.smartTasbeehStore.ruqyahFontSizeSpFlow
                 .collectAsStateWithLifecycle(initialValue = 22)
-            val audioCatalogVersion by container.audioDownloadsManager.catalogVersion
+            val downloadsManager = container.audioDownloadsManager
+            val audioCatalogVersion by downloadsManager.catalogVersion
                 .collectAsStateWithLifecycle()
+            val audioDownloadsState by downloadsManager.uiState.collectAsStateWithLifecycle()
 
             LaunchedEffect(container) {
                 isReadLoading = true
@@ -1193,6 +1320,12 @@ private fun NoorNavHost(
 
             LaunchedEffect(container, audioCatalogVersion) {
                 audioCatalog = container.ruqyahRepository.loadAudioCatalog()
+            }
+
+            LaunchedEffect(downloadsManager) {
+                if (audioDownloadsState.manifest == null && !audioDownloadsState.isLoadingManifest) {
+                    downloadsManager.loadManifest()
+                }
             }
 
             RuqyahScreen(
@@ -1206,6 +1339,23 @@ private fun NoorNavHost(
                     }
                 },
                 onBack = { navController.popBackStack() },
+                audioDownloadsState = audioDownloadsState,
+                onRefreshAudioManifest = {
+                    scope.launch { downloadsManager.loadManifest() }
+                },
+                onDownloadRuqyahItem = { item ->
+                    downloadsManager.requestDownload(item)
+                },
+                onDownloadAllRuqyah = {
+                    val ruqyahItems = audioDownloadsState.manifest?.let { manifest ->
+                        AudioDownloadsManager.manifestItems(manifest).filter {
+                            it.category == AudioDownloadCategory.RUQYAH
+                        }
+                    }.orEmpty()
+                    downloadsManager.requestDownloadBatch(ruqyahItems)
+                },
+                onConfirmMobileDataDownload = downloadsManager::confirmMobileDataDownload,
+                onDismissMobileDataConfirm = downloadsManager::dismissMobileDataConfirm,
             )
         }
         composable(NoorRoutes.STORIES) {

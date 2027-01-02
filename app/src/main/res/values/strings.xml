@@ -724,6 +724,41 @@
     <string name="audio_downloads_mobile_data_body_fmt">أنت على بيانات الموبايل حاليًا. هل تريد تحميل «%1$s» (%2$s)؟</string>
     <string name="audio_downloads_delete_title">تأكيد المسح</string>
     <string name="audio_downloads_delete_body_fmt">هل تريد مسح «%1$s» من الجهاز؟</string>
+    <string name="audio_inline_download_button">تنزيل</string>
+    <string name="audio_inline_download_all_button">تنزيل الكل</string>
+    <string name="audio_inline_listen_button">استماع</string>
+    <string name="audio_inline_stop_preview_button">إيقاف</string>
+    <string name="audio_inline_downloaded_badge">منزّل</string>
+    <string name="audio_inline_available_offline">متاح دون إنترنت</string>
+    <string name="audio_inline_partial_downloaded">منزّل جزئيًا • اضغط تنزيل لإكمال الباقي</string>
+    <string name="audio_inline_offline_list_notice">القائمة غير متاحة عبر الإنترنت حاليًا. يتم عرض الأصوات المحفوظة محليًا والنسخة الاحتياطية.</string>
+    <string name="audio_inline_mobile_data_batch_fmt">أنت على بيانات الموبايل حاليًا. هل تريد تنزيل %1$s (%2$s)؟</string>
+    <string name="audio_inline_retry_list_button">تحديث</string>
+    <string name="audio_inline_not_downloaded_size_fmt">غير منزّل • %1$s</string>
+    <string name="audio_inline_ready_play_desc">جاهز للتشغيل دون إنترنت</string>
+
+    <!-- Unified Audio Player (المشغّل الصوتي الموحّد) -->
+    <string name="unified_player_source_quran">القرآن الكريم</string>
+    <string name="unified_player_source_ruqyah">الرقية الشرعية</string>
+    <string name="unified_player_source_adhan_preview">معاينة الأذان</string>
+    <string name="unified_player_play">تشغيل</string>
+    <string name="unified_player_pause">إيقاف مؤقت</string>
+    <string name="unified_player_next">التالي</string>
+    <string name="unified_player_previous">السابق</string>
+    <string name="unified_player_close">إغلاق</string>
+    <string name="unified_player_dismiss">إخفاء</string>
+    <string name="unified_player_stop_and_close">إيقاف وإغلاق المشغّل</string>
+    <string name="unified_player_repeat_off">إيقاف التكرار</string>
+    <string name="unified_player_repeat_one">تكرار المقطع الحالي</string>
+    <string name="unified_player_repeat_all">تكرار الكل</string>
+    <string name="unified_player_speed_label">سرعة التشغيل</string>
+    <string name="unified_player_elapsed_label">المنقضي</string>
+    <string name="unified_player_remaining_label">المتبقي</string>
+    <string name="unified_player_open_full_cd">فتح شاشة المشغّل الكاملة</string>
+    <string name="unified_player_ducked_hint">تم خفض الصوت مؤقتًا لتنبيه من تطبيق آخر</string>
+    <string name="unified_player_paused_call_hint">تم الإيقاف مؤقتًا أثناء المكالمة أو تنبيه صوتي</string>
+    <string name="unified_player_notif_channel_name">المشغّل الصوتي الموحّد</string>
+    <string name="unified_player_notif_channel_desc">إشعار دائم للتحكم في تشغيل القرآن والرقية ومعاينة الأذان في الخلفية</string>
 
     <!-- Adhan Reliability Screen (تشغيل الأذان في كل الظروف) -->
     <string name="adhan_reliability_title">تشغيل الأذان في كل الظروف</string>

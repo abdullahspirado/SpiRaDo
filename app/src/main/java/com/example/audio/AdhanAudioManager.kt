@@ -1,15 +1,18 @@
 package com.example.audio
 
 import android.content.Context
-import android.media.AudioAttributes
-import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.os.Build
 import com.example.data.adhan.CustomAdhanStorage
 import com.example.domain.adhan.AdhanAudioSource
 import com.example.domain.adhan.AdhanSoundResolver
+import com.example.domain.adhan.BuiltInMuezzin
 import com.example.domain.adhan.CustomAdhanRecording
 import com.example.domain.adhan.DownloadedMuezzin
+import com.example.domain.audio.UnifiedAudioItem
+import com.example.domain.audio.UnifiedAudioSourceType
+import com.example.domain.audio.UnifiedAudioState
+import com.example.notifications.UnifiedAudioPlayerService
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,8 +20,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
@@ -44,7 +50,8 @@ sealed interface AdhanVoiceRecordingState {
 }
 
 /**
- * Handles completely offline Adhan sound preview playback (`res/raw` and internal `custom_adhan` files)
+ * Handles Adhan sound preview playback routed through [UnifiedAudioPlayerService]
+ * (single unified player + notification + mini-player + call/focus handling),
  * and microphone recording for custom Adhan audio (`MediaRecorder` -> `.m4a`).
  */
 class AdhanAudioManager(
@@ -54,21 +61,20 @@ class AdhanAudioManager(
 ) {
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val mirrorScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
-    private var previewPlayer: MediaPlayer? = null
     private var mediaRecorder: MediaRecorder? = null
     private var activeRecordingFile: File? = null
     private var recordingStartMs: Long = 0L
     private var recordingTickerJob: Job? = null
-    private val callCoordinator = CallAndFocusAudioCoordinator(appContext)
-    private val interruptionListener = object : AudioInterruptionListener {
-        override fun onInterrupted(permanentLoss: Boolean) {
-            stopPreview()
-        }
-    }
 
-    private val _previewState = MutableStateFlow<AdhanPreviewState>(AdhanPreviewState.Idle)
-    val previewState: StateFlow<AdhanPreviewState> = _previewState.asStateFlow()
+    val previewState: StateFlow<AdhanPreviewState> = UnifiedAudioPlayerService.state
+        .map(::mapPreviewState)
+        .stateIn(
+            scope = mirrorScope,
+            started = SharingStarted.Eagerly,
+            initialValue = mapPreviewState(UnifiedAudioPlayerService.state.value),
+        )
 
     private val _recordingState = MutableStateFlow<AdhanVoiceRecordingState>(AdhanVoiceRecordingState.Idle)
     val recordingState: StateFlow<AdhanVoiceRecordingState> = _recordingState.asStateFlow()
@@ -79,7 +85,7 @@ class AdhanAudioManager(
         customRecordings: List<CustomAdhanRecording>,
         downloadedMuezzins: List<DownloadedMuezzin> = emptyList(),
     ): String? {
-        val current = _previewState.value
+        val current = previewState.value
         if (current is AdhanPreviewState.Playing &&
             current.soundId == soundId &&
             current.isFajrVariant == useFajrVariant
@@ -98,14 +104,32 @@ class AdhanAudioManager(
             downloadedAdhanDir = resolvedDownloadedDir,
         ) ?: return "تعذر العثور على الملف الصوتي للمعاينة."
 
-        return startPreviewSource(source, useFajrVariant)
+        val targetItem = source.toUnifiedItem(
+            useFajrVariant = useFajrVariant,
+            downloadedMuezzins = downloadedMuezzins,
+        )
+        val queue = buildAvailableAdhanQueue(
+            useFajrVariant = useFajrVariant,
+            customRecordings = customRecordings,
+            downloadedMuezzins = downloadedMuezzins,
+            downloadedDir = resolvedDownloadedDir,
+        ).ifEmpty { listOf(targetItem) }
+
+        val finalQueue = if (queue.any { it.id == targetItem.id }) queue else listOf(targetItem) + queue
+        UnifiedAudioPlayerService.playItem(
+            context = appContext,
+            item = targetItem,
+            queue = finalQueue,
+            startPositionMs = 0L,
+        )
+        return null
     }
 
     fun togglePreviewFile(
         file: File,
         previewKey: String = DRAFT_PREVIEW_KEY,
     ): String? {
-        val current = _previewState.value
+        val current = previewState.value
         if (current is AdhanPreviewState.Playing && current.soundId == previewKey) {
             stopPreview()
             return null
@@ -113,149 +137,105 @@ class AdhanAudioManager(
         if (!file.exists() || file.length() <= 0L) {
             return "الملف الصوتي غير متاح للمعاينة حاليًا."
         }
-        stopPreview()
-        return startFilePlayer(
-            file = file,
+        val item = UnifiedAudioItem(
+            id = "adhan_draft:$previewKey",
+            sourceType = UnifiedAudioSourceType.ADHAN_PREVIEW,
+            titleAr = "معاينة تسجيل الأذان",
+            subtitleAr = "تسجيل صوتي مخصص",
+            dataSource = file.absolutePath,
+            isLocalFile = true,
             soundId = previewKey,
             isFajrVariant = false,
         )
-    }
-
-    private fun startPreviewSource(
-        source: AdhanAudioSource,
-        isFajrVariant: Boolean,
-    ): String? {
-        stopPreview()
-        return when (source) {
-            is AdhanAudioSource.BuiltInRaw -> startRawPlayer(
-                resId = source.rawResId,
-                soundId = source.soundId,
-                isFajrVariant = isFajrVariant,
-            )
-
-            is AdhanAudioSource.DownloadedFile -> startFilePlayer(
-                file = source.file,
-                soundId = source.soundId,
-                isFajrVariant = isFajrVariant,
-            )
-
-            is AdhanAudioSource.CustomFile -> startFilePlayer(
-                file = source.file,
-                soundId = source.soundId,
-                isFajrVariant = isFajrVariant,
-            )
-        }
-    }
-
-    private fun startRawPlayer(
-        resId: Int,
-        soundId: String,
-        isFajrVariant: Boolean,
-    ): String? {
-        return runCatching {
-            val afd = appContext.resources.openRawResourceFd(resId)
-                ?: return "تعذر فتح ملف الأذان المحلي."
-            callCoordinator.registerListener(interruptionListener)
-            callCoordinator.requestAudioFocus(
-                usage = AudioAttributes.USAGE_MEDIA,
-                contentType = AudioAttributes.CONTENT_TYPE_MUSIC,
-            ) { _, regained ->
-                if (!regained) stopPreview()
-            }
-            val player = MediaPlayer()
-            afd.use { descriptor ->
-                player.setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .build(),
-                )
-                player.setDataSource(
-                    descriptor.fileDescriptor,
-                    descriptor.startOffset,
-                    descriptor.length,
-                )
-                player.setOnCompletionListener {
-                    stopPreview()
-                }
-                player.setOnErrorListener { _, _, _ ->
-                    stopPreview()
-                    true
-                }
-                player.prepare()
-                player.start()
-            }
-            previewPlayer = player
-            AdhanPlaybackTracker.setPreviewAdhanPlaying(true)
-            _previewState.value = AdhanPreviewState.Playing(
-                soundId = soundId,
-                isFajrVariant = isFajrVariant,
-            )
-            null
-        }.getOrElse {
-            stopPreview()
-            "تعذر تشغيل معاينة الأذان على هذا الجهاز."
-        }
-    }
-
-    private fun startFilePlayer(
-        file: File,
-        soundId: String,
-        isFajrVariant: Boolean,
-    ): String? {
-        return runCatching {
-            callCoordinator.registerListener(interruptionListener)
-            callCoordinator.requestAudioFocus(
-                usage = AudioAttributes.USAGE_MEDIA,
-                contentType = AudioAttributes.CONTENT_TYPE_MUSIC,
-            ) { _, regained ->
-                if (!regained) stopPreview()
-            }
-            val player = MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .build(),
-                )
-                setDataSource(file.absolutePath)
-                setOnCompletionListener {
-                    stopPreview()
-                }
-                setOnErrorListener { _, _, _ ->
-                    stopPreview()
-                    true
-                }
-                prepare()
-                start()
-            }
-            previewPlayer = player
-            AdhanPlaybackTracker.setPreviewAdhanPlaying(true)
-            _previewState.value = AdhanPreviewState.Playing(
-                soundId = soundId,
-                isFajrVariant = isFajrVariant,
-            )
-            null
-        }.getOrElse {
-            stopPreview()
-            "تعذر تشغيل هذا الملف الصوتي. تأكد من سلامة صيغة الصوت."
-        }
+        UnifiedAudioPlayerService.playItem(
+            context = appContext,
+            item = item,
+            queue = listOf(item),
+            startPositionMs = 0L,
+        )
+        return null
     }
 
     fun stopPreview() {
-        AdhanPlaybackTracker.setPreviewAdhanPlaying(false)
-        callCoordinator.abandonAudioFocus()
-        callCoordinator.unregisterListener(interruptionListener)
-        runCatching {
-            previewPlayer?.let { player ->
-                if (player.isPlaying) {
-                    player.stop()
-                }
-                player.release()
-            }
+        val active = UnifiedAudioPlayerService.state.value.activeItem
+        if (active?.sourceType == UnifiedAudioSourceType.ADHAN_PREVIEW) {
+            UnifiedAudioPlayerService.stop(appContext)
         }
-        previewPlayer = null
-        _previewState.value = AdhanPreviewState.Idle
+    }
+
+    private fun buildAvailableAdhanQueue(
+        useFajrVariant: Boolean,
+        customRecordings: List<CustomAdhanRecording>,
+        downloadedMuezzins: List<DownloadedMuezzin>,
+        downloadedDir: File,
+    ): List<UnifiedAudioItem> {
+        val customDir = customAdhanStorage.getCustomAdhanDir()
+        val ids = buildList {
+            BuiltInMuezzin.entries.forEach { add(it.id) }
+            downloadedMuezzins.forEach { add(it.id) }
+            customRecordings.forEach { add(it.id) }
+        }.distinct()
+
+        return ids.mapNotNull { id ->
+            AdhanSoundResolver.resolveForPreview(
+                soundId = id,
+                useFajrVariant = useFajrVariant,
+                customRecordings = customRecordings,
+                customFilesDir = customDir,
+                downloadedMuezzins = downloadedMuezzins,
+                downloadedAdhanDir = downloadedDir,
+            )?.toUnifiedItem(
+                useFajrVariant = useFajrVariant,
+                downloadedMuezzins = downloadedMuezzins,
+            )
+        }
+    }
+
+    private fun AdhanAudioSource.toUnifiedItem(
+        useFajrVariant: Boolean,
+        downloadedMuezzins: List<DownloadedMuezzin>,
+    ): UnifiedAudioItem {
+        val variantLabel = if (useFajrVariant) "أذان الفجر" else "أذان الصلوات"
+        val itemId = "adhan:$soundId:${if (useFajrVariant) "fajr" else "normal"}"
+        return when (this) {
+            is AdhanAudioSource.BuiltInRaw -> UnifiedAudioItem(
+                id = itemId,
+                sourceType = UnifiedAudioSourceType.ADHAN_PREVIEW,
+                titleAr = displayNameAr,
+                subtitleAr = variantLabel,
+                isRawResource = true,
+                rawResId = rawResId,
+                soundId = soundId,
+                isFajrVariant = useFajrVariant,
+            )
+
+            is AdhanAudioSource.DownloadedFile -> {
+                val meta = downloadedMuezzins.firstOrNull { it.id == soundId }
+                UnifiedAudioItem(
+                    id = itemId,
+                    sourceType = UnifiedAudioSourceType.ADHAN_PREVIEW,
+                    titleAr = displayNameAr,
+                    subtitleAr = variantLabel,
+                    dataSource = file.absolutePath,
+                    isLocalFile = true,
+                    expectedSizeBytes = meta?.sizeFor(useFajrVariant) ?: 0L,
+                    expectedSha256 = meta?.sha256For(useFajrVariant).orEmpty(),
+                    soundId = soundId,
+                    isFajrVariant = useFajrVariant,
+                )
+            }
+
+            is AdhanAudioSource.CustomFile -> UnifiedAudioItem(
+                id = itemId,
+                sourceType = UnifiedAudioSourceType.ADHAN_PREVIEW,
+                titleAr = displayNameAr,
+                subtitleAr = "صوت مخصص",
+                dataSource = file.absolutePath,
+                isLocalFile = true,
+                soundId = soundId,
+                isFajrVariant = useFajrVariant,
+            )
+        }
     }
 
     fun startRecording(): String? {
@@ -386,5 +366,21 @@ class AdhanAudioManager(
         const val DRAFT_PREVIEW_KEY = "__draft_recording_preview__"
         private const val MIN_RECORDING_DURATION_MS = 900L
         private const val MAX_RECORDING_SECONDS = 300
+
+        private fun mapPreviewState(u: UnifiedAudioState): AdhanPreviewState {
+            val active = u.activeItem
+            return if (
+                active != null &&
+                active.sourceType == UnifiedAudioSourceType.ADHAN_PREVIEW &&
+                (u.isPlaying || u.isLoading)
+            ) {
+                AdhanPreviewState.Playing(
+                    soundId = active.soundId ?: active.id,
+                    isFajrVariant = active.isFajrVariant,
+                )
+            } else {
+                AdhanPreviewState.Idle
+            }
+        }
     }
 }

@@ -81,24 +81,32 @@ class IqamahAlertReceiver : BroadcastReceiver() {
             val body = appContext.getString(R.string.iqamah_notif_body)
             val soundUri = IqamahAlertScheduler.buildIqamahChimeUri(appContext)
 
-            val notification = NotificationCompat.Builder(
+            val coordinator = com.example.audio.CallAndFocusAudioCoordinator(appContext)
+            val inActiveCall = coordinator.isCallActive()
+
+            val builder = NotificationCompat.Builder(
                 appContext,
                 IqamahAlertScheduler.CHANNEL_IQAMAH_ALERT,
             )
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentTitle(title)
                 .setContentText(body)
-                .setSound(soundUri)
                 .setContentIntent(contentIntent)
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .build()
+
+            if (inActiveCall) {
+                builder.setSilent(true)
+                scheduleDeferredIqamahChimeAfterCall(appContext, soundUri, coordinator)
+            } else {
+                builder.setSound(soundUri)
+            }
 
             runCatching {
                 NotificationManagerCompat.from(appContext)
-                    .notify(IqamahAlertScheduler.NOTIFICATION_ID, notification)
+                    .notify(IqamahAlertScheduler.NOTIFICATION_ID, builder.build())
             }
         }
 
@@ -127,5 +135,68 @@ class IqamahAlertReceiver : BroadcastReceiver() {
                 nowEpochMs = nowEpochMs,
             )
         }
+    }
+
+    private fun scheduleDeferredIqamahChimeAfterCall(
+        appContext: Context,
+        soundUri: android.net.Uri,
+        coordinator: com.example.audio.CallAndFocusAudioCoordinator,
+    ) {
+        // Cancel any previously queued deferred chime so only the latest prayer chime fires after the call.
+        activeDeferredChimeListener?.let { prev ->
+            runCatching { coordinator.unregisterListener(prev) }
+        }
+        val deferredListener = object : com.example.audio.AudioInterruptionListener {
+            override fun onInterrupted(permanentLoss: Boolean) = Unit
+
+            override fun onInterruptionEnded() {
+                if (coordinator.isCallActive()) return
+                coordinator.unregisterListener(this)
+                if (activeDeferredChimeListener === this) {
+                    activeDeferredChimeListener = null
+                }
+                playGentleIqamahChime(appContext, soundUri)
+            }
+        }
+        activeDeferredChimeListener = deferredListener
+        coordinator.registerListener(deferredListener)
+    }
+
+    private fun playGentleIqamahChime(
+        appContext: Context,
+        soundUri: android.net.Uri,
+    ) {
+        runCatching {
+            val player = android.media.MediaPlayer().apply {
+                setAudioAttributes(
+                    android.media.AudioAttributes.Builder()
+                        .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                )
+                setDataSource(appContext, soundUri)
+                setOnPreparedListener { mp -> runCatching { mp.start() } }
+                setOnCompletionListener { mp -> runCatching { mp.release() } }
+                setOnErrorListener { mp, _, _ ->
+                    runCatching { mp.release() }
+                    true
+                }
+                prepareAsync()
+            }
+            // Ensure reference is held until playback completes or errors.
+            activeChimePlayer = player
+        }.onFailure {
+            runCatching {
+                android.media.RingtoneManager.getRingtone(appContext, soundUri)?.play()
+            }
+        }
+    }
+
+    companion object {
+        @Volatile
+        private var activeDeferredChimeListener: com.example.audio.AudioInterruptionListener? = null
+
+        @Volatile
+        private var activeChimePlayer: android.media.MediaPlayer? = null
     }
 }

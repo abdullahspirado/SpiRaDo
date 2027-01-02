@@ -26,6 +26,8 @@ object AdhanPlaybackTracker {
         publishCombinedState()
     }
 
+    fun isAlarmAdhanPlaying(): Boolean = alarmAdhanActive.get()
+
     fun isAdhanActive(): Boolean = alarmAdhanActive.get() || previewAdhanActive.get()
 
     fun resetForTest() {

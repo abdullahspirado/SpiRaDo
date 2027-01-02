@@ -22,6 +22,7 @@ import com.example.domain.model.AppThemeMode
 import com.example.notifications.GoodDeedsReminderScheduler
 import com.example.notifications.NextPrayerForegroundService
 import com.example.notifications.SalawatForegroundService
+import com.example.notifications.UnifiedAudioPlayerService
 import com.example.smarttasbeeh.SmartTasbeehController
 import com.example.smarttasbeeh.SmartTasbeehForegroundService
 import com.example.ui.NoorApp
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
     private var openSalawatFromNotification by mutableStateOf(false)
     private var openPrayerTabFromNotification by mutableStateOf(false)
     private var openSelfReflectionFromNotification by mutableStateOf(false)
+    private var openUnifiedPlayerFromNotification by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +56,9 @@ class MainActivity : ComponentActivity() {
         }
         if (intent?.getBooleanExtra(GoodDeedsReminderScheduler.EXTRA_OPEN_SELF_REFLECTION, false) == true) {
             openSelfReflectionFromNotification = true
+        }
+        if (intent?.getBooleanExtra(UnifiedAudioPlayerService.EXTRA_OPEN_UNIFIED_PLAYER, false) == true) {
+            openUnifiedPlayerFromNotification = true
         }
 
         setContent {
@@ -124,6 +129,8 @@ class MainActivity : ComponentActivity() {
                         onConsumeOpenPrayerTabTrigger = { openPrayerTabFromNotification = false },
                         openSelfReflectionTrigger = openSelfReflectionFromNotification,
                         onConsumeOpenSelfReflectionTrigger = { openSelfReflectionFromNotification = false },
+                        openUnifiedPlayerTrigger = openUnifiedPlayerFromNotification,
+                        onConsumeOpenUnifiedPlayerTrigger = { openUnifiedPlayerFromNotification = false },
                         wrapWithTheme = false,
                     )
                 }
@@ -158,6 +165,9 @@ class MainActivity : ComponentActivity() {
         }
         if (intent.getBooleanExtra(GoodDeedsReminderScheduler.EXTRA_OPEN_SELF_REFLECTION, false)) {
             openSelfReflectionFromNotification = true
+        }
+        if (intent.getBooleanExtra(UnifiedAudioPlayerService.EXTRA_OPEN_UNIFIED_PLAYER, false)) {
+            openUnifiedPlayerFromNotification = true
         }
     }
 

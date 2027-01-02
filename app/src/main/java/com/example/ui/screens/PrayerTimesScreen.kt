@@ -77,6 +77,8 @@ import com.example.audio.AdhanVoiceRecordingState
 import com.example.data.local.entities.PrayerAlertConfigEntity
 import com.example.data.local.entities.PrayerTime
 import com.example.domain.model.LocationMode
+import com.example.data.audio.AudioDownloadsUiState
+import com.example.domain.audio.DownloadableAudioItem
 import com.example.domain.model.UserPreferences
 import com.example.domain.prayer.IqamahCountdownResolver
 import com.example.domain.prayer.PrayerTimeCalculator
@@ -142,6 +144,12 @@ fun PrayerTimesScreen(
     onScheduleTestAdhan: () -> Unit = {},
     onToggleNextPrayerNotification: (Boolean) -> Unit = {},
     onNotificationPermissionGranted: () -> Unit = {},
+    audioDownloadsState: AudioDownloadsUiState? = null,
+    onRefreshAudioManifest: () -> Unit = {},
+    onDownloadAdhanItems: (List<DownloadableAudioItem>) -> Unit = {},
+    onDownloadAllAdhan: () -> Unit = {},
+    onConfirmMobileDataDownload: () -> Unit = {},
+    onDismissMobileDataConfirm: () -> Unit = {},
     onOpenSettings: () -> Unit = onOpenPrayerSettings,
 ) {
     val context = LocalContext.current
@@ -822,6 +830,12 @@ fun PrayerTimesScreen(
                         nextPrayerNotificationEnabled = preferences.nextPrayerNotificationEnabled,
                         onToggleNextPrayerNotification = onToggleNextPrayerNotification,
                         onNotificationPermissionGranted = onNotificationPermissionGranted,
+                        audioDownloadsState = audioDownloadsState,
+                        onRefreshAudioManifest = onRefreshAudioManifest,
+                        onDownloadAdhanItems = onDownloadAdhanItems,
+                        onDownloadAllAdhan = onDownloadAllAdhan,
+                        onConfirmMobileDataDownload = onConfirmMobileDataDownload,
+                        onDismissMobileDataConfirm = onDismissMobileDataConfirm,
                     )
                 }
 

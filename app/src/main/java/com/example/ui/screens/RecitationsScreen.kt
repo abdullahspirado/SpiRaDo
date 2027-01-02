@@ -351,17 +351,7 @@ fun RecitationsScreen(
                 }
             }
 
-            // Docked Player Bar when a surah is active
-            if (playbackState.hasActiveTrack) {
-                RecitationPlayerBar(
-                    state = playbackState,
-                    onTogglePause = { RecitationPlaybackService.togglePause(context) },
-                    onNext = { RecitationPlaybackService.playNext(context) },
-                    onPrevious = { RecitationPlaybackService.playPrevious(context) },
-                    onSeekTo = { positionMs -> RecitationPlaybackService.seekTo(context, positionMs) },
-                    onClose = { RecitationPlaybackService.stop(context) },
-                )
-            }
+            // Playback controls are shown globally by UnifiedMiniPlayerBar above bottom navigation.
         }
     }
 

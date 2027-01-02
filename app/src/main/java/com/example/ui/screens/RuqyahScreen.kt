@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -62,16 +63,30 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.data.audio.AudioDownloadsManager
+import com.example.data.audio.AudioDownloadsUiState
 import com.example.data.repository.RuqyahRepository
+import com.example.domain.audio.AudioDownloadCategory
+import com.example.domain.audio.AudioItemDownloadState
+import com.example.domain.audio.AudioManifestRuqyahEntry
+import com.example.domain.audio.AudioSizeFormatter
+import com.example.domain.audio.DownloadableAudioItem
 import com.example.domain.ruqyah.RuqyahAudioTrack
 import com.example.domain.ruqyah.RuqyahCatalogState
 import com.example.domain.ruqyah.RuqyahReadItem
+import com.example.domain.ruqyah.RuqyahReciter
 import com.example.domain.ruqyah.RuqyahRepeatStages
 import com.example.domain.ruqyah.RuqyahRepeatState
 import com.example.notifications.RuqyahPlaybackService
 import com.example.notifications.RuqyahPlaybackStatus
+import com.example.ui.components.DownloadAllManifestButton
 import com.example.ui.components.Hoda3DIcons
 import com.example.ui.components.HodaAssetIcon
+import com.example.ui.components.InlineAudioDownloadProgress
+import com.example.ui.components.InlineAudioErrorAndRetry
+import com.example.ui.components.InlineAudioListenButton
+import com.example.ui.components.InlineAudioMobileDataDialog
+import com.example.ui.components.OfflineManifestNoticeBanner
 import com.example.ui.theme.hoda.AmiriQuranFontFamily
 import com.example.ui.theme.hoda.HodaIslamicCardFrame
 import com.example.ui.theme.hoda.HodaTheme
@@ -94,6 +109,12 @@ fun RuqyahScreen(
     onChangeFontSizeSp: (Int) -> Unit,
     onBack: () -> Unit,
     overridePlaybackStatus: RuqyahPlaybackStatus? = null,
+    audioDownloadsState: AudioDownloadsUiState? = null,
+    onRefreshAudioManifest: () -> Unit = {},
+    onDownloadRuqyahItem: (DownloadableAudioItem) -> Unit = {},
+    onDownloadAllRuqyah: () -> Unit = {},
+    onConfirmMobileDataDownload: () -> Unit = {},
+    onDismissMobileDataConfirm: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
@@ -231,6 +252,7 @@ fun RuqyahScreen(
                     } else {
                         RuqyahAudioSection(
                             catalog = audioCatalog,
+                            audioDownloadsState = audioDownloadsState,
                             selectedReciterId = resolvedReciter?.id,
                             repeatEnabled = repeatEnabled,
                             playbackStatus = playbackStatus,
@@ -257,12 +279,21 @@ fun RuqyahScreen(
                             },
                             onTogglePause = { RuqyahPlaybackService.togglePause(context) },
                             onStop = { RuqyahPlaybackService.stop(context) },
+                            onRefreshAudioManifest = onRefreshAudioManifest,
+                            onDownloadRuqyahItem = onDownloadRuqyahItem,
+                            onDownloadAllRuqyah = onDownloadAllRuqyah,
                         )
                     }
                 }
             }
         }
     }
+
+    InlineAudioMobileDataDialog(
+        state = audioDownloadsState,
+        onConfirm = onConfirmMobileDataDownload,
+        onDismiss = onDismissMobileDataConfirm,
+    )
 }
 
 @Composable
@@ -609,9 +640,23 @@ private fun RuqyahSectionHeader(
     }
 }
 
+private data class UnifiedRuqyahReciterRowModel(
+    val id: String,
+    val nameAr: String,
+    val playableReciter: RuqyahReciter?,
+    val manifestEntry: AudioManifestRuqyahEntry?,
+    val downloadItem: DownloadableAudioItem?,
+    val downloadState: AudioItemDownloadState,
+    val isBundled: Boolean,
+) {
+    val isReadyToPlay: Boolean
+        get() = playableReciter != null && playableReciter.tracks.isNotEmpty()
+}
+
 @Composable
 private fun RuqyahAudioSection(
     catalog: RuqyahCatalogState,
+    audioDownloadsState: AudioDownloadsUiState?,
     selectedReciterId: String?,
     repeatEnabled: Boolean,
     playbackStatus: RuqyahPlaybackStatus,
@@ -620,9 +665,78 @@ private fun RuqyahAudioSection(
     onPlayTrack: (RuqyahAudioTrack) -> Unit,
     onTogglePause: () -> Unit,
     onStop: () -> Unit,
+    onRefreshAudioManifest: () -> Unit,
+    onDownloadRuqyahItem: (DownloadableAudioItem) -> Unit,
+    onDownloadAllRuqyah: () -> Unit,
 ) {
     val spacing = HodaTheme.spacing
     val colors = HodaTheme.colors
+
+    val unifiedReciters = remember(catalog.reciters, audioDownloadsState?.manifest, audioDownloadsState?.itemStates) {
+        val itemStates = audioDownloadsState?.itemStates.orEmpty()
+        val manifestMap = audioDownloadsState?.manifest?.ruqyah.orEmpty().associateBy { it.id }
+        val byId = LinkedHashMap<String, UnifiedRuqyahReciterRowModel>()
+
+        // 1. Add bundled + verified downloaded reciters from catalog
+        catalog.reciters.forEach { reciter ->
+            val manifestEntry = manifestMap[reciter.id]
+            val downloadItem = manifestEntry?.let { entry ->
+                DownloadableAudioItem(
+                    key = AudioDownloadsManager.ruqyahKey(entry.id),
+                    category = AudioDownloadCategory.RUQYAH,
+                    itemId = entry.id,
+                    authorAr = entry.author,
+                    variantLabelAr = "الرقية الكاملة",
+                    fileEntry = entry.file,
+                )
+            }
+            val isBundled = reciter.tracks.any { it.localFilePath.isNullOrBlank() }
+            val state = downloadItem?.let { itemStates[it.key] }
+                ?: AudioItemDownloadState.Downloaded(reciter.tracks.firstOrNull()?.expectedSizeBytes ?: 0L)
+            byId[reciter.id] = UnifiedRuqyahReciterRowModel(
+                id = reciter.id,
+                nameAr = reciter.nameAr,
+                playableReciter = reciter,
+                manifestEntry = manifestEntry,
+                downloadItem = downloadItem,
+                downloadState = state,
+                isBundled = isBundled,
+            )
+        }
+
+        // 2. Append all manifest reciters that are NOT yet downloaded/playable
+        audioDownloadsState?.manifest?.ruqyah.orEmpty().forEach { entry ->
+            if (byId.containsKey(entry.id)) return@forEach
+            val downloadItem = DownloadableAudioItem(
+                key = AudioDownloadsManager.ruqyahKey(entry.id),
+                category = AudioDownloadCategory.RUQYAH,
+                itemId = entry.id,
+                authorAr = entry.author,
+                variantLabelAr = "الرقية الكاملة",
+                fileEntry = entry.file,
+            )
+            val rawState = itemStates[downloadItem.key] ?: AudioItemDownloadState.NotDownloaded
+            byId[entry.id] = UnifiedRuqyahReciterRowModel(
+                id = entry.id,
+                nameAr = entry.author,
+                playableReciter = null,
+                manifestEntry = entry,
+                downloadItem = downloadItem,
+                downloadState = rawState,
+                isBundled = false,
+            )
+        }
+
+        byId.values.toList()
+    }
+
+    val hasPendingManifestDownloads = remember(unifiedReciters) {
+        unifiedReciters.any { row ->
+            !row.isReadyToPlay &&
+                row.downloadItem != null &&
+                row.downloadState !is AudioItemDownloadState.Downloading
+        }
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -631,7 +745,7 @@ private fun RuqyahAudioSection(
         contentPadding = PaddingValues(horizontal = spacing.xl, vertical = spacing.md),
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
-        if (catalog.isLoading) {
+        if (catalog.isLoading && unifiedReciters.isEmpty()) {
             item {
                 Box(
                     modifier = Modifier
@@ -645,7 +759,43 @@ private fun RuqyahAudioSection(
             return@LazyColumn
         }
 
-        if (!catalog.hasPlayableTracks) {
+        if (audioDownloadsState != null &&
+            (audioDownloadsState.isUsingOfflineManifest || !audioDownloadsState.manifestErrorAr.isNullOrBlank())
+        ) {
+            item(key = "ruqyah_offline_notice") {
+                OfflineManifestNoticeBanner(
+                    messageAr = audioDownloadsState.manifestErrorAr
+                        ?: stringResource(R.string.audio_inline_offline_list_notice),
+                    isRefreshing = audioDownloadsState.isLoadingManifest,
+                    bannerTag = "ruqyah_offline_manifest_banner",
+                    refreshButtonTag = "ruqyah_refresh_manifest_button",
+                    onRefresh = onRefreshAudioManifest,
+                )
+            }
+        } else if (audioDownloadsState?.isLoadingManifest == true && audioDownloadsState.manifest == null) {
+            item(key = "ruqyah_manifest_loading") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = spacing.xs)
+                        .testTag("ruqyah_manifest_loading"),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                    )
+                    Text(
+                        text = "جارٍ تحميل قائمة القراء…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+
+        if (unifiedReciters.isEmpty()) {
             item {
                 HodaIslamicCardFrame(
                     modifier = Modifier
@@ -678,18 +828,31 @@ private fun RuqyahAudioSection(
         }
 
         item {
-            Text(
-                text = stringResource(R.string.ruqyah_select_reciter),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.ruqyah_select_reciter),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f),
+                )
+                if (hasPendingManifestDownloads) {
+                    DownloadAllManifestButton(
+                        testTag = "ruqyah_download_all_button",
+                        onClick = onDownloadAllRuqyah,
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(spacing.sm))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                items(catalog.reciters, key = { it.id }) { reciter ->
+                items(unifiedReciters, key = { it.id }) { reciter ->
                     FilterChip(
                         selected = reciter.id == selectedReciterId,
-                        onClick = { onSelectReciter(reciter.id) },
+                        onClick = { if (reciter.isReadyToPlay) onSelectReciter(reciter.id) },
                         label = { Text(reciter.nameAr, fontWeight = FontWeight.Bold) },
                         shape = HodaTheme.shapes.chip,
                         modifier = Modifier.testTag("ruqyah_reciter_chip_${reciter.id}"),
@@ -739,83 +902,272 @@ private fun RuqyahAudioSection(
             }
         }
 
-        val activeReciter = catalog.reciters.firstOrNull { it.id == selectedReciterId }
-            ?: catalog.reciters.first()
+        // Unified list of ALL Ruqyah reciters (bundled + downloaded + manifest not yet downloaded)
+        items(unifiedReciters, key = { "reciter_row_${it.id}" }) { row ->
+            val playableTrack = row.playableReciter?.tracks?.firstOrNull()
+            val isThisActive = playableTrack != null && playbackStatus.activeTrackId == playableTrack.id
+            val isSelected = row.id == selectedReciterId
+            val state = row.downloadState
 
-        items(activeReciter.tracks, key = { it.id }) { track ->
-            val isThisActive = playbackStatus.activeTrackId == track.id
             HodaIslamicCardFrame(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .testTag("ruqyah_track_card_${track.id}"),
+                    .testTag("ruqyah_reciter_row_${row.id}"),
                 containerColor = if (isThisActive) {
                     colors.PrimaryEmerald
                 } else {
                     MaterialTheme.colorScheme.surface
                 },
                 isOnDarkSurface = isThisActive || HodaTheme.isDark,
-                onClick = {
-                    if (isThisActive && (playbackStatus.isPlaying || playbackStatus.isPaused)) {
-                        onTogglePause()
-                    } else {
-                        onPlayTrack(track)
+                onClick = if (playableTrack != null) {
+                    {
+                        onSelectReciter(row.id)
+                        if (isThisActive && (playbackStatus.isPlaying || playbackStatus.isPaused)) {
+                            onTogglePause()
+                        } else {
+                            onPlayTrack(playableTrack)
+                        }
                     }
+                } else {
+                    null
                 },
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(spacing.lg),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.md),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(spacing.sm),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(spacing.minTouchTarget)
-                            .clip(HodaTheme.shapes.circle)
-                            .background(
-                                if (isThisActive) colors.MutedGold else MaterialTheme.colorScheme.primaryContainer,
-                            ),
-                        contentAlignment = Alignment.Center,
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        when {
-                            isThisActive && playbackStatus.isLoading -> {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(spacing.xl),
-                                    color = colors.PrimaryEmerald,
-                                    strokeWidth = spacing.hairline + spacing.hairline,
-                                )
+                        Box(
+                            modifier = Modifier
+                                .size(spacing.minTouchTarget)
+                                .clip(HodaTheme.shapes.circle)
+                                .background(
+                                    when {
+                                        isThisActive -> colors.MutedGold
+                                        row.isReadyToPlay -> MaterialTheme.colorScheme.primaryContainer
+                                        else -> MaterialTheme.colorScheme.surfaceVariant
+                                    },
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            when {
+                                isThisActive && playbackStatus.isLoading -> {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(spacing.xl),
+                                        color = colors.PrimaryEmerald,
+                                        strokeWidth = spacing.hairline + spacing.hairline,
+                                    )
+                                }
+                                isThisActive && playbackStatus.isPlaying -> {
+                                    HodaAssetIcon(
+                                        assetName = Hoda3DIcons.SOUND_WAVE,
+                                        contentDescription = null,
+                                        size = 24.dp,
+                                    )
+                                }
+                                row.isReadyToPlay -> {
+                                    HodaAssetIcon(
+                                        assetName = Hoda3DIcons.PLAY,
+                                        contentDescription = null,
+                                        size = 24.dp,
+                                    )
+                                }
+                                else -> {
+                                    HodaAssetIcon(
+                                        assetName = Hoda3DIcons.HEADPHONE,
+                                        contentDescription = null,
+                                        size = 24.dp,
+                                    )
+                                }
                             }
+                        }
 
-                            isThisActive && playbackStatus.isPlaying -> {
-                                HodaAssetIcon(
-                                    assetName = Hoda3DIcons.SOUND_WAVE,
-                                    contentDescription = null,
-                                    size = 24.dp,
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    text = row.nameAr,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = if (isSelected || row.isReadyToPlay) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isThisActive) colors.OnEmerald else MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f, fill = false),
                                 )
+                                if (row.isReadyToPlay) {
+                                    HodaAssetIcon(
+                                        assetName = Hoda3DIcons.CHECK,
+                                        contentDescription = stringResource(R.string.audio_inline_downloaded_badge),
+                                        size = 18.dp,
+                                        modifier = Modifier.testTag("ruqyah_reciter_check_${row.id}"),
+                                    )
+                                }
                             }
-
-                            else -> {
-                                HodaAssetIcon(
-                                    assetName = Hoda3DIcons.PLAY,
-                                    contentDescription = null,
-                                    size = 24.dp,
+                            val subtitle = when {
+                                row.isReadyToPlay && row.isBundled ->
+                                    stringResource(R.string.audio_inline_available_offline)
+                                row.isReadyToPlay ->
+                                    "${stringResource(R.string.audio_inline_downloaded_badge)} • ${stringResource(R.string.audio_inline_ready_play_desc)}"
+                                state is AudioItemDownloadState.Downloading -> ""
+                                state is AudioItemDownloadState.Failed -> ""
+                                row.manifestEntry != null -> stringResource(
+                                    R.string.audio_inline_not_downloaded_size_fmt,
+                                    AudioSizeFormatter.formatArabicBytes(row.manifestEntry.file.size),
+                                )
+                                else -> ""
+                            }
+                            if (subtitle.isNotEmpty()) {
+                                Text(
+                                    text = subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isThisActive) colors.OnEmeraldMuted else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
+
+                        when {
+                            playableTrack != null -> {
+                                InlineAudioListenButton(
+                                    isPlaying = isThisActive && playbackStatus.isPlaying,
+                                    contentDescriptionAr = if (isThisActive && playbackStatus.isPlaying) {
+                                        stringResource(R.string.ruqyah_pause_cd)
+                                    } else {
+                                        stringResource(R.string.ruqyah_play_cd)
+                                    },
+                                    buttonTag = "ruqyah_play_reciter_${row.id}",
+                                    isOnDarkSurface = isThisActive,
+                                    onClick = {
+                                        onSelectReciter(row.id)
+                                        if (isThisActive && (playbackStatus.isPlaying || playbackStatus.isPaused)) {
+                                            onTogglePause()
+                                        } else {
+                                            onPlayTrack(playableTrack)
+                                        }
+                                    },
+                                )
+                            }
+                            state is AudioItemDownloadState.Downloading -> Unit
+                            state is AudioItemDownloadState.Failed -> Unit
+                            row.downloadItem != null -> {
+                                Button(
+                                    onClick = { onDownloadRuqyahItem(row.downloadItem) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                    modifier = Modifier
+                                        .heightIn(min = 48.dp)
+                                        .testTag("ruqyah_download_button_${row.id}"),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.audio_inline_download_button),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 2,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                        }
                     }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = track.titleAr,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isThisActive) colors.OnEmerald else MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = track.reciterNameAr,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (isThisActive) colors.OnEmeraldMuted else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+
+                    if (!row.isReadyToPlay) {
+                        when (state) {
+                            is AudioItemDownloadState.Downloading -> {
+                                InlineAudioDownloadProgress(
+                                    progressPercent = state.progressPercent,
+                                    progressTag = "ruqyah_progress_${row.id}",
+                                )
+                            }
+                            is AudioItemDownloadState.Failed -> {
+                                val itemToRetry = row.downloadItem
+                                if (itemToRetry != null) {
+                                    InlineAudioErrorAndRetry(
+                                        errorMessageAr = state.messageAr,
+                                        errorTag = "ruqyah_error_${row.id}",
+                                        retryButtonTag = "ruqyah_retry_button_${row.id}",
+                                        onRetry = { onDownloadRuqyahItem(itemToRetry) },
+                                    )
+                                }
+                            }
+                            else -> Unit
+                        }
+                    }
+                }
+            }
+        }
+
+        // Extra tracks for the selected reciter if a reciter happens to have more than 1 track
+        val activeReciter = catalog.reciters.firstOrNull { it.id == selectedReciterId }
+            ?: catalog.reciters.firstOrNull()
+        val extraTracks = activeReciter?.tracks?.drop(1).orEmpty()
+        if (extraTracks.isNotEmpty()) {
+            items(extraTracks, key = { it.id }) { track ->
+                val isThisActive = playbackStatus.activeTrackId == track.id
+                HodaIslamicCardFrame(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("ruqyah_track_card_${track.id}"),
+                    containerColor = if (isThisActive) {
+                        colors.PrimaryEmerald
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
+                    isOnDarkSurface = isThisActive || HodaTheme.isDark,
+                    onClick = {
+                        if (isThisActive && (playbackStatus.isPlaying || playbackStatus.isPaused)) {
+                            onTogglePause()
+                        } else {
+                            onPlayTrack(track)
+                        }
+                    },
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(spacing.lg),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(spacing.minTouchTarget)
+                                .clip(HodaTheme.shapes.circle)
+                                .background(
+                                    if (isThisActive) colors.MutedGold else MaterialTheme.colorScheme.primaryContainer,
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            HodaAssetIcon(
+                                assetName = if (isThisActive && playbackStatus.isPlaying) {
+                                    Hoda3DIcons.SOUND_WAVE
+                                } else {
+                                    Hoda3DIcons.PLAY
+                                },
+                                contentDescription = null,
+                                size = 24.dp,
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = track.titleAr,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isThisActive) colors.OnEmerald else MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = track.reciterNameAr,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isThisActive) colors.OnEmeraldMuted else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }

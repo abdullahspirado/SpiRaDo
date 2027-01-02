@@ -296,7 +296,7 @@ class AdhanPlaybackService : Service() {
     }
 
     private fun handleAudioInterrupted(permanentLoss: Boolean) {
-        if (permanentLoss) {
+        if (permanentLoss && !callCoordinator.isCallActive()) {
             stopPlaybackAndSelf()
             return
         }

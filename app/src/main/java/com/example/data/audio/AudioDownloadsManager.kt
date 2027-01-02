@@ -56,6 +56,7 @@ data class AudioDownloadsUiState(
     val wifiOnlyEnabled: Boolean = true,
     val totalDownloadedBytes: Long = 0L,
     val pendingMobileDataConfirm: DownloadableAudioItem? = null,
+    val pendingMobileDataBatch: List<DownloadableAudioItem> = emptyList(),
 )
 
 /**
@@ -215,7 +216,10 @@ class AudioDownloadsManager(
             return
         }
 
-        _uiState.value = _uiState.value.copy(pendingMobileDataConfirm = null)
+        _uiState.value = _uiState.value.copy(
+            pendingMobileDataConfirm = null,
+            pendingMobileDataBatch = emptyList(),
+        )
         val job = externalScope.launch {
             downloadItemInternal(item)
         }
@@ -225,14 +229,74 @@ class AudioDownloadsManager(
         }
     }
 
+    fun requestDownloadBatch(
+        items: List<DownloadableAudioItem>,
+        allowMobileDataOnce: Boolean = false,
+    ) {
+        val currentStates = _uiState.value.itemStates
+        val targets = items.distinctBy { it.key }.filter { item ->
+            val state = currentStates[item.key]
+            state !is AudioItemDownloadState.Downloading &&
+                state !is AudioItemDownloadState.Downloaded
+        }
+        if (targets.isEmpty()) return
+        if (targets.size == 1) {
+            requestDownload(targets.first(), allowMobileDataOnce = allowMobileDataOnce)
+            return
+        }
+
+        val networkType = networkStatusProvider()
+        if (networkType == AudioNetworkType.NONE) {
+            targets.forEach { item ->
+                updateItemState(item.key, AudioItemDownloadState.Failed("لا يوجد اتصال بالإنترنت، حاول تاني"))
+            }
+            return
+        }
+        if (networkType == AudioNetworkType.CELLULAR &&
+            _uiState.value.wifiOnlyEnabled &&
+            !allowMobileDataOnce
+        ) {
+            _uiState.value = _uiState.value.copy(
+                pendingMobileDataConfirm = targets.first(),
+                pendingMobileDataBatch = targets,
+            )
+            return
+        }
+
+        _uiState.value = _uiState.value.copy(
+            pendingMobileDataConfirm = null,
+            pendingMobileDataBatch = emptyList(),
+        )
+        targets.forEach { item ->
+            val job = externalScope.launch {
+                downloadItemInternal(item)
+            }
+            activeJobs[item.key] = job
+            job.invokeOnCompletion {
+                activeJobs.remove(item.key, job)
+            }
+        }
+    }
+
     fun confirmMobileDataDownload() {
-        val pending = _uiState.value.pendingMobileDataConfirm ?: return
-        _uiState.value = _uiState.value.copy(pendingMobileDataConfirm = null)
-        requestDownload(pending, allowMobileDataOnce = true)
+        val batch = _uiState.value.pendingMobileDataBatch
+        val pending = _uiState.value.pendingMobileDataConfirm
+        _uiState.value = _uiState.value.copy(
+            pendingMobileDataConfirm = null,
+            pendingMobileDataBatch = emptyList(),
+        )
+        if (batch.isNotEmpty()) {
+            requestDownloadBatch(batch, allowMobileDataOnce = true)
+        } else if (pending != null) {
+            requestDownload(pending, allowMobileDataOnce = true)
+        }
     }
 
     fun dismissMobileDataConfirm() {
-        _uiState.value = _uiState.value.copy(pendingMobileDataConfirm = null)
+        _uiState.value = _uiState.value.copy(
+            pendingMobileDataConfirm = null,
+            pendingMobileDataBatch = emptyList(),
+        )
     }
 
     suspend fun downloadItemBlocking(item: DownloadableAudioItem): Boolean =

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -59,9 +60,16 @@ import com.example.R
 import com.example.audio.AdhanAudioManager
 import com.example.audio.AdhanPreviewState
 import com.example.audio.AdhanVoiceRecordingState
+import com.example.data.audio.AudioDownloadsManager
+import com.example.data.audio.AudioDownloadsUiState
 import com.example.domain.adhan.AdhanSoundPreferences
 import com.example.domain.adhan.BuiltInMuezzin
 import com.example.domain.adhan.CustomAdhanRecording
+import com.example.domain.audio.AudioDownloadCategory
+import com.example.domain.audio.AudioItemDownloadState
+import com.example.domain.audio.AudioManifestAdhanEntry
+import com.example.domain.audio.AudioSizeFormatter
+import com.example.domain.audio.DownloadableAudioItem
 import com.example.domain.prayer.PrayerType
 import com.example.ui.theme.NoorGold
 import com.example.ui.theme.NoorGoldLight
@@ -103,6 +111,12 @@ fun AdhanSoundSectionCard(
     nextPrayerNotificationEnabled: Boolean = true,
     onToggleNextPrayerNotification: (Boolean) -> Unit = {},
     onNotificationPermissionGranted: () -> Unit = {},
+    audioDownloadsState: AudioDownloadsUiState? = null,
+    onRefreshAudioManifest: () -> Unit = {},
+    onDownloadAdhanItems: (List<DownloadableAudioItem>) -> Unit = {},
+    onDownloadAllAdhan: () -> Unit = {},
+    onConfirmMobileDataDownload: () -> Unit = {},
+    onDismissMobileDataConfirm: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -385,12 +399,81 @@ fun AdhanSoundSectionCard(
                 }
             }
 
-            // Built-in 5 muezzins list
-            Text(
-                text = "المؤذنون المتاحون",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            // Built-in + full manifest muezzins list
+            val builtInIds = remember { BuiltInMuezzin.entries.map { it.id }.toSet() }
+            val manifestAdhanEntries = remember(audioDownloadsState?.manifest, builtInIds) {
+                audioDownloadsState?.manifest?.adhan.orEmpty()
+                    .filter { it.id !in builtInIds }
+            }
+            val manifestAdhanIds = remember(manifestAdhanEntries) {
+                manifestAdhanEntries.map { it.id }.toSet()
+            }
+            val hasPendingManifestDownloads = remember(
+                manifestAdhanEntries,
+                audioDownloadsState?.itemStates,
+                adhanPreferences.downloadedMuezzins,
+            ) {
+                manifestAdhanEntries.any { entry ->
+                    val status = resolveManifestMuezzinStatus(
+                        entry = entry,
+                        itemStates = audioDownloadsState?.itemStates.orEmpty(),
+                        downloadedFallback = adhanPreferences.downloadedMuezzins.firstOrNull { it.id == entry.id },
+                    )
+                    !status.bothDownloaded && !status.isAnyDownloading
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "المؤذنون المتاحون",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                if (hasPendingManifestDownloads) {
+                    DownloadAllManifestButton(
+                        testTag = "adhan_download_all_button",
+                        onClick = onDownloadAllAdhan,
+                    )
+                }
+            }
+
+            if (audioDownloadsState != null &&
+                (audioDownloadsState.isUsingOfflineManifest || !audioDownloadsState.manifestErrorAr.isNullOrBlank())
+            ) {
+                OfflineManifestNoticeBanner(
+                    messageAr = audioDownloadsState.manifestErrorAr
+                        ?: stringResource(R.string.audio_inline_offline_list_notice),
+                    isRefreshing = audioDownloadsState.isLoadingManifest,
+                    bannerTag = "adhan_offline_manifest_banner",
+                    refreshButtonTag = "adhan_refresh_manifest_button",
+                    onRefresh = onRefreshAudioManifest,
+                )
+            } else if (audioDownloadsState?.isLoadingManifest == true && audioDownloadsState.manifest == null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                        .testTag("adhan_manifest_loading"),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                    )
+                    Text(
+                        text = "جارٍ تحميل قائمة المؤذنين…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
 
             BuiltInMuezzin.entries.forEach { muezzin ->
                 val isSelected = if (selectedPrayer == null) {
@@ -411,9 +494,10 @@ fun AdhanSoundSectionCard(
 
                 val subtitle = buildString {
                     if (muezzin == BuiltInMuezzin.DEFAULT) {
-                        append("الافتراضي")
+                        append("الافتراضي • ")
+                        append(stringResource(R.string.audio_inline_available_offline))
                     } else {
-                        append("متاح دون إنترنت")
+                        append(stringResource(R.string.audio_inline_available_offline))
                     }
                     if (selectedPrayer == PrayerType.FAJR) {
                         append(" • نسخة الفجر")
@@ -425,8 +509,10 @@ fun AdhanSoundSectionCard(
                     subtitleAr = subtitle,
                     selected = isSelected && isExplicitlySelected,
                     isPlayingPreview = isPlayingPreview,
+                    showCheckMark = true,
                     showDelete = false,
                     rowTag = "adhan_muezzin_row_${muezzin.id}",
+                    checkTag = "adhan_muezzin_check_${muezzin.id}",
                     previewButtonTag = "adhan_preview_button_${muezzin.id}",
                     deleteButtonTag = "",
                     onSelect = {
@@ -443,52 +529,116 @@ fun AdhanSoundSectionCard(
                 )
             }
 
-            adhanPreferences.downloadedMuezzins.forEach { muezzin ->
+            // Show ALL muezzins present in audio_manifest.json (downloaded, downloading, failed, or not downloaded)
+            manifestAdhanEntries.forEach { entry ->
+                val fallback = adhanPreferences.downloadedMuezzins.firstOrNull { it.id == entry.id }
+                val status = resolveManifestMuezzinStatus(
+                    entry = entry,
+                    itemStates = audioDownloadsState?.itemStates.orEmpty(),
+                    downloadedFallback = fallback,
+                )
                 val isSelected = if (selectedPrayer == null) {
-                    adhanPreferences.normalizedGlobalSoundId == muezzin.id
+                    adhanPreferences.normalizedGlobalSoundId == entry.id
                 } else {
-                    adhanPreferences.overrideFor(selectedPrayer) == muezzin.id ||
+                    adhanPreferences.overrideFor(selectedPrayer) == entry.id ||
                         (!adhanPreferences.hasCustomOverrideFor(selectedPrayer) &&
-                            adhanPreferences.normalizedGlobalSoundId == muezzin.id)
+                            adhanPreferences.normalizedGlobalSoundId == entry.id)
                 }
                 val isExplicitlySelected = if (selectedPrayer == null) {
-                    adhanPreferences.normalizedGlobalSoundId == muezzin.id
+                    adhanPreferences.normalizedGlobalSoundId == entry.id
                 } else {
-                    adhanPreferences.effectiveSoundIdFor(selectedPrayer) == muezzin.id
+                    adhanPreferences.effectiveSoundIdFor(selectedPrayer) == entry.id
                 }
                 val isPlayingPreview = previewState is AdhanPreviewState.Playing &&
-                    previewState.soundId == muezzin.id &&
+                    previewState.soundId == entry.id &&
                     previewState.isFajrVariant == useFajrVariantForPreview
 
-                val subtitle = buildString {
-                    append(muezzin.availabilitySummaryAr())
-                    if (selectedPrayer == PrayerType.FAJR && muezzin.hasFajr) {
-                        append(" • نسخة الفجر")
-                    }
+                val canSelect = if (selectedPrayer == PrayerType.FAJR) {
+                    status.fajrDownloaded || status.normalDownloaded
+                } else {
+                    status.normalDownloaded
+                }
+                val canPreview = if (selectedPrayer == PrayerType.FAJR) {
+                    status.fajrDownloaded
+                } else {
+                    status.normalDownloaded
                 }
 
-                MuezzinSelectionRow(
-                    titleAr = muezzin.displayNameAr,
-                    subtitleAr = subtitle,
-                    selected = isSelected && isExplicitlySelected,
+                ManifestMuezzinRow(
+                    entry = entry,
+                    status = status,
+                    selected = isSelected && isExplicitlySelected && canSelect,
+                    canSelect = canSelect,
+                    canPreview = canPreview,
+                    isFajrScope = selectedPrayer == PrayerType.FAJR,
                     isPlayingPreview = isPlayingPreview,
-                    showDelete = false,
-                    rowTag = "adhan_muezzin_row_${muezzin.id}",
-                    previewButtonTag = "adhan_preview_button_${muezzin.id}",
-                    deleteButtonTag = "",
                     onSelect = {
                         if (selectedPrayer == null) {
-                            onSetGlobalSound(muezzin.id)
+                            onSetGlobalSound(entry.id)
                         } else {
-                            onSetPrayerSound(selectedPrayer, muezzin.id)
+                            onSetPrayerSound(selectedPrayer, entry.id)
                         }
                     },
                     onTogglePreview = {
-                        onTogglePreview(muezzin.id, useFajrVariantForPreview)
+                        onTogglePreview(entry.id, useFajrVariantForPreview)
                     },
-                    onDelete = {},
+                    onDownload = {
+                        onDownloadAdhanItems(status.missingItems.ifEmpty { status.allItems })
+                    },
                 )
             }
+
+            // Fallback: show any already-downloaded muezzins not listed in the current manifest
+            adhanPreferences.downloadedMuezzins
+                .filter { it.id !in manifestAdhanIds && it.id !in builtInIds }
+                .forEach { muezzin ->
+                    val isSelected = if (selectedPrayer == null) {
+                        adhanPreferences.normalizedGlobalSoundId == muezzin.id
+                    } else {
+                        adhanPreferences.overrideFor(selectedPrayer) == muezzin.id ||
+                            (!adhanPreferences.hasCustomOverrideFor(selectedPrayer) &&
+                                adhanPreferences.normalizedGlobalSoundId == muezzin.id)
+                    }
+                    val isExplicitlySelected = if (selectedPrayer == null) {
+                        adhanPreferences.normalizedGlobalSoundId == muezzin.id
+                    } else {
+                        adhanPreferences.effectiveSoundIdFor(selectedPrayer) == muezzin.id
+                    }
+                    val isPlayingPreview = previewState is AdhanPreviewState.Playing &&
+                        previewState.soundId == muezzin.id &&
+                        previewState.isFajrVariant == useFajrVariantForPreview
+
+                    val subtitle = buildString {
+                        append(muezzin.availabilitySummaryAr())
+                        if (selectedPrayer == PrayerType.FAJR && muezzin.hasFajr) {
+                            append(" • نسخة الفجر")
+                        }
+                    }
+
+                    MuezzinSelectionRow(
+                        titleAr = muezzin.displayNameAr,
+                        subtitleAr = subtitle,
+                        selected = isSelected && isExplicitlySelected,
+                        isPlayingPreview = isPlayingPreview,
+                        showCheckMark = true,
+                        showDelete = false,
+                        rowTag = "adhan_muezzin_row_${muezzin.id}",
+                        checkTag = "adhan_muezzin_check_${muezzin.id}",
+                        previewButtonTag = "adhan_preview_button_${muezzin.id}",
+                        deleteButtonTag = "",
+                        onSelect = {
+                            if (selectedPrayer == null) {
+                                onSetGlobalSound(muezzin.id)
+                            } else {
+                                onSetPrayerSound(selectedPrayer, muezzin.id)
+                            }
+                        },
+                        onTogglePreview = {
+                            onTogglePreview(muezzin.id, useFajrVariantForPreview)
+                        },
+                        onDelete = {},
+                    )
+                }
 
             // Custom uploaded or microphone-recorded Adhan list
             if (adhanPreferences.customRecordings.isNotEmpty()) {
@@ -725,6 +875,261 @@ fun AdhanSoundSectionCard(
             },
         )
     }
+
+    InlineAudioMobileDataDialog(
+        state = audioDownloadsState,
+        onConfirm = onConfirmMobileDataDownload,
+        onDismiss = onDismissMobileDataConfirm,
+    )
+}
+
+private data class ManifestMuezzinUiStatus(
+    val allItems: List<DownloadableAudioItem>,
+    val missingItems: List<DownloadableAudioItem>,
+    val normalDownloaded: Boolean,
+    val fajrDownloaded: Boolean,
+    val isAnyDownloading: Boolean,
+    val progressPercent: Int,
+    val failedMessageAr: String?,
+) {
+    val bothDownloaded: Boolean get() = normalDownloaded && fajrDownloaded
+    val anyDownloaded: Boolean get() = normalDownloaded || fajrDownloaded
+}
+
+private fun resolveManifestMuezzinStatus(
+    entry: AudioManifestAdhanEntry,
+    itemStates: Map<String, AudioItemDownloadState>,
+    downloadedFallback: com.example.domain.adhan.DownloadedMuezzin?,
+): ManifestMuezzinUiStatus {
+    val normalItem = DownloadableAudioItem(
+        key = AudioDownloadsManager.adhanNormalKey(entry.id),
+        category = AudioDownloadCategory.ADHAN_NORMAL,
+        itemId = entry.id,
+        authorAr = entry.author,
+        variantLabelAr = "العادي",
+        fileEntry = entry.normal,
+    )
+    val fajrItem = DownloadableAudioItem(
+        key = AudioDownloadsManager.adhanFajrKey(entry.id),
+        category = AudioDownloadCategory.ADHAN_FAJR,
+        itemId = entry.id,
+        authorAr = entry.author,
+        variantLabelAr = "الفجر",
+        fileEntry = entry.fajr,
+    )
+    val normalState = itemStates[normalItem.key]
+    val fajrState = itemStates[fajrItem.key]
+
+    val normalDownloaded = normalState is AudioItemDownloadState.Downloaded ||
+        (normalState !is AudioItemDownloadState.Downloading &&
+            normalState !is AudioItemDownloadState.Failed &&
+            downloadedFallback?.hasNormal == true)
+    val fajrDownloaded = fajrState is AudioItemDownloadState.Downloaded ||
+        (fajrState !is AudioItemDownloadState.Downloading &&
+            fajrState !is AudioItemDownloadState.Failed &&
+            downloadedFallback?.hasFajr == true)
+
+    val isAnyDownloading = normalState is AudioItemDownloadState.Downloading ||
+        fajrState is AudioItemDownloadState.Downloading
+    val p1 = when (normalState) {
+        is AudioItemDownloadState.Downloading -> normalState.progressPercent
+        is AudioItemDownloadState.Downloaded -> 100
+        else -> if (normalDownloaded) 100 else 0
+    }
+    val p2 = when (fajrState) {
+        is AudioItemDownloadState.Downloading -> fajrState.progressPercent
+        is AudioItemDownloadState.Downloaded -> 100
+        else -> if (fajrDownloaded) 100 else 0
+    }
+    val failedMessageAr = (normalState as? AudioItemDownloadState.Failed)?.messageAr
+        ?: (fajrState as? AudioItemDownloadState.Failed)?.messageAr
+
+    val missing = buildList {
+        if (!normalDownloaded) add(normalItem)
+        if (!fajrDownloaded) add(fajrItem)
+    }
+
+    return ManifestMuezzinUiStatus(
+        allItems = listOf(normalItem, fajrItem),
+        missingItems = missing,
+        normalDownloaded = normalDownloaded,
+        fajrDownloaded = fajrDownloaded,
+        isAnyDownloading = isAnyDownloading,
+        progressPercent = ((p1 + p2) / 2).coerceIn(0, 100),
+        failedMessageAr = failedMessageAr,
+    )
+}
+
+@Composable
+private fun ManifestMuezzinRow(
+    entry: AudioManifestAdhanEntry,
+    status: ManifestMuezzinUiStatus,
+    selected: Boolean,
+    canSelect: Boolean,
+    canPreview: Boolean,
+    isFajrScope: Boolean,
+    isPlayingPreview: Boolean,
+    onSelect: () -> Unit,
+    onTogglePreview: () -> Unit,
+    onDownload: () -> Unit,
+) {
+    val totalSizeBytes = entry.normal.size + entry.fajr.size
+    val subtitle = when {
+        status.bothDownloaded -> buildString {
+            append(stringResource(R.string.audio_inline_downloaded_badge))
+            append(" • ")
+            append(stringResource(R.string.audio_inline_available_offline))
+            if (isFajrScope) append(" • نسخة الفجر")
+        }
+        status.anyDownloaded && !status.isAnyDownloading ->
+            stringResource(R.string.audio_inline_partial_downloaded)
+        status.isAnyDownloading -> ""
+        status.failedMessageAr != null -> ""
+        else -> stringResource(
+            R.string.audio_inline_not_downloaded_size_fmt,
+            AudioSizeFormatter.formatArabicBytes(totalSizeBytes),
+        )
+    }
+
+    Surface(
+        onClick = { if (canSelect) onSelect() },
+        enabled = canSelect,
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)
+        },
+        border = BorderStroke(
+            width = if (selected) 1.5.dp else 1.dp,
+            color = if (selected) NoorGold else MaterialTheme.colorScheme.outlineVariant,
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("adhan_muezzin_row_${entry.id}"),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (canSelect) {
+                    RadioButton(
+                        selected = selected,
+                        onClick = onSelect,
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Text(
+                            text = entry.author,
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = if (selected || status.bothDownloaded) FontWeight.Bold else FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (status.anyDownloaded) {
+                            HodaAssetIcon(
+                                assetName = Hoda3DIcons.CHECK,
+                                contentDescription = stringResource(R.string.audio_inline_downloaded_badge),
+                                size = 18.dp,
+                                modifier = Modifier.testTag("adhan_muezzin_check_${entry.id}"),
+                            )
+                        }
+                    }
+                    if (subtitle.isNotEmpty()) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                when {
+                    status.bothDownloaded -> {
+                        InlineAudioListenButton(
+                            isPlaying = isPlayingPreview,
+                            contentDescriptionAr = if (isPlayingPreview) {
+                                "إيقاف معاينة صوت ${entry.author}"
+                            } else {
+                                "استماع لمعاينة صوت ${entry.author}"
+                            },
+                            buttonTag = "adhan_preview_button_${entry.id}",
+                            onClick = onTogglePreview,
+                        )
+                    }
+                    status.isAnyDownloading -> Unit
+                    status.failedMessageAr != null -> Unit
+                    else -> {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (canPreview) {
+                                InlineAudioListenButton(
+                                    isPlaying = isPlayingPreview,
+                                    contentDescriptionAr = if (isPlayingPreview) {
+                                        "إيقاف معاينة صوت ${entry.author}"
+                                    } else {
+                                        "استماع لمعاينة صوت ${entry.author}"
+                                    },
+                                    buttonTag = "adhan_preview_button_${entry.id}",
+                                    onClick = onTogglePreview,
+                                )
+                            }
+                            Button(
+                                onClick = onDownload,
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                    horizontal = 14.dp,
+                                    vertical = 6.dp,
+                                ),
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("adhan_download_button_${entry.id}"),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.audio_inline_download_button),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 2,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (status.isAnyDownloading) {
+                InlineAudioDownloadProgress(
+                    progressPercent = status.progressPercent,
+                    progressTag = "adhan_progress_${entry.id}",
+                )
+            } else if (status.failedMessageAr != null) {
+                InlineAudioErrorAndRetry(
+                    errorMessageAr = status.failedMessageAr,
+                    errorTag = "adhan_error_${entry.id}",
+                    retryButtonTag = "adhan_retry_button_${entry.id}",
+                    onRetry = onDownload,
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -740,6 +1145,8 @@ private fun MuezzinSelectionRow(
     onSelect: () -> Unit,
     onTogglePreview: () -> Unit,
     onDelete: () -> Unit,
+    showCheckMark: Boolean = false,
+    checkTag: String = "",
 ) {
     Surface(
         onClick = onSelect,
@@ -770,12 +1177,26 @@ private fun MuezzinSelectionRow(
             )
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = titleAr,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = titleAr,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (showCheckMark) {
+                        HodaAssetIcon(
+                            assetName = Hoda3DIcons.CHECK,
+                            contentDescription = stringResource(R.string.audio_inline_downloaded_badge),
+                            size = 18.dp,
+                            modifier = if (checkTag.isNotEmpty()) Modifier.testTag(checkTag) else Modifier,
+                        )
+                    }
+                }
                 Text(
                     text = subtitleAr,
                     style = MaterialTheme.typography.bodySmall,
@@ -783,22 +1204,16 @@ private fun MuezzinSelectionRow(
                 )
             }
 
-            IconButton(
+            InlineAudioListenButton(
+                isPlaying = isPlayingPreview,
+                contentDescriptionAr = if (isPlayingPreview) {
+                    "إيقاف معاينة صوت $titleAr"
+                } else {
+                    "تشغيل معاينة صوت $titleAr"
+                },
+                buttonTag = previewButtonTag,
                 onClick = onTogglePreview,
-                modifier = Modifier
-                    .size(48.dp)
-                    .testTag(previewButtonTag),
-            ) {
-                HodaAssetIcon(
-                    assetName = if (isPlayingPreview) Hoda3DIcons.PAUSE else Hoda3DIcons.PLAY,
-                    contentDescription = if (isPlayingPreview) {
-                        "إيقاف معاينة صوت $titleAr"
-                    } else {
-                        "تشغيل معاينة صوت $titleAr"
-                    },
-                    size = 24.dp,
-                )
-            }
+            )
 
             if (showDelete) {
                 IconButton(
@@ -1012,6 +1427,12 @@ fun AdhanSoundSettingsSheet(
     nextPrayerNotificationEnabled: Boolean = true,
     onToggleNextPrayerNotification: (Boolean) -> Unit = {},
     onNotificationPermissionGranted: () -> Unit = {},
+    audioDownloadsState: AudioDownloadsUiState? = null,
+    onRefreshAudioManifest: () -> Unit = {},
+    onDownloadAdhanItems: (List<DownloadableAudioItem>) -> Unit = {},
+    onDownloadAllAdhan: () -> Unit = {},
+    onConfirmMobileDataDownload: () -> Unit = {},
+    onDismissMobileDataConfirm: () -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
@@ -1053,6 +1474,12 @@ fun AdhanSoundSettingsSheet(
                 nextPrayerNotificationEnabled = nextPrayerNotificationEnabled,
                 onToggleNextPrayerNotification = onToggleNextPrayerNotification,
                 onNotificationPermissionGranted = onNotificationPermissionGranted,
+                audioDownloadsState = audioDownloadsState,
+                onRefreshAudioManifest = onRefreshAudioManifest,
+                onDownloadAdhanItems = onDownloadAdhanItems,
+                onDownloadAllAdhan = onDownloadAllAdhan,
+                onConfirmMobileDataDownload = onConfirmMobileDataDownload,
+                onDismissMobileDataConfirm = onDismissMobileDataConfirm,
             )
             Spacer(modifier = Modifier.height(20.dp))
         }
